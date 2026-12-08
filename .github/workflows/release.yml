@@ -2,7 +2,7 @@ name: Release
 
 # A tag publishes one SDK:
 #   python-v0.2.0       -> PyPI   (trusted publishing, no token)
-#   typescript-v0.2.0   -> npm    (secret NPM_TOKEN, with provenance)
+#   typescript-v0.2.0   -> npm    (trusted publishing, no token; provenance is automatic)
 #   go/v0.2.0           -> Go module proxy (the tag itself is the release)
 # The generated clients (generated/) are built in CI but not published yet: round two.
 #
@@ -39,6 +39,7 @@ jobs:
   typescript:
     if: ${{ !github.event.repository.private && startsWith(github.ref_name, 'typescript-v') }}
     runs-on: ubuntu-latest
+    environment: npm
     permissions:
       id-token: write
       contents: read
@@ -46,12 +47,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, registry-url: 'https://registry.npmjs.org' }
+        # Trusted publishing needs npm 11.5.1 or later; Node 24 ships it.
+        with: { node-version: 24, registry-url: 'https://registry.npmjs.org' }
       - name: Tag matches the version
         run: test "typescript-v$(node -p 'require("./package.json").version')" = "${{ github.ref_name }}"
       - run: npm ci && npm test && npm run build
-      - run: npm publish --provenance --access public
-        env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' }
+      # No token: npm trusts this repository, workflow and environment (set up on npmjs.com).
+      - run: npm publish --access public
 
   go:
     if: ${{ !github.event.repository.private && startsWith(github.ref_name, 'go/v') }}
