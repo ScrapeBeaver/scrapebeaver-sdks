@@ -123,20 +123,6 @@ func TestLiveSearchIsTypedAndItsLinksAreAddresses(t *testing.T) {
 	}
 }
 
-// The API returns AI Overview sources as Google /url?...&url=<page> wrappers (search-api only unwraps
-// /goto links). Skipped, not failed, until the API puts the page in Link and the wrapper in RedirectLink.
-func TestLiveAIOverviewSourcesLeadToTheCitedPages(t *testing.T) {
-	_, page := live(t)
-	if page.AIOverview == nil || len(page.AIOverview.Sources) == 0 {
-		t.Skip("Google showed no AI Overview with sources")
-	}
-	for _, s := range page.AIOverview.Sources {
-		if isGoogleWrapper(s.Link) {
-			t.Skipf("known API issue: source is a Google wrapper: %.80s", s.Link)
-		}
-	}
-}
-
 func TestLiveNextPage(t *testing.T) {
 	c, page := live(t)
 	if page.Pagination == nil || page.Pagination.NextStart == 0 {

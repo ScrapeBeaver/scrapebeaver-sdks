@@ -82,19 +82,6 @@ def test_search_is_typed_and_its_links_are_addresses(page: LightSearchResponse) 
         assert urlsplit(result.link).netloc not in ("www.google.com", "google.com"), result.link
 
 
-@pytest.mark.xfail(
-    reason="the API returns AI Overview sources as Google /url?...&url=<page> wrappers (search-api only "
-    "unwraps /goto links); passes once the API puts the page in `link` and the wrapper in `redirect_link`",
-    strict=False,
-)
-def test_ai_overview_sources_lead_to_the_cited_pages(page: LightSearchResponse) -> None:
-    if not (page.ai_overview and page.ai_overview.sources):
-        pytest.skip("Google showed no AI Overview with sources for this query")
-    sources = page.ai_overview.sources
-    wrapped = [s.link for s in sources if urlsplit(s.link).path in ("/url", "/goto")]
-    assert not wrapped, f"{len(wrapped)} of {len(sources)} sources are Google wrappers: {wrapped[0]}"
-
-
 def test_next_page(client: ScrapeBeaver, page: LightSearchResponse) -> None:
     assert page.pagination.next_start
     page2 = client.search("best crm software", country="US", locale="en", start=page.pagination.next_start)

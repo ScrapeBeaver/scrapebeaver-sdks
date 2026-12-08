@@ -2118,7 +2118,7 @@ export interface operations {
     getUsage: {
         parameters: {
             query?: {
-                /** @description How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default `24h`. */
+                /** @description How far back from now, within the last 24 hours: a number and `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`. */
                 since?: string | null;
                 /** @description Start of the period, UTC, ISO 8601. Instead of `since`. */
                 from?: string | null;
@@ -2161,7 +2161,7 @@ export interface operations {
                 limit?: number;
                 /** @description `asc`: oldest first. `desc`: newest first. */
                 order?: "asc" | "desc";
-                /** @description How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default `24h`. */
+                /** @description How far back from now, within the last 24 hours: a number and `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`. */
                 since?: string | null;
                 /** @description Start of the period, UTC, ISO 8601. Instead of `since`. */
                 from?: string | null;

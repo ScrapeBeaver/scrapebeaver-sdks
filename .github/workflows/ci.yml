@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:   # by hand: also runs the live tests (Actions, CI, Run workflow)
 
 jobs:
   spec:
@@ -82,9 +83,10 @@ jobs:
       - run: cd generated/ruby && gem build scrapebeaver.gemspec
 
   live:
-    name: Live API (main only)
-    # The key is a secret of the working repository; the public one has none.
-    if: github.event_name == 'push' && github.event.repository.private
+    name: Live API (by hand)
+    # Every method against the real API, about 35 credits: run by hand before a release, not on
+    # every push. The key is a secret of the working repository; the public one has none.
+    if: github.event_name == 'workflow_dispatch' && github.event.repository.private
     needs: [python, typescript, go]
     runs-on: ubuntu-latest
     env:

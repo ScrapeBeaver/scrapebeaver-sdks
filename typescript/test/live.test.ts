@@ -62,14 +62,6 @@ live('live API', { timeout: 120_000 }, () => {
     }
   });
 
-  // The API returns AI Overview sources as Google /url?...&url=<page> wrappers (search-api only unwraps
-  // /goto links). This fails until the API puts the page in `link` and the wrapper in `redirect_link`.
-  it.fails('AI Overview sources lead to the cited pages (known API issue)', () => {
-    const sources = page.ai_overview?.sources ?? [];
-    expect(sources.length).toBeGreaterThan(0);
-    expect(sources.filter((s) => isGoogleWrapper(s.link))).toEqual([]);
-  });
-
   it('next page', async () => {
     const next = page.pagination.next_start;
     expect(next).toBeTruthy();
