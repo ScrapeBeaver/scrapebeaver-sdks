@@ -7,7 +7,7 @@
   "homepage": "https://scrapebeaver.com/docs/sdks/typescript",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/scrapebeaver/scrapebeaver-sdks.git",
+    "url": "git+https://github.com/ScrapeBeaver/scrapebeaver-sdks.git",
     "directory": "typescript"
   },
   "keywords": [
