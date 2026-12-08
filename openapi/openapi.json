@@ -1,0 +1,4172 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ScrapeBeaver API",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "https://api.scrapebeaver.com"
+    }
+  ],
+  "paths": {
+    "/v1/search/light": {
+      "post": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Google Search",
+        "description": "Google's results page for a query: organic results and Google's main blocks, as JSON, HTML or both. With `pages`, several pages of the search in one call.",
+        "operationId": "search",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LightSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The results as JSON. For `format: \"html\"` the page itself as `text/html`, with what the JSON says of the search in headers: `X-Search-Id` (`search_metadata.id`) and `X-Verdict`; for `\"both\"` the JSON with the page added as `html`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LightSearchResponse"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The `request_id` cannot be answered from what is stored under it: its first request is still running, it was already used for a different request (another page, another query), or the page was asked for (`format: \"html\"`) and the page of an answer is not stored. `detail` says which."
+          },
+          "402": {
+            "description": "The account's paid credits are used (`limit: credits`). Nothing was searched; buying a plan in the dashboard brings them back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The client is at one of its limits on this tier, or its plan's searches this month are used (`limit: monthly`). Nothing was searched; send it again after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitRefused"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No capacity. With `Retry-After`: this process had no free search slot, nothing was started or stored, and the same request, with the same `request_id`, can be sent again after that many seconds. Without it, `detail` says what is missing (no ready profile, no renderer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/search/news": {
+      "post": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Google News",
+        "description": "Google News: the News tab of a search, as articles with their publisher and the time they were published.\n\nOne page of about ten articles a request, fetched with a plain request through one of the service's sessions.\nCounted on the light tier's limits, and against the plan as a search is: an answered request with articles\ncounts, a failed one does not. A query Google has no news for is a failed one (502, `empty`). A repeated\n`request_id` is answered from storage.",
+        "operationId": "searchNews",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewsSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The articles as JSON. For `format: \"html\"` Google's page itself as `text/html`, with the request's id and verdict in the `X-Search-Id` and `X-Verdict` headers; for `\"both\"` the JSON with the page added as `html`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsSearchResponse"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The `request_id` cannot be answered from what is stored under it: its first request is still running, it was already used for a different request (another query, another endpoint), or the page was asked for (`format: \"html\"`) and the page of an answer is not stored. `detail` says which."
+          },
+          "402": {
+            "description": "The account's paid credits are used (`limit: credits`). Nothing was asked; buying a plan in the dashboard brings them back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The client is at one of its limits on the light tier, or its plan's searches this month are used (`limit: monthly`). Nothing was asked; send it again after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitRefused"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Google was asked and the News page did not come. `search_metadata.verdict` says what stood in its place; `news_results` is empty. Not counted against the plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsSearchResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No capacity. With `Retry-After`: this process had no free slot, nothing was started or stored, and the same request, with the same `request_id`, can be sent again after that many seconds. Without it, `detail` says what is missing (no ready profile).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/search/images": {
+      "post": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Google Images",
+        "description": "Google Images: the Images tab of a search, each image with its own address, its size, Google's small copy\nand the page it is on.\n\nThe tab's first page, about a hundred images, fetched with a plain request through one of the service's\nsessions. Counted on the account's limits, and against the plan for 2 credits when it answers with images (the\npage is several times a search's in size); a failed one costs nothing. A query Google has no images for is a\nfailed one (502, `empty`). A repeated `request_id` is answered from storage.",
+        "operationId": "searchImages",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImagesSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The images as JSON. For `format: \"html\"` Google's page itself as `text/html`, with the request's id and verdict in the `X-Search-Id` and `X-Verdict` headers; for `\"both\"` the JSON with the page added as `html`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImagesSearchResponse"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The `request_id` cannot be answered from what is stored under it: its first request is still running, it was already used for a different request (another query, another endpoint), or the page was asked for (`format: \"html\"`) and the page of an answer is not stored. `detail` says which."
+          },
+          "402": {
+            "description": "The account's paid credits are used (`limit: credits`). Nothing was asked; buying a plan in the dashboard brings them back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The client is at one of its account's limits, or its plan's credits this month are used (`limit: monthly`). Nothing was asked; send it again after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitRefused"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Google was asked and the page did not come. `search_metadata.verdict` says what stood in its place; `image_results` is empty. Not counted against the plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImagesSearchResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No capacity. With `Retry-After`: this process had no free slot, nothing was started or stored, and the same request, with the same `request_id`, can be sent again after that many seconds. Without it, `detail` says what is missing (no ready profile).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/search/videos": {
+      "post": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Google Videos",
+        "description": "Google Videos: the Videos tab of a search, as videos with their platform, channel, age and length.\n\nOne page of about ten videos a request, fetched with a plain request through one of the service's sessions.\nCounted on the account's limits, and against the plan for 1 credit when it answers with videos; a failed one\ncosts nothing. A query Google has no videos for is a failed one (502, `empty`). A repeated `request_id` is\nanswered from storage.",
+        "operationId": "searchVideos",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VideosSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The videos as JSON. For `format: \"html\"` Google's page itself as `text/html`, with the request's id and verdict in the `X-Search-Id` and `X-Verdict` headers; for `\"both\"` the JSON with the page added as `html`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideosSearchResponse"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The `request_id` cannot be answered from what is stored under it: its first request is still running, it was already used for a different request (another query, another endpoint), or the page was asked for (`format: \"html\"`) and the page of an answer is not stored. `detail` says which."
+          },
+          "402": {
+            "description": "The account's paid credits are used (`limit: credits`). Nothing was asked; buying a plan in the dashboard brings them back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The client is at one of its account's limits, or its plan's credits this month are used (`limit: monthly`). Nothing was asked; send it again after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitRefused"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Google was asked and the page did not come. `search_metadata.verdict` says what stood in its place; `video_results` is empty. Not counted against the plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VideosSearchResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No capacity. With `Retry-After`: this process had no free slot, nothing was started or stored, and the same request, with the same `request_id`, can be sent again after that many seconds. Without it, `detail` says what is missing (no ready profile).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/search/ai-overview": {
+      "post": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Google AI Overview",
+        "description": "The AI Overview of a search: the text Google writes above its results, with the pages it cites.\n\nA light search asked for its overview, answered with that alone: where the overview is in the results page it\nis read from it, and where Google loads it after the page it is asked for too, which can add a few seconds.\nGoogle writes one for some queries only, so `ai_overview` is absent where it gave none; the request is counted\nas a search is either way (1 credit when the results page came), since the page was asked and read.",
+        "operationId": "searchAiOverview",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiOverviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The overview as JSON; without `ai_overview` when Google gave none for the query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiOverviewSearchResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The `request_id` cannot be answered from what is stored under it: its first request is still running, it was already used for a different request, or no overview answer is stored under it (another endpoint answered it). `detail` says which."
+          },
+          "402": {
+            "description": "The account's paid credits are used (`limit: credits`). Nothing was searched; buying a plan in the dashboard brings them back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRequired"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The client is at one of its limits on this tier, or its plan's searches this month are used (`limit: monthly`). Nothing was searched; send it again after `Retry-After` seconds.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitRefused"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No capacity. With `Retry-After`: this process had no free search slot, nothing was started or stored, and the same request, with the same `request_id`, can be sent again after that many seconds. Without it, `detail` says what is missing (no ready profile, no renderer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceUnavailable"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Google was asked and its page did not come. `search_metadata.verdict` says what stood in its place. Not counted against the plan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiOverviewSearchResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/resolve": {
+      "post": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Resolve pending links",
+        "description": "The addresses behind a search's `/goto` links.\n\nGoogle lets a results page's `/goto` links through about 150 s after the search (the search's\n`search_metadata.resolve_after`). Called before, the answer is `pending` with `retry_after`, and nothing is\nasked; with `wait: true` the call is held open until then. Called after, each link is asked once, and the answer\nis `complete`, or `partial` when some ran out of time. An address found is kept with the search: a later call,\nand a repeat of the search's `request_id`, return it without asking Google again. Only links the search returned\ncan be asked. Free: not counted as a search.",
+        "operationId": "resolveLinks",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No search with this `id`."
+          },
+          "410": {
+            "description": "The search ran too long ago (24 h by default): its links are no longer resolved."
+          },
+          "422": {
+            "description": "A link the search did not return, more than 50 links, or a body that is not valid."
+          },
+          "429": {
+            "description": "Too many `/v1/resolve` calls at once or a minute.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitRefused"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Links cannot be resolved on this service right now."
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/usage": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Usage over a period",
+        "description": "How much the caller's client used over a period within the last 24 hours, per tier and per key.",
+        "operationId": "getUsage",
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default `24h`.",
+              "examples": [
+                "24h"
+              ],
+              "title": "Since"
+            },
+            "description": "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default `24h`."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of the period, UTC, ISO 8601. Instead of `since`.",
+              "title": "From"
+            },
+            "description": "Start of the period, UTC, ISO 8601. Instead of `since`."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the period, UTC, not included. Needs `from`; now when left out.",
+              "title": "To"
+            },
+            "description": "End of the period, UTC, not included. Needs `from`; now when left out."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/usage/export": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Searches, one row each",
+        "description": "The caller's searches over a period within the last 24 hours, one row each.",
+        "operationId": "exportUsage",
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "type": "string",
+              "description": "`csv` gives a file; the next cursor is in `X-Next-Cursor`.",
+              "default": "json",
+              "title": "Format"
+            },
+            "description": "`csv` gives a file; the next cursor is in `X-Next-Cursor`."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "description": "Searches per page.",
+              "default": 200,
+              "title": "Limit"
+            },
+            "description": "Searches per page."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "description": "`asc`: oldest first. `desc`: newest first.",
+              "default": "asc",
+              "title": "Order"
+            },
+            "description": "`asc`: oldest first. `desc`: newest first."
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default `24h`.",
+              "examples": [
+                "24h"
+              ],
+              "title": "Since"
+            },
+            "description": "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default `24h`."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of the period, UTC, ISO 8601. Instead of `since`.",
+              "title": "From"
+            },
+            "description": "Start of the period, UTC, ISO 8601. Instead of `since`."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the period, UTC, not included. Needs `from`; now when left out.",
+              "title": "To"
+            },
+            "description": "End of the period, UTC, not included. Needs `from`; now when left out."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/limits": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Limits and what is in use",
+        "description": "The caller's limits and, with limits enforced, what it has in use right now: the account's, which every\nrequest counts on, and the caps of the two endpoints that have one.\n\nNot a search: it is not counted and changes nothing. While limits are not enforced the live\nnumbers are null, as they are when the limit store does not answer.",
+        "operationId": "getLimits",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientLimitsResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AdResponse": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "block": {
+            "type": "string",
+            "title": "Block"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link"
+          },
+          "displayed_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Displayed Link"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "review_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "block",
+          "title",
+          "link"
+        ],
+        "title": "AdResponse",
+        "description": "A paid placement. Present only on the full tier: `curl` is served an empty ads container."
+      },
+      "AiOverviewRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query",
+            "description": "What to ask Google."
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 35,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale",
+            "description": "The page's language (`hl`). Google writes overviews in some languages and countries only."
+          },
+          "uule": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uule",
+            "description": "Ask as if from this place: a Google UULE, as on `/v1/search/light`."
+          },
+          "max_attempts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Attempts"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Your id for this request. Sent again for the same request it is answered from what is stored; sent again for a different one, or after another endpoint answered it, it is refused with 409."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "AiOverviewRequest",
+        "description": "What `/v1/search/ai-overview` takes: a query, and where it is asked from."
+      },
+      "AiOverviewResponse": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "The overview's text. With sources: a paragraph or heading per line, list items after `•`."
+          },
+          "sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AiSourceResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sources",
+            "description": "The pages Google cites for it. On `/v1/search/light`."
+          },
+          "via": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Via",
+            "description": "`page`: it came in the results page. `async`: Google loads it after the page, and it was asked for."
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "AiOverviewResponse"
+      },
+      "AiOverviewSearchResponse": {
+        "properties": {
+          "search_metadata": {
+            "$ref": "#/components/schemas/SearchMetadata"
+          },
+          "search_parameters": {
+            "$ref": "#/components/schemas/SearchParameters"
+          },
+          "ai_overview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiOverviewResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The overview, with the pages Google cites for it. Absent when Google gave none for the query: it writes one for some queries, languages and countries only."
+          },
+          "ai_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai State",
+            "description": "What the results page showed of an overview: `complete`, `thinking` (Google was still writing it) or `absent`."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "search_metadata",
+          "search_parameters"
+        ],
+        "title": "AiOverviewSearchResponse",
+        "description": "What `/v1/search/ai-overview` answers: the overview of a search, and nothing else of its page."
+      },
+      "AiSourceResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "The source page's title, as Google's source card shows it."
+          },
+          "link": {
+            "type": "string",
+            "title": "Link",
+            "description": "Where the card leads, resolved like a result's `link`."
+          },
+          "redirect_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redirect Link",
+            "description": "Google's own wrapper, present when `link` was resolved past it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "link"
+        ],
+        "title": "AiSourceResponse"
+      },
+      "ClientLimitsResponse": {
+        "properties": {
+          "enforced": {
+            "type": "boolean",
+            "title": "Enforced",
+            "description": "False while the limits are not applied: nothing is refused for them."
+          },
+          "account": {
+            "$ref": "#/components/schemas/TierLimitsNow",
+            "description": "The account's limits: every request of the client counts on them together, whichever product and endpoint it is of."
+          },
+          "tiers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/TierLimitsNow"
+            },
+            "type": "object",
+            "title": "Tiers",
+            "description": "`full` and `rendered`: the caps of `/v1/search` and `/v1/search/rendered`, which a request of theirs is held to besides the account's. `light` is the account's own numbers again, for a reader from before the account's limits were one count."
+          }
+        },
+        "type": "object",
+        "required": [
+          "enforced",
+          "account",
+          "tiers"
+        ],
+        "title": "ClientLimitsResponse",
+        "description": "A client's limits. With limits enforced, also what it has in use at this moment."
+      },
+      "ConcurrencyNow": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Searches the client may have in flight on this tier."
+          },
+          "in_flight": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Flight",
+            "description": "Searches counted against it right now. Null unless limits are enforced."
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "in_flight"
+        ],
+        "title": "ConcurrencyNow"
+      },
+      "ExportResponse": {
+        "properties": {
+          "period": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Period",
+            "description": "The period the rows cover, as it was resolved."
+          },
+          "searches": {
+            "items": {
+              "$ref": "#/components/schemas/Search"
+            },
+            "type": "array",
+            "title": "Searches",
+            "description": "The searches of the period in the order asked for, one page."
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor",
+            "description": "Pass as `cursor` for the next page; null on the last one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "searches",
+          "next_cursor"
+        ],
+        "title": "ExportResponse"
+      },
+      "Figures": {
+        "properties": {
+          "searches": {
+            "type": "integer",
+            "title": "Searches",
+            "description": "Searches made."
+          },
+          "succeeded": {
+            "type": "integer",
+            "title": "Succeeded",
+            "description": "Searches that returned a page of results."
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "description": "Searches that returned no results: CAPTCHA, no profile, timeout."
+          },
+          "success_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Rate",
+            "description": "succeeded / searches, 0 to 1; null without searches."
+          },
+          "credits": {
+            "type": "integer",
+            "title": "Credits",
+            "description": "Credits those searches cost: each one that succeeded, its endpoint's number.",
+            "default": 0
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "description": "Physical attempts behind those searches, retries included."
+          },
+          "bandwidth_bytes": {
+            "type": "integer",
+            "title": "Bandwidth Bytes",
+            "description": "Bytes received from Google for them."
+          }
+        },
+        "type": "object",
+        "required": [
+          "searches",
+          "succeeded",
+          "failed",
+          "success_rate",
+          "attempts",
+          "bandwidth_bytes"
+        ],
+        "title": "Figures",
+        "description": "What was used over a period. A search is one request to a search endpoint (`/v1/search/light`,\n`/v1/search`), however many attempts it took; a repeated `request_id` and a request refused at\nthe door are not searches."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ImageItem": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "description": "The image's place on the page, from 1."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link",
+            "description": "The page the image is on."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "The site, as Google names it under the image."
+          },
+          "image": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image",
+            "description": "The image itself, at its site."
+          },
+          "image_width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Width"
+          },
+          "image_height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Height"
+          },
+          "thumbnail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail",
+            "description": "Google's small copy of the image."
+          },
+          "thumbnail_width": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Width"
+          },
+          "thumbnail_height": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Height"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "title",
+          "link"
+        ],
+        "title": "ImageItem"
+      },
+      "ImagesParameters": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "title": "Engine",
+            "default": "google_images"
+          },
+          "q": {
+            "type": "string",
+            "title": "Q"
+          },
+          "gl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gl"
+          },
+          "hl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hl"
+          },
+          "time_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Range",
+            "description": "The time window, when the request asked for one."
+          },
+          "safe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safe",
+            "description": "The safe-search level, when the request asked for one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "q"
+        ],
+        "title": "ImagesParameters"
+      },
+      "ImagesSearchRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query",
+            "description": "What to look for."
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country",
+            "description": "The country the results are for (`gl`), two letters."
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 35,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale",
+            "description": "The page's language (`hl`)."
+          },
+          "time_range": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Range",
+            "description": "Only results from the past day, week, month or year. Omitted: any time."
+          },
+          "safe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "moderate",
+                  "strict"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safe",
+            "description": "Safe search. Omitted or `off`: unfiltered."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "html",
+              "both"
+            ],
+            "title": "Format",
+            "description": "What an answered request returns. `json`: the results. `html`: Google's page itself as `text/html`, with the request's id and verdict in the `X-Search-Id` and `X-Verdict` headers. `both`: the results with the page added as `html`. The page comes only with the request that asked Google: it is not stored, so a repeated `request_id` is answered without it (`both`) or refused with 409 (`html`).",
+            "default": "json"
+          },
+          "max_attempts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Attempts",
+            "description": "How many times Google is asked at most, each through another session."
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Your id for this request. Sent again for the same request it is answered from what is stored; sent again for a different one (another query, another parameter, another endpoint) it is refused with 409. Use a new one for every page."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "ImagesSearchRequest",
+        "description": "What a caller may ask of Google Images. The tab's first page, about a hundred images: it has no `start`,\nsince Google loads what follows as a browser scrolls, and not by an address."
+      },
+      "ImagesSearchResponse": {
+        "properties": {
+          "search_metadata": {
+            "$ref": "#/components/schemas/PageMetadata"
+          },
+          "search_parameters": {
+            "$ref": "#/components/schemas/ImagesParameters"
+          },
+          "image_results": {
+            "items": {
+              "$ref": "#/components/schemas/ImageItem"
+            },
+            "type": "array",
+            "title": "Image Results"
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html",
+            "description": "Google's page, for `format: \"both\"`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "search_metadata",
+          "search_parameters",
+          "image_results"
+        ],
+        "title": "ImagesSearchResponse"
+      },
+      "KeyFigures": {
+        "properties": {
+          "searches": {
+            "type": "integer",
+            "title": "Searches",
+            "description": "Searches made."
+          },
+          "succeeded": {
+            "type": "integer",
+            "title": "Succeeded",
+            "description": "Searches that returned a page of results."
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "description": "Searches that returned no results: CAPTCHA, no profile, timeout."
+          },
+          "success_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Rate",
+            "description": "succeeded / searches, 0 to 1; null without searches."
+          },
+          "credits": {
+            "type": "integer",
+            "title": "Credits",
+            "description": "Credits those searches cost: each one that succeeded, its endpoint's number.",
+            "default": 0
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "description": "Physical attempts behind those searches, retries included."
+          },
+          "bandwidth_bytes": {
+            "type": "integer",
+            "title": "Bandwidth Bytes",
+            "description": "Bytes received from Google for them."
+          },
+          "prefix": {
+            "type": "string",
+            "title": "Prefix",
+            "description": "The key's first characters, as `keys list` shows them."
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "description": "The key's label, given when it was issued."
+          }
+        },
+        "type": "object",
+        "required": [
+          "searches",
+          "succeeded",
+          "failed",
+          "success_rate",
+          "attempts",
+          "bandwidth_bytes",
+          "prefix",
+          "label"
+        ],
+        "title": "KeyFigures"
+      },
+      "KnowledgeGraphResponse": {
+        "properties": {
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "subtitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subtitle"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "review_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Count"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "title": "KnowledgeGraphResponse"
+      },
+      "LightSearchRequest": {
+        "properties": {
+          "query": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query",
+            "description": "What to search for. Or `url`."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "Your own Google results URL, fetched as given (on its host's `www.`), instead of `query`: https, a Google host, the path `/search`, a `q`, and the full results page (no `tbm`, no `udm` but 0). `start` and `uule` in it follow the rules of the fields. Not together with `query`, `country`, `locale`, `num`, `start`, `safe`, `time_range` or `uule`: the URL carries them.",
+            "examples": [
+              "https://www.google.com/search?q=coffee+grinder&hl=ja&gl=jp&start=10"
+            ]
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine",
+            "default": "google"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 35,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "desktop",
+                  "mobile",
+                  "iphone",
+                  "ipad"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device",
+            "description": "`mobile`: the page Google serves an Android phone; `iphone` and `ipad`: the page Safari on an iPhone or an iPad gets. On `/v1/search/light` only; `/v1/search` refuses them with 422. Omitted or `desktop`: the desktop page. Pages 2 and on follow the same device's page 1."
+          },
+          "safe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "moderate",
+                  "strict"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safe",
+            "description": "Safe search. Omitted or `off`: unfiltered. Google has one filter, so `moderate` and `strict` both turn it on."
+          },
+          "time_range": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Range",
+            "description": "Only results from the past day, week, month or year. Omitted: any time."
+          },
+          "uule": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uule",
+            "description": "Search as if from this place: a Google UULE that names it (`w+CAIQICI…`: a postal code, a city, a state). Results, local ones above all, are Google's for that place, whatever address the request leaves from. A UULE of coordinates (`a+…`) is refused with 422: Google keeps a device location with the session. On `/v1/search/light` only; `/v1/search` refuses `uule` with 422.",
+            "examples": [
+              "w+CAIQICIaQXVzdGluLFRleGFzLFVuaXRlZCBTdGF0ZXM"
+            ]
+          },
+          "num": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Num",
+            "description": "Passed to Google as it is. Google decides the page size and returns about ten results."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "multipleOf": 10.0,
+                "maximum": 190.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start",
+            "description": "Offset of the first result: 0 or omitted is the first page, 10 the second, up to 190 (page 20). Each page is a request of its own; the answer's `pagination.next_start` is the value for the next one."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "html",
+              "both"
+            ],
+            "title": "Format",
+            "description": "What an answered search returns. `json`: the parsed results. `html`: the page itself as `text/html`, with the search's id (`search_metadata.id`), its verdict and its count of asks in the `X-Search-Id`, `X-Verdict` and `X-Attempts` headers. `both`: the results with the page added as `html`. The page comes only with the request that searched: it is not stored, so a repeated `request_id` is answered without it (`both`) or refused with 409 (`html`).",
+            "default": "json"
+          },
+          "ai_overview": {
+            "type": "boolean",
+            "title": "Ai Overview",
+            "description": "Also get the AI Overview where Google loads it after the page. An overview that is in the page is always returned, with its sources, and costs nothing. Where Google loads it afterwards, this asks for it too, which can add a few seconds; a search whose overview cannot be had still returns its results. First page only. On `/v1/search/light` only; `/v1/search` refuses it with 422. Not with `format: \"html\"`, whose answer is the page itself.",
+            "default": false
+          },
+          "max_attempts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Attempts"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Your id for this request. Sent again for the same search it is answered from what is stored; sent again for a different one (another `start`, `query`, `url`, `country`, `locale`, `device`, `num`, `safe`, `time_range` or `uule`) it is refused with 409. Use a new one for every page."
+          },
+          "pages": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Pages",
+            "description": "Pages 1..`pages` in one call, asked one after another, each through the Google session (cookies and exit) that served the page before it and by that page's own next-page link, so the pages are one set of results. A page asked by a separate call reaches the same session only while it is held for it (10 s). The call stops at the first page that does not come back, and starts no page past 12 s, answering with the pages it has: in `pages`, with `pages_stopped` saying why fewer came. Each page is a search of its own: its own `search_metadata.id`, counted as one. From page 1 (no `start`), not with `url`, and with `format` `json` or `both`. With `request_id`, page n is stored under `<request_id>:p<n>`.",
+            "default": 1
+          }
+        },
+        "type": "object",
+        "title": "LightSearchRequest",
+        "description": "What `/v1/search/light` takes: the shared body, and several pages of a search in one call."
+      },
+      "LightSearchResponse": {
+        "properties": {
+          "search_metadata": {
+            "$ref": "#/components/schemas/SearchMetadata"
+          },
+          "search_parameters": {
+            "$ref": "#/components/schemas/SearchParameters"
+          },
+          "search_information": {
+            "$ref": "#/components/schemas/SearchInformation"
+          },
+          "organic_results": {
+            "items": {
+              "$ref": "#/components/schemas/OrganicResult"
+            },
+            "type": "array",
+            "title": "Organic Results"
+          },
+          "organic_success": {
+            "type": "boolean",
+            "title": "Organic Success"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "knowledge_graph": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeGraphResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ai_overview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiOverviewResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "related_questions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RelatedQuestionResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Questions"
+          },
+          "related_searches": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RelatedSearchResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Searches"
+          },
+          "local_results": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LocalResultResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Results"
+          },
+          "ads": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ads"
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html",
+            "description": "The page the results were read from, as it was fetched. Only for `format: \"both\"`."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages",
+            "description": "With `pages` above 1 and page 1 served: every page served, page 1 first, each as a page alone is answered (the fields above are page 1's too). Each was a search of its own; a page that did not come back is not in it. Absent otherwise."
+          },
+          "pages_stopped": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages Stopped",
+            "description": "Why fewer pages than asked came back: the verdict of the page that did not (`no_results` when Google had no more), `capacity`, `monthly` (the plan's searches this month are used), `clock` (no page is started past 12 s), `conflict`, `error`, or, for a repeated `request_id`, `not_asked` (the call that searched never asked that page). Absent when all of them did."
+          }
+        },
+        "type": "object",
+        "required": [
+          "search_metadata",
+          "search_parameters",
+          "search_information",
+          "organic_results",
+          "organic_success",
+          "pagination"
+        ],
+        "title": "LightSearchResponse",
+        "description": "What `/v1/search/light` answers: one page, and with `pages` above 1 every page the call served."
+      },
+      "LimitRefused": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "limit": {
+            "type": "string",
+            "enum": [
+              "concurrency",
+              "rate",
+              "monthly"
+            ],
+            "title": "Limit",
+            "description": "`concurrency`: too many searches in flight. `rate`: too many started per minute. `monthly`: the plan's searches this month are used; `retry_after` runs to the next month."
+          },
+          "allowed": {
+            "type": "integer",
+            "title": "Allowed",
+            "description": "The limit's value: searches in flight, searches started per minute, or searches a month."
+          },
+          "retry_after": {
+            "type": "integer",
+            "title": "Retry After",
+            "description": "Seconds to wait; the same number as the `Retry-After` header."
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "limit",
+          "allowed",
+          "retry_after"
+        ],
+        "title": "LimitRefused",
+        "description": "A `429`: which of the client's limits the request met, and when to send it again."
+      },
+      "LocalResultResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating"
+          },
+          "review_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Count"
+          },
+          "price_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Level"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "LocalResultResponse"
+      },
+      "NewsMetadata": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The service's id of this request."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "`Success` or `Failed`."
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict",
+            "description": "`ok`: articles. Anything else comes with status 502 and says what stood in the page's place; `empty` is a results page with no article read from it, which is also what a query Google has no news for ends as."
+          },
+          "total_time_taken": {
+            "type": "number",
+            "title": "Total Time Taken",
+            "description": "Seconds the request took, as the request that asked Google ran."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "verdict",
+          "total_time_taken"
+        ],
+        "title": "NewsMetadata"
+      },
+      "NewsPagination": {
+        "properties": {
+          "current": {
+            "type": "integer",
+            "title": "Current",
+            "description": "The page this is, from 1."
+          },
+          "next_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Start",
+            "description": "The `start` of the next page; absent when this page was not a full one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "current"
+        ],
+        "title": "NewsPagination"
+      },
+      "NewsParameters": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "title": "Engine",
+            "default": "google_news"
+          },
+          "q": {
+            "type": "string",
+            "title": "Q"
+          },
+          "gl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gl"
+          },
+          "hl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hl"
+          },
+          "time_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Range",
+            "description": "The time window, when the request asked for one."
+          },
+          "safe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safe",
+            "description": "The safe-search level, when the request asked for one."
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start",
+            "description": "The offset the page was asked for: 0 is the first page.",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "q"
+        ],
+        "title": "NewsParameters"
+      },
+      "NewsResult": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "description": "The article's place on the page, from 1."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link",
+            "description": "Where the article is. Google gives a link of its own that leads there; it is followed for you, and where that could not be done in time this is Google's link, with no `redirect_link`."
+          },
+          "redirect_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redirect Link",
+            "description": "Google's own link, once `link` is where it leads."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "The publisher, as Google names it."
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "How long ago it was published, as Google words it (\"13 hours ago\")."
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At",
+            "description": "When it was published, in UTC."
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet",
+            "description": "The article's text as the page shows it."
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "title",
+          "link"
+        ],
+        "title": "NewsResult"
+      },
+      "NewsSearchRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query",
+            "description": "What to look for in the news."
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country",
+            "description": "The country the news is for (`gl`), as two letters."
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 35,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale",
+            "description": "The language of the page (`hl`). An article's `date` is worded in it."
+          },
+          "time_range": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Range",
+            "description": "Only articles from the past day, week, month or year. Omitted: any time."
+          },
+          "safe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "moderate",
+                  "strict"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safe",
+            "description": "Safe search. Omitted or `off`: unfiltered."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "multipleOf": 10.0,
+                "maximum": 190.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start",
+            "description": "Offset of the first article: 0 or omitted is the first page, 10 the second. Each page is a request of its own; the answer's `pagination.next_start` is the value for the next one."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "html",
+              "both"
+            ],
+            "title": "Format",
+            "description": "What an answered request returns. `json`: the articles. `html`: Google's page itself as `text/html`, with the request's id and verdict in the `X-Search-Id` and `X-Verdict` headers. `both`: the articles with the page added as `html`. The page comes only with the request that asked Google: it is not stored, so a repeated `request_id` is answered without it (`both`) or refused with 409 (`html`).",
+            "default": "json"
+          },
+          "max_attempts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Attempts",
+            "description": "How many times Google is asked at most, each through another session."
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Your id for this request. Sent again for the same request it is answered from what is stored; sent again for a different one (another `query`, `country`, `locale`, `time_range`, `safe` or `start`, or another endpoint) it is refused with 409. Use a new one for every page."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "NewsSearchRequest",
+        "description": "What a caller may ask of Google News."
+      },
+      "NewsSearchResponse": {
+        "properties": {
+          "search_metadata": {
+            "$ref": "#/components/schemas/NewsMetadata"
+          },
+          "search_parameters": {
+            "$ref": "#/components/schemas/NewsParameters"
+          },
+          "news_results": {
+            "items": {
+              "$ref": "#/components/schemas/NewsResult"
+            },
+            "type": "array",
+            "title": "News Results"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/NewsPagination"
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html",
+            "description": "Google's page, for `format: \"both\"`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "search_metadata",
+          "search_parameters",
+          "news_results",
+          "pagination"
+        ],
+        "title": "NewsSearchResponse"
+      },
+      "OrganicResult": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link",
+            "description": "Where the result leads. Still Google's /goto wrapper when it could not be resolved."
+          },
+          "redirect_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redirect Link",
+            "description": "Google's /goto wrapper the result was served with; equals link when unresolved."
+          },
+          "link_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "pending"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Status",
+            "description": "`pending` when `link` is still Google's `/goto`: `POST /v1/resolve` gives its address."
+          },
+          "displayed_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Displayed Link"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "snippet_highlighted_words": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Snippet Highlighted Words",
+            "default": []
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "title",
+          "link"
+        ],
+        "title": "OrganicResult"
+      },
+      "PageMetadata": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The service's id of this request."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "`Success` or `Failed`."
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict",
+            "description": "`ok`: results. Anything else comes with status 502 and says what stood in the page's place; `empty` is a results page nothing was read from, which is also what a query Google has nothing for ends as."
+          },
+          "total_time_taken": {
+            "type": "number",
+            "title": "Total Time Taken",
+            "description": "Seconds the request took, as the request that asked Google ran."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "verdict",
+          "total_time_taken"
+        ],
+        "title": "PageMetadata"
+      },
+      "Pagination": {
+        "properties": {
+          "current": {
+            "type": "integer",
+            "title": "Current",
+            "description": "The page number, from 1."
+          },
+          "next_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Start",
+            "description": "The `start` to send for the next page. Left out after a page that did not answer and on the deepest page supported. It says where the next page would begin, not that Google has one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "current"
+        ],
+        "title": "Pagination",
+        "description": "Which page an answer is, and how to ask for the next one."
+      },
+      "PaymentRequired": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "limit": {
+            "type": "string",
+            "const": "credits",
+            "title": "Limit",
+            "description": "`credits`: the paid plan's credits are used."
+          },
+          "balance": {
+            "type": "integer",
+            "title": "Balance",
+            "description": "Credits left: 0, or a few below it when searches that started together all ran."
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "limit",
+          "balance"
+        ],
+        "title": "PaymentRequired",
+        "description": "A `402`: the account's credits are used. Nothing was searched; it does not come back by waiting."
+      },
+      "ProductFigures": {
+        "properties": {
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "requests": {
+            "type": "integer",
+            "title": "Requests",
+            "description": "Requests made to the product's endpoints."
+          },
+          "succeeded": {
+            "type": "integer",
+            "title": "Succeeded",
+            "description": "Requests that answered with results."
+          },
+          "credits": {
+            "type": "integer",
+            "title": "Credits",
+            "description": "Credits they cost."
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "requests",
+          "succeeded",
+          "credits"
+        ],
+        "title": "ProductFigures",
+        "description": "One product's share of the period: Google Search (`google_serp`), Google News (`google_news`)."
+      },
+      "RateNow": {
+        "properties": {
+          "per_minute": {
+            "type": "integer",
+            "title": "Per Minute",
+            "description": "Searches the client may start per minute on this tier."
+          },
+          "burst": {
+            "type": "integer",
+            "title": "Burst",
+            "description": "Searches that may start back to back before that pace applies."
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remaining",
+            "description": "Searches the rate still allows right now; never above `burst`. The limit on searches in flight applies apart from it. Null unless limits are enforced."
+          }
+        },
+        "type": "object",
+        "required": [
+          "per_minute",
+          "burst",
+          "remaining"
+        ],
+        "title": "RateNow"
+      },
+      "RelatedQuestionResponse": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "redirect_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redirect Link",
+            "description": "Google's /goto wrapper the answer was served with; equals link when unresolved."
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "RelatedQuestionResponse"
+      },
+      "RelatedSearchResponse": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          }
+        },
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "RelatedSearchResponse"
+      },
+      "ResolveRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "description": "The search's `search_metadata.id`."
+          },
+          "links": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "type": "array",
+                "maxItems": 50,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Links",
+            "description": "At most 50 of the search's `/goto` links, each exactly as the search returned it in `link`. Without it, every link of the search that came as a `/goto`, up to 50, in the search's order."
+          },
+          "wait": {
+            "type": "boolean",
+            "title": "Wait",
+            "description": "Asked before Google lets the page's links through (about 150 s after the search): false answers `pending` at once, with `retry_after`; true holds the call open until then and resolves, so the call may take up to about 160 s.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "title": "ResolveRequest",
+        "description": "`POST /v1/resolve`: a search's /goto links, resolved once Google lets them through."
+      },
+      "ResolveResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "The search's id."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "pending"
+            ],
+            "title": "Status",
+            "description": "`complete`: every link has its address, or none to find. `partial`: some ran out of time; call again after `retry_after` and only those are asked. `pending`: Google does not let the search's links through yet; nothing was asked, call again after `retry_after`."
+          },
+          "retry_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After",
+            "description": "Seconds to wait before calling again."
+          },
+          "links": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedLink"
+            },
+            "type": "array",
+            "title": "Links"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "links"
+        ],
+        "title": "ResolveResponse"
+      },
+      "ResolvedLink": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "description": "The result's position in the search."
+          },
+          "link": {
+            "type": "string",
+            "title": "Link",
+            "description": "The `/goto` link as the search returned it."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "Where it leads. Null when not found: for good in a `complete` answer (Google answered with something other than a site), for now in a `partial` or `pending` one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "link",
+          "url"
+        ],
+        "title": "ResolvedLink"
+      },
+      "Search": {
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "The `request_id` the search was sent with, if any."
+          },
+          "query": {
+            "type": "string",
+            "title": "Query",
+            "description": "What was searched for."
+          },
+          "country": {
+            "type": "string",
+            "title": "Country",
+            "description": "The country it was searched from."
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key",
+            "description": "Prefix of the key that sent it."
+          },
+          "key_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Label",
+            "description": "Label of the key that sent it."
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier",
+            "description": "The tier it was served on, as `/v1/limits` names it."
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At",
+            "description": "When it was received, UTC."
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "`succeeded`, `failed`, or `running` while it is still being served."
+          },
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "Whether it returned a page of results."
+          },
+          "results": {
+            "type": "integer",
+            "title": "Results",
+            "description": "Organic results it returned."
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict",
+            "description": "Why it failed, when it did: `captcha`, `route_unavailable`, ..."
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "description": "Physical attempts it took."
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms",
+            "description": "How long it took, in milliseconds."
+          },
+          "bandwidth_bytes": {
+            "type": "integer",
+            "title": "Bandwidth Bytes",
+            "description": "Bytes received from Google for it."
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page",
+            "description": "The results page it asked for, from 1 (`start` 0 is page 1, 10 page 2)."
+          },
+          "gl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gl",
+            "description": "The country it asked Google for (`gl`), lower case; null when none was set."
+          },
+          "hl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hl",
+            "description": "The language it asked Google for (`hl`); null when none was set."
+          }
+        },
+        "type": "object",
+        "required": [
+          "request_id",
+          "query",
+          "country",
+          "key",
+          "key_label",
+          "tier",
+          "requested_at",
+          "status",
+          "success",
+          "results",
+          "verdict",
+          "attempts",
+          "duration_ms",
+          "bandwidth_bytes",
+          "page",
+          "gl",
+          "hl"
+        ],
+        "title": "Search"
+      },
+      "SearchInformation": {
+        "properties": {
+          "query_displayed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query Displayed"
+          },
+          "total_results": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Results"
+          },
+          "organic_results_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organic Results State"
+          },
+          "ai_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai State"
+          }
+        },
+        "type": "object",
+        "title": "SearchInformation"
+      },
+      "SearchMetadata": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "total_time_taken": {
+            "type": "number",
+            "title": "Total Time Taken"
+          },
+          "cached": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached",
+            "description": "True when the answer is a search with the same parameters answered moments before, served again rather than asked of Google once more. `id` and `total_time_taken` are that search's."
+          },
+          "links_pending": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Links Pending",
+            "description": "How many results still lead through Google's `/goto` link: pass the search's `id` to `POST /v1/resolve` for their addresses. Absent when every result has its address."
+          },
+          "resolve_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolve After",
+            "description": "Seconds after the search from which `POST /v1/resolve` answers with the addresses rather than `pending`. Present with `links_pending`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "verdict",
+          "total_time_taken"
+        ],
+        "title": "SearchMetadata"
+      },
+      "SearchParameters": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "q": {
+            "type": "string",
+            "title": "Q"
+          },
+          "gl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gl"
+          },
+          "hl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hl"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device",
+            "description": "The device the page was asked as, when the request named one."
+          },
+          "safe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safe",
+            "description": "The safe-search level, when the request asked for one."
+          },
+          "time_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Range",
+            "description": "The time window, when the request asked for one."
+          },
+          "uule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uule",
+            "description": "The place searched from, as the request named it."
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start",
+            "description": "The offset the page was asked for: 0 is the first page.",
+            "default": 0
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url",
+            "description": "The caller's own URL the page was asked for by, when it sent one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine",
+          "q"
+        ],
+        "title": "SearchParameters"
+      },
+      "SearchResponse": {
+        "properties": {
+          "search_metadata": {
+            "$ref": "#/components/schemas/SearchMetadata"
+          },
+          "search_parameters": {
+            "$ref": "#/components/schemas/SearchParameters"
+          },
+          "search_information": {
+            "$ref": "#/components/schemas/SearchInformation"
+          },
+          "organic_results": {
+            "items": {
+              "$ref": "#/components/schemas/OrganicResult"
+            },
+            "type": "array",
+            "title": "Organic Results"
+          },
+          "organic_success": {
+            "type": "boolean",
+            "title": "Organic Success"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "knowledge_graph": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeGraphResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ai_overview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AiOverviewResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "related_questions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RelatedQuestionResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Questions"
+          },
+          "related_searches": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RelatedSearchResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Searches"
+          },
+          "local_results": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LocalResultResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Results"
+          },
+          "ads": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ads"
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html",
+            "description": "The page the results were read from, as it was fetched. Only for `format: \"both\"`."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "search_metadata",
+          "search_parameters",
+          "search_information",
+          "organic_results",
+          "organic_success",
+          "pagination"
+        ],
+        "title": "SearchResponse",
+        "description": "Shaped after the block layout callers already know from comparable SERP APIs.\n\nBlocks Google did not put on the page are omitted rather than returned empty, so a caller can\ntell \"not present\" from \"present and empty\"."
+      },
+      "ServiceUnavailable": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "retry_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After",
+            "description": "Seconds to wait before sending the same request again; the `Retry-After` header."
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ServiceUnavailable",
+        "description": "A `503`. `retry_after` is there only when the process had no free search slot: nothing was started or stored."
+      },
+      "TabPagination": {
+        "properties": {
+          "current": {
+            "type": "integer",
+            "title": "Current",
+            "description": "The page this is, from 1."
+          },
+          "next_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Start",
+            "description": "The `start` of the next page; absent when this page was not a full one."
+          }
+        },
+        "type": "object",
+        "required": [
+          "current"
+        ],
+        "title": "TabPagination"
+      },
+      "TierLimitsNow": {
+        "properties": {
+          "concurrency": {
+            "$ref": "#/components/schemas/ConcurrencyNow"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/RateNow"
+          }
+        },
+        "type": "object",
+        "required": [
+          "concurrency",
+          "rate"
+        ],
+        "title": "TierLimitsNow"
+      },
+      "UsageResponse": {
+        "properties": {
+          "searches": {
+            "type": "integer",
+            "title": "Searches",
+            "description": "Searches made."
+          },
+          "succeeded": {
+            "type": "integer",
+            "title": "Succeeded",
+            "description": "Searches that returned a page of results."
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "description": "Searches that returned no results: CAPTCHA, no profile, timeout."
+          },
+          "success_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Rate",
+            "description": "succeeded / searches, 0 to 1; null without searches."
+          },
+          "credits": {
+            "type": "integer",
+            "title": "Credits",
+            "description": "Credits those searches cost: each one that succeeded, its endpoint's number.",
+            "default": 0
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "description": "Physical attempts behind those searches, retries included."
+          },
+          "bandwidth_bytes": {
+            "type": "integer",
+            "title": "Bandwidth Bytes",
+            "description": "Bytes received from Google for them."
+          },
+          "period": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Period",
+            "description": "The period the figures cover, as it was resolved. A day older than the journal is kept as one total: it counts whole in the period that holds its 00:00 UTC, so a period with its edges at midnight is exact."
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/ProductFigures"
+            },
+            "type": "array",
+            "title": "Products",
+            "description": "Requests, successes and credits per product, for the days the journal still holds: an older day is kept per tier only."
+          },
+          "tiers": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Figures"
+            },
+            "type": "object",
+            "title": "Tiers",
+            "description": "The same figures per tier, as `/v1/limits` names the tiers."
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/KeyFigures"
+            },
+            "type": "array",
+            "title": "Keys",
+            "description": "The same figures per key of the client; an idle key has zeros."
+          }
+        },
+        "type": "object",
+        "required": [
+          "searches",
+          "succeeded",
+          "failed",
+          "success_rate",
+          "attempts",
+          "bandwidth_bytes",
+          "period",
+          "tiers",
+          "keys"
+        ],
+        "title": "UsageResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VideoItem": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position",
+            "description": "The video's place on the page, from 1."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "link": {
+            "type": "string",
+            "title": "Link",
+            "description": "Where the video is: its own address on its platform."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "The platform, as Google names it (\"YouTube\")."
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel",
+            "description": "Who published it there."
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date",
+            "description": "How long ago, as Google words it (\"16 hours ago\")."
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration",
+            "description": "Its length as the page shows it (\"11:10\")."
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet",
+            "description": "The video's description as the page shows it."
+          },
+          "video_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Id",
+            "description": "The platform's own id of the video, where given."
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "title",
+          "link"
+        ],
+        "title": "VideoItem"
+      },
+      "VideosParameters": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "title": "Engine",
+            "default": "google_videos"
+          },
+          "q": {
+            "type": "string",
+            "title": "Q"
+          },
+          "gl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gl"
+          },
+          "hl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hl"
+          },
+          "time_range": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Range",
+            "description": "The time window, when the request asked for one."
+          },
+          "safe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safe",
+            "description": "The safe-search level, when the request asked for one."
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start",
+            "description": "The offset the page was asked for: 0 is the first page.",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "q"
+        ],
+        "title": "VideosParameters"
+      },
+      "VideosSearchRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query",
+            "description": "What to look for."
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country",
+            "description": "The country the results are for (`gl`), two letters."
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 35,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locale",
+            "description": "The page's language (`hl`)."
+          },
+          "time_range": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "day",
+                  "week",
+                  "month",
+                  "year"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Range",
+            "description": "Only results from the past day, week, month or year. Omitted: any time."
+          },
+          "safe": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "moderate",
+                  "strict"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Safe",
+            "description": "Safe search. Omitted or `off`: unfiltered."
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "json",
+              "html",
+              "both"
+            ],
+            "title": "Format",
+            "description": "What an answered request returns. `json`: the results. `html`: Google's page itself as `text/html`, with the request's id and verdict in the `X-Search-Id` and `X-Verdict` headers. `both`: the results with the page added as `html`. The page comes only with the request that asked Google: it is not stored, so a repeated `request_id` is answered without it (`both`) or refused with 409 (`html`).",
+            "default": "json"
+          },
+          "max_attempts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Attempts",
+            "description": "How many times Google is asked at most, each through another session."
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id",
+            "description": "Your id for this request. Sent again for the same request it is answered from what is stored; sent again for a different one (another query, another parameter, another endpoint) it is refused with 409. Use a new one for every page."
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "multipleOf": 10.0,
+                "maximum": 190.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start",
+            "description": "Offset of the first result: 0 or omitted is the first page, 10 the second. Each page is a request of its own; the answer's `pagination.next_start` is the value for the next one."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "VideosSearchRequest",
+        "description": "What a caller may ask of Google Videos."
+      },
+      "VideosSearchResponse": {
+        "properties": {
+          "search_metadata": {
+            "$ref": "#/components/schemas/PageMetadata"
+          },
+          "search_parameters": {
+            "$ref": "#/components/schemas/VideosParameters"
+          },
+          "video_results": {
+            "items": {
+              "$ref": "#/components/schemas/VideoItem"
+            },
+            "type": "array",
+            "title": "Video Results"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/TabPagination"
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html",
+            "description": "Google's page, for `format: \"both\"`."
+          }
+        },
+        "type": "object",
+        "required": [
+          "search_metadata",
+          "search_parameters",
+          "video_results",
+          "pagination"
+        ],
+        "title": "VideosSearchResponse"
+      }
+    },
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "description": "Your API key, e.g. `psk_…`",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "BearerKey": {
+        "type": "http",
+        "description": "Your API key as a bearer token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# TypeScript
+node_modules/
+typescript/dist/
+*.tsbuildinfo
+
+# Go
+go/coverage.out
+
+# Build output of the generated clients
+generated/*/vendor/
+generated/*/composer.lock
+generated/*/target/
+generated/*/bin/
+generated/*/obj/

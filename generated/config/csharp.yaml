@@ -1,0 +1,12 @@
+generatorName: csharp
+library: generichost
+packageName: ScrapeBeaver
+packageVersion: 0.1.0
+packageCompany: ScrapeBeaver
+packageAuthors: ScrapeBeaver
+packageTitle: ScrapeBeaver
+packageDescription: Generated .NET client for the ScrapeBeaver API
+targetFramework: net8.0
+nullableReferenceTypes: true
+hideGenerationTimestamp: true
+licenseId: MIT

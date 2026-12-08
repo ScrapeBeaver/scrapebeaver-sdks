@@ -1,0 +1,11 @@
+generatorName: ruby
+gemName: scrapebeaver
+moduleName: ScrapeBeaver
+gemVersion: 0.1.0
+gemAuthor: ScrapeBeaver
+gemAuthorEmail: dev@scrapebeaver.com
+gemHomepage: https://scrapebeaver.com/docs/sdks/ruby
+gemSummary: Generated Ruby client for the ScrapeBeaver API
+gemDescription: Google Search, News, Images, Videos and AI Overview results as JSON, from the ScrapeBeaver API.
+gemLicense: MIT
+hideGenerationTimestamp: true

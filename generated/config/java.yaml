@@ -1,0 +1,21 @@
+generatorName: java
+library: native
+groupId: com.scrapebeaver
+artifactId: scrapebeaver
+artifactVersion: 0.1.0
+artifactDescription: Generated Java client for the ScrapeBeaver API
+artifactUrl: https://scrapebeaver.com/docs/sdks/java
+apiPackage: com.scrapebeaver.api
+modelPackage: com.scrapebeaver.model
+invokerPackage: com.scrapebeaver
+developerName: ScrapeBeaver
+developerEmail: dev@scrapebeaver.com
+developerOrganization: ScrapeBeaver
+developerOrganizationUrl: https://scrapebeaver.com
+scmUrl: https://github.com/scrapebeaver/scrapebeaver-sdks
+licenseName: MIT
+licenseUrl: https://opensource.org/licenses/MIT
+dateLibrary: java8
+openApiNullable: false
+hideGenerationTimestamp: true
+useJakartaEe: true

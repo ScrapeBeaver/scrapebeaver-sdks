@@ -1,0 +1,69 @@
+name: Release
+
+# A tag publishes one SDK:
+#   python-v0.2.0       -> PyPI   (trusted publishing, no token)
+#   typescript-v0.2.0   -> npm    (secret NPM_TOKEN, with provenance)
+#   go/v0.2.0           -> Go module proxy (the tag itself is the release)
+# The generated clients (generated/) are built in CI but not published yet: round two.
+#
+# This workflow runs in the PUBLIC repository only. The tag arrives there from the private
+# working repository, pushed by its publish bot (publish.yml there), together with the
+# released files. Registries therefore point at the public repository: PyPI's trusted
+# publisher, npm provenance and the Go module path all name scrapebeaver/scrapebeaver-sdks.
+on:
+  push:
+    tags: ['python-v*', 'typescript-v*', 'go/v*']
+
+permissions:
+  contents: write
+
+jobs:
+  python:
+    if: ${{ !github.event.repository.private && startsWith(github.ref_name, 'python-v') }}
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    defaults: { run: { working-directory: python } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Tag matches the version
+        run: test "python-v$(uv run --no-project python -c 'exec(open("src/scrapebeaver/_version.py").read()); print(__version__)')" = "${{ github.ref_name }}"
+      - run: uv sync && uv run pytest
+      - run: uv build
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with: { packages-dir: python/dist }
+
+  typescript:
+    if: ${{ !github.event.repository.private && startsWith(github.ref_name, 'typescript-v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    defaults: { run: { working-directory: typescript } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, registry-url: 'https://registry.npmjs.org' }
+      - name: Tag matches the version
+        run: test "typescript-v$(node -p 'require("./package.json").version')" = "${{ github.ref_name }}"
+      - run: npm ci && npm test && npm run build
+      - run: npm publish --provenance --access public
+        env: { NODE_AUTH_TOKEN: '${{ secrets.NPM_TOKEN }}' }
+
+  go:
+    if: ${{ !github.event.repository.private && startsWith(github.ref_name, 'go/v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.23' }
+      - name: Tag matches the version
+        run: test "go/v$(sed -n 's/^const Version = "\(.*\)"/\1/p' go/client.go)" = "${{ github.ref_name }}"
+      - run: cd go && go test ./...
+      - name: Ask the module proxy for the new version (needs a public repository)
+        run: |
+          v=${GITHUB_REF_NAME#go/}
+          curl -sf "https://proxy.golang.org/github.com/scrapebeaver/scrapebeaver-sdks/go/@v/$v.info" || echo "::warning::proxy.golang.org cannot see $v (is the repository public?)"

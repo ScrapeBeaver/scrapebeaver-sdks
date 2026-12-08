@@ -1,0 +1,3334 @@
+openapi: 3.1.0
+info:
+  title: ScrapeBeaver API
+  version: 0.1.0
+servers:
+- url: https://api.scrapebeaver.com
+paths:
+  /v1/search/light:
+    post:
+      description: "Google's results page for a query: organic results and Google's\
+        \ main blocks, as JSON, HTML or both. With `pages`, several pages of the search\
+        \ in one call."
+      operationId: search
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LightSearchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LightSearchResponse"
+            text/html:
+              schema:
+                nullable: true
+                type: string
+          description: "The results as JSON. For `format: \"html\"` the page itself\
+            \ as `text/html`, with what the JSON says of the search in headers: `X-Search-Id`\
+            \ (`search_metadata.id`) and `X-Verdict`; for `\"both\"` the JSON with\
+            \ the page added as `html`."
+        "409":
+          description: "The `request_id` cannot be answered from what is stored under\
+            \ it: its first request is still running, it was already used for a different\
+            \ request (another page, another query), or the page was asked for (`format:\
+            \ \"html\"`) and the page of an answer is not stored. `detail` says which."
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentRequired"
+          description: "The account's paid credits are used (`limit: credits`). Nothing\
+            \ was searched; buying a plan in the dashboard brings them back."
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitRefused"
+          description: "The client is at one of its limits on this tier, or its plan's\
+            \ searches this month are used (`limit: monthly`). Nothing was searched;\
+            \ send it again after `Retry-After` seconds."
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceUnavailable"
+          description: "No capacity. With `Retry-After`: this process had no free\
+            \ search slot, nothing was started or stored, and the same request, with\
+            \ the same `request_id`, can be sent again after that many seconds. Without\
+            \ it, `detail` says what is missing (no ready profile, no renderer)."
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Google Search
+      tags:
+      - Search
+  /v1/search/news:
+    post:
+      description: |-
+        Google News: the News tab of a search, as articles with their publisher and the time they were published.
+
+        One page of about ten articles a request, fetched with a plain request through one of the service's sessions.
+        Counted on the light tier's limits, and against the plan as a search is: an answered request with articles
+        counts, a failed one does not. A query Google has no news for is a failed one (502, `empty`). A repeated
+        `request_id` is answered from storage.
+      operationId: searchNews
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsSearchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsSearchResponse"
+            text/html:
+              schema:
+                nullable: true
+                type: string
+          description: "The articles as JSON. For `format: \"html\"` Google's page\
+            \ itself as `text/html`, with the request's id and verdict in the `X-Search-Id`\
+            \ and `X-Verdict` headers; for `\"both\"` the JSON with the page added\
+            \ as `html`."
+        "409":
+          description: "The `request_id` cannot be answered from what is stored under\
+            \ it: its first request is still running, it was already used for a different\
+            \ request (another query, another endpoint), or the page was asked for\
+            \ (`format: \"html\"`) and the page of an answer is not stored. `detail`\
+            \ says which."
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentRequired"
+          description: "The account's paid credits are used (`limit: credits`). Nothing\
+            \ was asked; buying a plan in the dashboard brings them back."
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitRefused"
+          description: "The client is at one of its limits on the light tier, or its\
+            \ plan's searches this month are used (`limit: monthly`). Nothing was\
+            \ asked; send it again after `Retry-After` seconds."
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsSearchResponse"
+          description: Google was asked and the News page did not come. `search_metadata.verdict`
+            says what stood in its place; `news_results` is empty. Not counted against
+            the plan.
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceUnavailable"
+          description: "No capacity. With `Retry-After`: this process had no free\
+            \ slot, nothing was started or stored, and the same request, with the\
+            \ same `request_id`, can be sent again after that many seconds. Without\
+            \ it, `detail` says what is missing (no ready profile)."
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Google News
+      tags:
+      - Search
+  /v1/search/images:
+    post:
+      description: |-
+        Google Images: the Images tab of a search, each image with its own address, its size, Google's small copy
+        and the page it is on.
+
+        The tab's first page, about a hundred images, fetched with a plain request through one of the service's
+        sessions. Counted on the account's limits, and against the plan for 2 credits when it answers with images (the
+        page is several times a search's in size); a failed one costs nothing. A query Google has no images for is a
+        failed one (502, `empty`). A repeated `request_id` is answered from storage.
+      operationId: searchImages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImagesSearchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagesSearchResponse"
+            text/html:
+              schema:
+                nullable: true
+                type: string
+          description: "The images as JSON. For `format: \"html\"` Google's page itself\
+            \ as `text/html`, with the request's id and verdict in the `X-Search-Id`\
+            \ and `X-Verdict` headers; for `\"both\"` the JSON with the page added\
+            \ as `html`."
+        "409":
+          description: "The `request_id` cannot be answered from what is stored under\
+            \ it: its first request is still running, it was already used for a different\
+            \ request (another query, another endpoint), or the page was asked for\
+            \ (`format: \"html\"`) and the page of an answer is not stored. `detail`\
+            \ says which."
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentRequired"
+          description: "The account's paid credits are used (`limit: credits`). Nothing\
+            \ was asked; buying a plan in the dashboard brings them back."
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitRefused"
+          description: "The client is at one of its account's limits, or its plan's\
+            \ credits this month are used (`limit: monthly`). Nothing was asked; send\
+            \ it again after `Retry-After` seconds."
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImagesSearchResponse"
+          description: Google was asked and the page did not come. `search_metadata.verdict`
+            says what stood in its place; `image_results` is empty. Not counted against
+            the plan.
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceUnavailable"
+          description: "No capacity. With `Retry-After`: this process had no free\
+            \ slot, nothing was started or stored, and the same request, with the\
+            \ same `request_id`, can be sent again after that many seconds. Without\
+            \ it, `detail` says what is missing (no ready profile)."
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Google Images
+      tags:
+      - Search
+  /v1/search/videos:
+    post:
+      description: |-
+        Google Videos: the Videos tab of a search, as videos with their platform, channel, age and length.
+
+        One page of about ten videos a request, fetched with a plain request through one of the service's sessions.
+        Counted on the account's limits, and against the plan for 1 credit when it answers with videos; a failed one
+        costs nothing. A query Google has no videos for is a failed one (502, `empty`). A repeated `request_id` is
+        answered from storage.
+      operationId: searchVideos
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VideosSearchRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideosSearchResponse"
+            text/html:
+              schema:
+                nullable: true
+                type: string
+          description: "The videos as JSON. For `format: \"html\"` Google's page itself\
+            \ as `text/html`, with the request's id and verdict in the `X-Search-Id`\
+            \ and `X-Verdict` headers; for `\"both\"` the JSON with the page added\
+            \ as `html`."
+        "409":
+          description: "The `request_id` cannot be answered from what is stored under\
+            \ it: its first request is still running, it was already used for a different\
+            \ request (another query, another endpoint), or the page was asked for\
+            \ (`format: \"html\"`) and the page of an answer is not stored. `detail`\
+            \ says which."
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentRequired"
+          description: "The account's paid credits are used (`limit: credits`). Nothing\
+            \ was asked; buying a plan in the dashboard brings them back."
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitRefused"
+          description: "The client is at one of its account's limits, or its plan's\
+            \ credits this month are used (`limit: monthly`). Nothing was asked; send\
+            \ it again after `Retry-After` seconds."
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VideosSearchResponse"
+          description: Google was asked and the page did not come. `search_metadata.verdict`
+            says what stood in its place; `video_results` is empty. Not counted against
+            the plan.
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceUnavailable"
+          description: "No capacity. With `Retry-After`: this process had no free\
+            \ slot, nothing was started or stored, and the same request, with the\
+            \ same `request_id`, can be sent again after that many seconds. Without\
+            \ it, `detail` says what is missing (no ready profile)."
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Google Videos
+      tags:
+      - Search
+  /v1/search/ai-overview:
+    post:
+      description: |-
+        The AI Overview of a search: the text Google writes above its results, with the pages it cites.
+
+        A light search asked for its overview, answered with that alone: where the overview is in the results page it
+        is read from it, and where Google loads it after the page it is asked for too, which can add a few seconds.
+        Google writes one for some queries only, so `ai_overview` is absent where it gave none; the request is counted
+        as a search is either way (1 credit when the results page came), since the page was asked and read.
+      operationId: searchAiOverview
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiOverviewRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiOverviewSearchResponse"
+          description: The overview as JSON; without `ai_overview` when Google gave
+            none for the query.
+        "409":
+          description: "The `request_id` cannot be answered from what is stored under\
+            \ it: its first request is still running, it was already used for a different\
+            \ request, or no overview answer is stored under it (another endpoint\
+            \ answered it). `detail` says which."
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentRequired"
+          description: "The account's paid credits are used (`limit: credits`). Nothing\
+            \ was searched; buying a plan in the dashboard brings them back."
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitRefused"
+          description: "The client is at one of its limits on this tier, or its plan's\
+            \ searches this month are used (`limit: monthly`). Nothing was searched;\
+            \ send it again after `Retry-After` seconds."
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ServiceUnavailable"
+          description: "No capacity. With `Retry-After`: this process had no free\
+            \ search slot, nothing was started or stored, and the same request, with\
+            \ the same `request_id`, can be sent again after that many seconds. Without\
+            \ it, `detail` says what is missing (no ready profile, no renderer)."
+        "502":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiOverviewSearchResponse"
+          description: Google was asked and its page did not come. `search_metadata.verdict`
+            says what stood in its place. Not counted against the plan.
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Google AI Overview
+      tags:
+      - Search
+  /v1/resolve:
+    post:
+      description: |-
+        The addresses behind a search's `/goto` links.
+
+        Google lets a results page's `/goto` links through about 150 s after the search (the search's
+        `search_metadata.resolve_after`). Called before, the answer is `pending` with `retry_after`, and nothing is
+        asked; with `wait: true` the call is held open until then. Called after, each link is asked once, and the answer
+        is `complete`, or `partial` when some ran out of time. An address found is kept with the search: a later call,
+        and a repeat of the search's `request_id`, return it without asking Google again. Only links the search returned
+        can be asked. Free: not counted as a search.
+      operationId: resolveLinks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResolveResponse"
+          description: Successful Response
+        "404":
+          description: No search with this `id`.
+        "410":
+          description: "The search ran too long ago (24 h by default): its links are\
+            \ no longer resolved."
+        "422":
+          description: "A link the search did not return, more than 50 links, or a\
+            \ body that is not valid."
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LimitRefused"
+          description: Too many `/v1/resolve` calls at once or a minute.
+        "503":
+          description: Links cannot be resolved on this service right now.
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Resolve pending links
+      tags:
+      - Search
+  /v1/usage:
+    get:
+      description: "How much the caller's client used over a period within the last\
+        \ 24 hours, per tier and per key."
+      operationId: getUsage
+      parameters:
+      - description: "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`,\
+          \ `24h`, `7d`. Default `24h`."
+        explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - description: "Start of the period, UTC, ISO 8601. Instead of `since`."
+        explode: true
+        in: query
+        name: from
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: "End of the period, UTC, not included. Needs `from`; now when\
+          \ left out."
+        explode: true
+        in: query
+        name: to
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageResponse"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Usage over a period
+      tags:
+      - Account
+  /v1/usage/export:
+    get:
+      description: "The caller's searches over a period within the last 24 hours,\
+        \ one row each."
+      operationId: exportUsage
+      parameters:
+      - description: '`csv` gives a file; the next cursor is in `X-Next-Cursor`.'
+        explode: true
+        in: query
+        name: format
+        required: false
+        schema:
+          default: json
+          description: '`csv` gives a file; the next cursor is in `X-Next-Cursor`.'
+          enum:
+          - json
+          - csv
+          title: Format
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - description: Searches per page.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 200
+          description: Searches per page.
+          maximum: 1000
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      - description: "`asc`: oldest first. `desc`: newest first."
+        explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          default: asc
+          description: "`asc`: oldest first. `desc`: newest first."
+          enum:
+          - asc
+          - desc
+          title: Order
+          type: string
+        style: form
+      - description: "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`,\
+          \ `24h`, `7d`. Default `24h`."
+        explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - description: "Start of the period, UTC, ISO 8601. Instead of `since`."
+        explode: true
+        in: query
+        name: from
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: "End of the period, UTC, not included. Needs `from`; now when\
+          \ left out."
+        explode: true
+        in: query
+        name: to
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportResponse"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: "Searches, one row each"
+      tags:
+      - Account
+  /v1/limits:
+    get:
+      description: |-
+        The caller's limits and, with limits enforced, what it has in use right now: the account's, which every
+        request counts on, and the caps of the two endpoints that have one.
+
+        Not a search: it is not counted and changes nothing. While limits are not enforced the live
+        numbers are null, as they are when the limit store does not answer.
+      operationId: getLimits
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClientLimitsResponse"
+          description: Successful Response
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Limits and what is in use
+      tags:
+      - Account
+components:
+  schemas:
+    AdResponse:
+      description: "A paid placement. Present only on the full tier: `curl` is served\
+        \ an empty ads container."
+      example:
+        displayed_link: displayed_link
+        price: price
+        link: link
+        rating: 1.0246457001441578
+        description: description
+        review_count: 1
+        block: block
+        position: 1
+        title: title
+      properties:
+        position:
+          title: Position
+          type: integer
+        block:
+          title: Block
+          type: string
+        title:
+          title: Title
+          type: string
+        link:
+          title: Link
+          type: string
+        displayed_link:
+          nullable: true
+          type: string
+        description:
+          nullable: true
+          type: string
+        price:
+          nullable: true
+          type: string
+        rating:
+          nullable: true
+          type: number
+        review_count:
+          nullable: true
+          type: integer
+      required:
+      - block
+      - link
+      - position
+      - title
+      title: AdResponse
+    AiOverviewRequest:
+      additionalProperties: false
+      description: "What `/v1/search/ai-overview` takes: a query, and where it is\
+        \ asked from."
+      example:
+        country: country
+        query: query
+        max_attempts: 2
+        locale: locale
+        request_id: request_id
+        uule: uule
+      properties:
+        query:
+          description: What to ask Google.
+          maxLength: 500
+          minLength: 1
+          title: Query
+          type: string
+        country:
+          maxLength: 2
+          minLength: 2
+          nullable: true
+          type: string
+        locale:
+          maxLength: 35
+          minLength: 2
+          nullable: true
+          type: string
+        uule:
+          maxLength: 512
+          nullable: true
+          type: string
+        max_attempts:
+          maximum: 20.0
+          minimum: 1.0
+          nullable: true
+          type: integer
+        request_id:
+          maxLength: 128
+          minLength: 1
+          nullable: true
+          type: string
+      required:
+      - query
+      title: AiOverviewRequest
+    AiOverviewResponse:
+      example:
+        sources:
+        - redirect_link: redirect_link
+          link: link
+          title: title
+        - redirect_link: redirect_link
+          link: link
+          title: title
+        text: text
+        via: via
+      properties:
+        text:
+          description: "The overview's text. With sources: a paragraph or heading\
+            \ per line, list items after `•`."
+          title: Text
+          type: string
+        sources:
+          items:
+            $ref: "#/components/schemas/AiSourceResponse"
+          nullable: true
+          type: array
+        via:
+          nullable: true
+          type: string
+      required:
+      - text
+      title: AiOverviewResponse
+    AiOverviewSearchResponse:
+      description: "What `/v1/search/ai-overview` answers: the overview of a search,\
+        \ and nothing else of its page."
+      example:
+        ai_overview:
+          sources:
+          - redirect_link: redirect_link
+            link: link
+            title: title
+          - redirect_link: redirect_link
+            link: link
+            title: title
+          text: text
+          via: via
+        search_metadata:
+          verdict: verdict
+          cached: true
+          links_pending: 6
+          id: id
+          total_time_taken: 0.8008281904610115
+          resolve_after: 1
+          status: status
+        error: error
+        ai_state: ai_state
+        search_parameters:
+          q: q
+          hl: hl
+          engine: engine
+          gl: gl
+          time_range: time_range
+          safe: safe
+          start: 5
+          device: device
+          url: url
+          uule: uule
+      properties:
+        search_metadata:
+          $ref: "#/components/schemas/SearchMetadata"
+        search_parameters:
+          $ref: "#/components/schemas/SearchParameters"
+        ai_overview:
+          $ref: "#/components/schemas/AiOverviewResponse"
+        ai_state:
+          nullable: true
+          type: string
+        error:
+          nullable: true
+          type: string
+      required:
+      - search_metadata
+      - search_parameters
+      title: AiOverviewSearchResponse
+    AiSourceResponse:
+      example:
+        redirect_link: redirect_link
+        link: link
+        title: title
+      properties:
+        title:
+          description: "The source page's title, as Google's source card shows it."
+          title: Title
+          type: string
+        link:
+          description: "Where the card leads, resolved like a result's `link`."
+          title: Link
+          type: string
+        redirect_link:
+          nullable: true
+          type: string
+      required:
+      - link
+      - title
+      title: AiSourceResponse
+    ClientLimitsResponse:
+      description: "A client's limits. With limits enforced, also what it has in use\
+        \ at this moment."
+      example:
+        enforced: true
+        tiers:
+          key:
+            rate:
+              per_minute: 1
+              burst: 5
+              remaining: 5
+            concurrency:
+              limit: 0
+              in_flight: 6
+        account:
+          rate:
+            per_minute: 1
+            burst: 5
+            remaining: 5
+          concurrency:
+            limit: 0
+            in_flight: 6
+      properties:
+        enforced:
+          description: "False while the limits are not applied: nothing is refused\
+            \ for them."
+          title: Enforced
+          type: boolean
+        account:
+          $ref: "#/components/schemas/TierLimitsNow"
+        tiers:
+          additionalProperties:
+            $ref: "#/components/schemas/TierLimitsNow"
+          description: "`full` and `rendered`: the caps of `/v1/search` and `/v1/search/rendered`,\
+            \ which a request of theirs is held to besides the account's. `light`\
+            \ is the account's own numbers again, for a reader from before the account's\
+            \ limits were one count."
+          title: Tiers
+      required:
+      - account
+      - enforced
+      - tiers
+      title: ClientLimitsResponse
+    ConcurrencyNow:
+      example:
+        limit: 0
+        in_flight: 6
+      properties:
+        limit:
+          description: Searches the client may have in flight on this tier.
+          title: Limit
+          type: integer
+        in_flight:
+          nullable: true
+          type: integer
+      required:
+      - in_flight
+      - limit
+      title: ConcurrencyNow
+    ExportResponse:
+      example:
+        searches:
+        - country: country
+          hl: hl
+          gl: gl
+          query: query
+          key_label: key_label
+          duration_ms: 1
+          bandwidth_bytes: 5
+          tier: tier
+          success: true
+          verdict: verdict
+          page: 5
+          request_id: request_id
+          results: 0
+          key: key
+          requested_at: 2000-01-23T04:56:07.000+00:00
+          status: status
+          attempts: 6
+        - country: country
+          hl: hl
+          gl: gl
+          query: query
+          key_label: key_label
+          duration_ms: 1
+          bandwidth_bytes: 5
+          tier: tier
+          success: true
+          verdict: verdict
+          page: 5
+          request_id: request_id
+          results: 0
+          key: key
+          requested_at: 2000-01-23T04:56:07.000+00:00
+          status: status
+          attempts: 6
+        period: "{}"
+        next_cursor: next_cursor
+      properties:
+        period:
+          additionalProperties: false
+          description: "The period the rows cover, as it was resolved."
+          title: Period
+          type: object
+        searches:
+          description: "The searches of the period in the order asked for, one page."
+          items:
+            $ref: "#/components/schemas/Search"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      required:
+      - next_cursor
+      - period
+      - searches
+      title: ExportResponse
+    Figures:
+      description: |-
+        What was used over a period. A search is one request to a search endpoint (`/v1/search/light`,
+        `/v1/search`), however many attempts it took; a repeated `request_id` and a request refused at
+        the door are not searches.
+      example:
+        bandwidth_bytes: 7
+        searches: 4
+        credits: 1
+        failed: 1
+        success_rate: 1.0246457001441578
+        succeeded: 7
+        attempts: 6
+      properties:
+        searches:
+          description: Searches made.
+          title: Searches
+          type: integer
+        succeeded:
+          description: Searches that returned a page of results.
+          title: Succeeded
+          type: integer
+        failed:
+          description: "Searches that returned no results: CAPTCHA, no profile, timeout."
+          title: Failed
+          type: integer
+        success_rate:
+          nullable: true
+          type: number
+        credits:
+          default: 0
+          description: "Credits those searches cost: each one that succeeded, its\
+            \ endpoint's number."
+          title: Credits
+          type: integer
+        attempts:
+          description: "Physical attempts behind those searches, retries included."
+          title: Attempts
+          type: integer
+        bandwidth_bytes:
+          description: Bytes received from Google for them.
+          title: Bandwidth Bytes
+          type: integer
+      required:
+      - attempts
+      - bandwidth_bytes
+      - failed
+      - searches
+      - succeeded
+      - success_rate
+      title: Figures
+    HTTPValidationError:
+      example:
+        detail:
+        - msg: msg
+          loc:
+          - ValidationError_loc_inner
+          - ValidationError_loc_inner
+          input: ""
+          ctx: "{}"
+          type: type
+        - msg: msg
+          loc:
+          - ValidationError_loc_inner
+          - ValidationError_loc_inner
+          input: ""
+          ctx: "{}"
+          type: type
+      properties:
+        detail:
+          items:
+            $ref: "#/components/schemas/ValidationError"
+          type: array
+      title: HTTPValidationError
+    ImageItem:
+      example:
+        image: image
+        thumbnail: thumbnail
+        image_height: 5
+        link: link
+        thumbnail_width: 5
+        position: 6
+        source: source
+        image_width: 1
+        title: title
+        thumbnail_height: 2
+      properties:
+        position:
+          description: "The image's place on the page, from 1."
+          title: Position
+          type: integer
+        title:
+          title: Title
+          type: string
+        link:
+          description: The page the image is on.
+          title: Link
+          type: string
+        source:
+          nullable: true
+          type: string
+        image:
+          nullable: true
+          type: string
+        image_width:
+          nullable: true
+          type: integer
+        image_height:
+          nullable: true
+          type: integer
+        thumbnail:
+          nullable: true
+          type: string
+        thumbnail_width:
+          nullable: true
+          type: integer
+        thumbnail_height:
+          nullable: true
+          type: integer
+      required:
+      - link
+      - position
+      - title
+      title: ImageItem
+    ImagesParameters:
+      example:
+        q: q
+        hl: hl
+        engine: google_images
+        gl: gl
+        time_range: time_range
+        safe: safe
+      properties:
+        engine:
+          default: google_images
+          title: Engine
+          type: string
+        q:
+          title: Q
+          type: string
+        gl:
+          nullable: true
+          type: string
+        hl:
+          nullable: true
+          type: string
+        time_range:
+          nullable: true
+          type: string
+        safe:
+          nullable: true
+          type: string
+      required:
+      - q
+      title: ImagesParameters
+    ImagesSearchRequest:
+      additionalProperties: false
+      description: |-
+        What a caller may ask of Google Images. The tab's first page, about a hundred images: it has no `start`,
+        since Google loads what follows as a browser scrolls, and not by an address.
+      example:
+        country: country
+        time_range: day
+        query: query
+        max_attempts: 2
+        safe: "off"
+        format: json
+        locale: locale
+        request_id: request_id
+      properties:
+        query:
+          description: What to look for.
+          maxLength: 500
+          minLength: 1
+          title: Query
+          type: string
+        country:
+          maxLength: 2
+          minLength: 2
+          nullable: true
+          type: string
+        locale:
+          maxLength: 35
+          minLength: 2
+          nullable: true
+          type: string
+        time_range:
+          enum:
+          - day
+          - week
+          - month
+          - year
+          nullable: true
+          type: string
+        safe:
+          enum:
+          - "off"
+          - moderate
+          - strict
+          nullable: true
+          type: string
+        format:
+          default: json
+          description: "What an answered request returns. `json`: the results. `html`:\
+            \ Google's page itself as `text/html`, with the request's id and verdict\
+            \ in the `X-Search-Id` and `X-Verdict` headers. `both`: the results with\
+            \ the page added as `html`. The page comes only with the request that\
+            \ asked Google: it is not stored, so a repeated `request_id` is answered\
+            \ without it (`both`) or refused with 409 (`html`)."
+          enum:
+          - json
+          - html
+          - both
+          title: Format
+          type: string
+        max_attempts:
+          maximum: 20.0
+          minimum: 1.0
+          nullable: true
+          type: integer
+        request_id:
+          maxLength: 128
+          minLength: 1
+          nullable: true
+          type: string
+      required:
+      - query
+      title: ImagesSearchRequest
+    ImagesSearchResponse:
+      example:
+        image_results:
+        - image: image
+          thumbnail: thumbnail
+          image_height: 5
+          link: link
+          thumbnail_width: 5
+          position: 6
+          source: source
+          image_width: 1
+          title: title
+          thumbnail_height: 2
+        - image: image
+          thumbnail: thumbnail
+          image_height: 5
+          link: link
+          thumbnail_width: 5
+          position: 6
+          source: source
+          image_width: 1
+          title: title
+          thumbnail_height: 2
+        search_metadata:
+          verdict: verdict
+          id: id
+          total_time_taken: 0.8008281904610115
+          status: status
+        html: html
+        search_parameters:
+          q: q
+          hl: hl
+          engine: google_images
+          gl: gl
+          time_range: time_range
+          safe: safe
+      properties:
+        search_metadata:
+          $ref: "#/components/schemas/PageMetadata"
+        search_parameters:
+          $ref: "#/components/schemas/ImagesParameters"
+        image_results:
+          items:
+            $ref: "#/components/schemas/ImageItem"
+          type: array
+        html:
+          nullable: true
+          type: string
+      required:
+      - image_results
+      - search_metadata
+      - search_parameters
+      title: ImagesSearchResponse
+    KeyFigures:
+      example:
+        bandwidth_bytes: 8
+        searches: 1
+        credits: 9
+        prefix: prefix
+        failed: 5
+        label: label
+        success_rate: 9.965781217890562
+        succeeded: 4
+        attempts: 6
+      properties:
+        searches:
+          description: Searches made.
+          title: Searches
+          type: integer
+        succeeded:
+          description: Searches that returned a page of results.
+          title: Succeeded
+          type: integer
+        failed:
+          description: "Searches that returned no results: CAPTCHA, no profile, timeout."
+          title: Failed
+          type: integer
+        success_rate:
+          nullable: true
+          type: number
+        credits:
+          default: 0
+          description: "Credits those searches cost: each one that succeeded, its\
+            \ endpoint's number."
+          title: Credits
+          type: integer
+        attempts:
+          description: "Physical attempts behind those searches, retries included."
+          title: Attempts
+          type: integer
+        bandwidth_bytes:
+          description: Bytes received from Google for them.
+          title: Bandwidth Bytes
+          type: integer
+        prefix:
+          description: "The key's first characters, as `keys list` shows them."
+          title: Prefix
+          type: string
+        label:
+          description: "The key's label, given when it was issued."
+          title: Label
+          type: string
+      required:
+      - attempts
+      - bandwidth_bytes
+      - failed
+      - label
+      - prefix
+      - searches
+      - succeeded
+      - success_rate
+      title: KeyFigures
+    KnowledgeGraphResponse:
+      example:
+        subtitle: subtitle
+        rating: 3.616076749251911
+        review_count: 2
+        description: description
+        title: title
+      properties:
+        title:
+          nullable: true
+          type: string
+        subtitle:
+          nullable: true
+          type: string
+        rating:
+          nullable: true
+          type: number
+        review_count:
+          nullable: true
+          type: integer
+        description:
+          nullable: true
+          type: string
+      title: KnowledgeGraphResponse
+    LightSearchRequest:
+      description: "What `/v1/search/light` takes: the shared body, and several pages\
+        \ of a search in one call."
+      example:
+        country: country
+        query: query
+        num: 8
+        start: 114
+        format: json
+        locale: locale
+        url: url
+        uule: uule
+        pages: 6
+        engine: google
+        time_range: day
+        ai_overview: false
+        max_attempts: 3
+        safe: "off"
+        device: desktop
+        request_id: request_id
+      properties:
+        query:
+          maxLength: 500
+          minLength: 1
+          nullable: true
+          type: string
+        url:
+          maxLength: 2048
+          nullable: true
+          type: string
+        engine:
+          default: google
+          title: Engine
+          type: string
+        country:
+          maxLength: 2
+          minLength: 2
+          nullable: true
+          type: string
+        locale:
+          maxLength: 35
+          minLength: 2
+          nullable: true
+          type: string
+        device:
+          enum:
+          - desktop
+          - mobile
+          - iphone
+          - ipad
+          nullable: true
+          type: string
+        safe:
+          enum:
+          - "off"
+          - moderate
+          - strict
+          nullable: true
+          type: string
+        time_range:
+          enum:
+          - day
+          - week
+          - month
+          - year
+          nullable: true
+          type: string
+        uule:
+          maxLength: 512
+          nullable: true
+          type: string
+        num:
+          maximum: 100.0
+          minimum: 1.0
+          nullable: true
+          type: integer
+        start:
+          maximum: 190.0
+          minimum: 0.0
+          multipleOf: 10.0
+          nullable: true
+          type: integer
+        format:
+          default: json
+          description: "What an answered search returns. `json`: the parsed results.\
+            \ `html`: the page itself as `text/html`, with the search's id (`search_metadata.id`),\
+            \ its verdict and its count of asks in the `X-Search-Id`, `X-Verdict`\
+            \ and `X-Attempts` headers. `both`: the results with the page added as\
+            \ `html`. The page comes only with the request that searched: it is not\
+            \ stored, so a repeated `request_id` is answered without it (`both`) or\
+            \ refused with 409 (`html`)."
+          enum:
+          - json
+          - html
+          - both
+          title: Format
+          type: string
+        ai_overview:
+          default: false
+          description: "Also get the AI Overview where Google loads it after the page.\
+            \ An overview that is in the page is always returned, with its sources,\
+            \ and costs nothing. Where Google loads it afterwards, this asks for it\
+            \ too, which can add a few seconds; a search whose overview cannot be\
+            \ had still returns its results. First page only. On `/v1/search/light`\
+            \ only; `/v1/search` refuses it with 422. Not with `format: \"html\"`,\
+            \ whose answer is the page itself."
+          title: Ai Overview
+          type: boolean
+        max_attempts:
+          maximum: 20.0
+          minimum: 1.0
+          nullable: true
+          type: integer
+        request_id:
+          maxLength: 128
+          minLength: 1
+          nullable: true
+          type: string
+        pages:
+          default: 1
+          description: "Pages 1..`pages` in one call, asked one after another, each\
+            \ through the Google session (cookies and exit) that served the page before\
+            \ it and by that page's own next-page link, so the pages are one set of\
+            \ results. A page asked by a separate call reaches the same session only\
+            \ while it is held for it (10 s). The call stops at the first page that\
+            \ does not come back, and starts no page past 12 s, answering with the\
+            \ pages it has: in `pages`, with `pages_stopped` saying why fewer came.\
+            \ Each page is a search of its own: its own `search_metadata.id`, counted\
+            \ as one. From page 1 (no `start`), not with `url`, and with `format`\
+            \ `json` or `both`. With `request_id`, page n is stored under `<request_id>:p<n>`."
+          maximum: 10.0
+          minimum: 1.0
+          title: Pages
+          type: integer
+      title: LightSearchRequest
+    LightSearchResponse:
+      description: "What `/v1/search/light` answers: one page, and with `pages` above\
+        \ 1 every page the call served."
+      example:
+        organic_success: true
+        pagination:
+          current: 7
+          next_start: 9
+        related_questions:
+        - snippet: snippet
+          redirect_link: redirect_link
+          question: question
+          link: link
+          title: title
+        - snippet: snippet
+          redirect_link: redirect_link
+          question: question
+          link: link
+          title: title
+        organic_results:
+        - snippet: snippet
+          date: date
+          redirect_link: redirect_link
+          displayed_link: displayed_link
+          snippet_highlighted_words:
+          - snippet_highlighted_words
+          - snippet_highlighted_words
+          link: link
+          link_status: pending
+          position: 2
+          source: source
+          title: title
+        - snippet: snippet
+          date: date
+          redirect_link: redirect_link
+          displayed_link: displayed_link
+          snippet_highlighted_words:
+          - snippet_highlighted_words
+          - snippet_highlighted_words
+          link: link
+          link_status: pending
+          position: 2
+          source: source
+          title: title
+        related_searches:
+        - query: query
+          link: link
+        - query: query
+          link: link
+        search_metadata:
+          verdict: verdict
+          cached: true
+          links_pending: 6
+          id: id
+          total_time_taken: 0.8008281904610115
+          resolve_after: 1
+          status: status
+        knowledge_graph:
+          subtitle: subtitle
+          rating: 3.616076749251911
+          review_count: 2
+          description: description
+          title: title
+        error: error
+        search_parameters:
+          q: q
+          hl: hl
+          engine: engine
+          gl: gl
+          time_range: time_range
+          safe: safe
+          start: 5
+          device: device
+          url: url
+          uule: uule
+        local_results:
+        - hours: hours
+          address: address
+          price_level: price_level
+          rating: 4.145608029883936
+          review_count: 7
+          title: title
+          category: category
+        - hours: hours
+          address: address
+          price_level: price_level
+          rating: 4.145608029883936
+          review_count: 7
+          title: title
+          category: category
+        pages_stopped: pages_stopped
+        ads:
+        - displayed_link: displayed_link
+          price: price
+          link: link
+          rating: 1.0246457001441578
+          description: description
+          review_count: 1
+          block: block
+          position: 1
+          title: title
+        - displayed_link: displayed_link
+          price: price
+          link: link
+          rating: 1.0246457001441578
+          description: description
+          review_count: 1
+          block: block
+          position: 1
+          title: title
+        pages:
+        - organic_success: true
+          pagination:
+            current: 7
+            next_start: 9
+          related_questions:
+          - snippet: snippet
+            redirect_link: redirect_link
+            question: question
+            link: link
+            title: title
+          - snippet: snippet
+            redirect_link: redirect_link
+            question: question
+            link: link
+            title: title
+          organic_results:
+          - snippet: snippet
+            date: date
+            redirect_link: redirect_link
+            displayed_link: displayed_link
+            snippet_highlighted_words:
+            - snippet_highlighted_words
+            - snippet_highlighted_words
+            link: link
+            link_status: pending
+            position: 2
+            source: source
+            title: title
+          - snippet: snippet
+            date: date
+            redirect_link: redirect_link
+            displayed_link: displayed_link
+            snippet_highlighted_words:
+            - snippet_highlighted_words
+            - snippet_highlighted_words
+            link: link
+            link_status: pending
+            position: 2
+            source: source
+            title: title
+          related_searches:
+          - query: query
+            link: link
+          - query: query
+            link: link
+          search_metadata:
+            verdict: verdict
+            cached: true
+            links_pending: 6
+            id: id
+            total_time_taken: 0.8008281904610115
+            resolve_after: 1
+            status: status
+          knowledge_graph:
+            subtitle: subtitle
+            rating: 3.616076749251911
+            review_count: 2
+            description: description
+            title: title
+          error: error
+          search_parameters:
+            q: q
+            hl: hl
+            engine: engine
+            gl: gl
+            time_range: time_range
+            safe: safe
+            start: 5
+            device: device
+            url: url
+            uule: uule
+          local_results:
+          - hours: hours
+            address: address
+            price_level: price_level
+            rating: 4.145608029883936
+            review_count: 7
+            title: title
+            category: category
+          - hours: hours
+            address: address
+            price_level: price_level
+            rating: 4.145608029883936
+            review_count: 7
+            title: title
+            category: category
+          ads:
+          - displayed_link: displayed_link
+            price: price
+            link: link
+            rating: 1.0246457001441578
+            description: description
+            review_count: 1
+            block: block
+            position: 1
+            title: title
+          - displayed_link: displayed_link
+            price: price
+            link: link
+            rating: 1.0246457001441578
+            description: description
+            review_count: 1
+            block: block
+            position: 1
+            title: title
+          ai_overview:
+            sources:
+            - redirect_link: redirect_link
+              link: link
+              title: title
+            - redirect_link: redirect_link
+              link: link
+              title: title
+            text: text
+            via: via
+          html: html
+          search_information:
+            query_displayed: query_displayed
+            organic_results_state: organic_results_state
+            ai_state: ai_state
+            total_results: 5
+        - organic_success: true
+          pagination:
+            current: 7
+            next_start: 9
+          related_questions:
+          - snippet: snippet
+            redirect_link: redirect_link
+            question: question
+            link: link
+            title: title
+          - snippet: snippet
+            redirect_link: redirect_link
+            question: question
+            link: link
+            title: title
+          organic_results:
+          - snippet: snippet
+            date: date
+            redirect_link: redirect_link
+            displayed_link: displayed_link
+            snippet_highlighted_words:
+            - snippet_highlighted_words
+            - snippet_highlighted_words
+            link: link
+            link_status: pending
+            position: 2
+            source: source
+            title: title
+          - snippet: snippet
+            date: date
+            redirect_link: redirect_link
+            displayed_link: displayed_link
+            snippet_highlighted_words:
+            - snippet_highlighted_words
+            - snippet_highlighted_words
+            link: link
+            link_status: pending
+            position: 2
+            source: source
+            title: title
+          related_searches:
+          - query: query
+            link: link
+          - query: query
+            link: link
+          search_metadata:
+            verdict: verdict
+            cached: true
+            links_pending: 6
+            id: id
+            total_time_taken: 0.8008281904610115
+            resolve_after: 1
+            status: status
+          knowledge_graph:
+            subtitle: subtitle
+            rating: 3.616076749251911
+            review_count: 2
+            description: description
+            title: title
+          error: error
+          search_parameters:
+            q: q
+            hl: hl
+            engine: engine
+            gl: gl
+            time_range: time_range
+            safe: safe
+            start: 5
+            device: device
+            url: url
+            uule: uule
+          local_results:
+          - hours: hours
+            address: address
+            price_level: price_level
+            rating: 4.145608029883936
+            review_count: 7
+            title: title
+            category: category
+          - hours: hours
+            address: address
+            price_level: price_level
+            rating: 4.145608029883936
+            review_count: 7
+            title: title
+            category: category
+          ads:
+          - displayed_link: displayed_link
+            price: price
+            link: link
+            rating: 1.0246457001441578
+            description: description
+            review_count: 1
+            block: block
+            position: 1
+            title: title
+          - displayed_link: displayed_link
+            price: price
+            link: link
+            rating: 1.0246457001441578
+            description: description
+            review_count: 1
+            block: block
+            position: 1
+            title: title
+          ai_overview:
+            sources:
+            - redirect_link: redirect_link
+              link: link
+              title: title
+            - redirect_link: redirect_link
+              link: link
+              title: title
+            text: text
+            via: via
+          html: html
+          search_information:
+            query_displayed: query_displayed
+            organic_results_state: organic_results_state
+            ai_state: ai_state
+            total_results: 5
+        ai_overview:
+          sources:
+          - redirect_link: redirect_link
+            link: link
+            title: title
+          - redirect_link: redirect_link
+            link: link
+            title: title
+          text: text
+          via: via
+        html: html
+        search_information:
+          query_displayed: query_displayed
+          organic_results_state: organic_results_state
+          ai_state: ai_state
+          total_results: 5
+      properties:
+        search_metadata:
+          $ref: "#/components/schemas/SearchMetadata"
+        search_parameters:
+          $ref: "#/components/schemas/SearchParameters"
+        search_information:
+          $ref: "#/components/schemas/SearchInformation"
+        organic_results:
+          items:
+            $ref: "#/components/schemas/OrganicResult"
+          type: array
+        organic_success:
+          title: Organic Success
+          type: boolean
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+        knowledge_graph:
+          $ref: "#/components/schemas/KnowledgeGraphResponse"
+        ai_overview:
+          $ref: "#/components/schemas/AiOverviewResponse"
+        related_questions:
+          items:
+            $ref: "#/components/schemas/RelatedQuestionResponse"
+          nullable: true
+          type: array
+        related_searches:
+          items:
+            $ref: "#/components/schemas/RelatedSearchResponse"
+          nullable: true
+          type: array
+        local_results:
+          items:
+            $ref: "#/components/schemas/LocalResultResponse"
+          nullable: true
+          type: array
+        ads:
+          items:
+            $ref: "#/components/schemas/AdResponse"
+          nullable: true
+          type: array
+        html:
+          nullable: true
+          type: string
+        error:
+          nullable: true
+          type: string
+        pages:
+          items:
+            $ref: "#/components/schemas/SearchResponse"
+          nullable: true
+          type: array
+        pages_stopped:
+          nullable: true
+          type: string
+      required:
+      - organic_results
+      - organic_success
+      - pagination
+      - search_information
+      - search_metadata
+      - search_parameters
+      title: LightSearchResponse
+    LimitRefused:
+      description: "A `429`: which of the client's limits the request met, and when\
+        \ to send it again."
+      example:
+        allowed: 7
+        limit: concurrency
+        detail: detail
+        retry_after: 1
+      properties:
+        detail:
+          title: Detail
+          type: string
+        limit:
+          description: "`concurrency`: too many searches in flight. `rate`: too many\
+            \ started per minute. `monthly`: the plan's searches this month are used;\
+            \ `retry_after` runs to the next month."
+          enum:
+          - concurrency
+          - rate
+          - monthly
+          title: Limit
+          type: string
+        allowed:
+          description: "The limit's value: searches in flight, searches started per\
+            \ minute, or searches a month."
+          title: Allowed
+          type: integer
+        retry_after:
+          description: Seconds to wait; the same number as the `Retry-After` header.
+          title: Retry After
+          type: integer
+      required:
+      - allowed
+      - detail
+      - limit
+      - retry_after
+      title: LimitRefused
+    LocalResultResponse:
+      example:
+        hours: hours
+        address: address
+        price_level: price_level
+        rating: 4.145608029883936
+        review_count: 7
+        title: title
+        category: category
+      properties:
+        title:
+          title: Title
+          type: string
+        rating:
+          nullable: true
+          type: number
+        review_count:
+          nullable: true
+          type: integer
+        price_level:
+          nullable: true
+          type: string
+        category:
+          nullable: true
+          type: string
+        address:
+          nullable: true
+          type: string
+        hours:
+          nullable: true
+          type: string
+      required:
+      - title
+      title: LocalResultResponse
+    NewsMetadata:
+      example:
+        verdict: verdict
+        id: id
+        total_time_taken: 0.8008281904610115
+        status: status
+      properties:
+        id:
+          description: The service's id of this request.
+          title: Id
+          type: string
+        status:
+          description: '`Success` or `Failed`.'
+          title: Status
+          type: string
+        verdict:
+          description: "`ok`: articles. Anything else comes with status 502 and says\
+            \ what stood in the page's place; `empty` is a results page with no article\
+            \ read from it, which is also what a query Google has no news for ends\
+            \ as."
+          title: Verdict
+          type: string
+        total_time_taken:
+          description: "Seconds the request took, as the request that asked Google\
+            \ ran."
+          title: Total Time Taken
+          type: number
+      required:
+      - id
+      - status
+      - total_time_taken
+      - verdict
+      title: NewsMetadata
+    NewsPagination:
+      example:
+        current: 5
+        next_start: 5
+      properties:
+        current:
+          description: "The page this is, from 1."
+          title: Current
+          type: integer
+        next_start:
+          nullable: true
+          type: integer
+      required:
+      - current
+      title: NewsPagination
+    NewsParameters:
+      example:
+        q: q
+        hl: hl
+        engine: google_news
+        gl: gl
+        time_range: time_range
+        safe: safe
+        start: 6
+      properties:
+        engine:
+          default: google_news
+          title: Engine
+          type: string
+        q:
+          title: Q
+          type: string
+        gl:
+          nullable: true
+          type: string
+        hl:
+          nullable: true
+          type: string
+        time_range:
+          nullable: true
+          type: string
+        safe:
+          nullable: true
+          type: string
+        start:
+          default: 0
+          description: "The offset the page was asked for: 0 is the first page."
+          title: Start
+          type: integer
+      required:
+      - q
+      title: NewsParameters
+    NewsResult:
+      example:
+        date: date
+        snippet: snippet
+        redirect_link: redirect_link
+        link: link
+        position: 1
+        source: source
+        title: title
+        published_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        position:
+          description: "The article's place on the page, from 1."
+          title: Position
+          type: integer
+        title:
+          title: Title
+          type: string
+        link:
+          description: "Where the article is. Google gives a link of its own that\
+            \ leads there; it is followed for you, and where that could not be done\
+            \ in time this is Google's link, with no `redirect_link`."
+          title: Link
+          type: string
+        redirect_link:
+          nullable: true
+          type: string
+        source:
+          nullable: true
+          type: string
+        date:
+          nullable: true
+          type: string
+        published_at:
+          format: date-time
+          nullable: true
+          type: string
+        snippet:
+          nullable: true
+          type: string
+      required:
+      - link
+      - position
+      - title
+      title: NewsResult
+    NewsSearchRequest:
+      additionalProperties: false
+      description: What a caller may ask of Google News.
+      example:
+        country: country
+        time_range: day
+        query: query
+        max_attempts: 12
+        safe: "off"
+        start: 15
+        format: json
+        locale: locale
+        request_id: request_id
+      properties:
+        query:
+          description: What to look for in the news.
+          maxLength: 500
+          minLength: 1
+          title: Query
+          type: string
+        country:
+          maxLength: 2
+          minLength: 2
+          nullable: true
+          type: string
+        locale:
+          maxLength: 35
+          minLength: 2
+          nullable: true
+          type: string
+        time_range:
+          enum:
+          - day
+          - week
+          - month
+          - year
+          nullable: true
+          type: string
+        safe:
+          enum:
+          - "off"
+          - moderate
+          - strict
+          nullable: true
+          type: string
+        start:
+          maximum: 190.0
+          minimum: 0.0
+          multipleOf: 10.0
+          nullable: true
+          type: integer
+        format:
+          default: json
+          description: "What an answered request returns. `json`: the articles. `html`:\
+            \ Google's page itself as `text/html`, with the request's id and verdict\
+            \ in the `X-Search-Id` and `X-Verdict` headers. `both`: the articles with\
+            \ the page added as `html`. The page comes only with the request that\
+            \ asked Google: it is not stored, so a repeated `request_id` is answered\
+            \ without it (`both`) or refused with 409 (`html`)."
+          enum:
+          - json
+          - html
+          - both
+          title: Format
+          type: string
+        max_attempts:
+          maximum: 20.0
+          minimum: 1.0
+          nullable: true
+          type: integer
+        request_id:
+          maxLength: 128
+          minLength: 1
+          nullable: true
+          type: string
+      required:
+      - query
+      title: NewsSearchRequest
+    NewsSearchResponse:
+      example:
+        news_results:
+        - date: date
+          snippet: snippet
+          redirect_link: redirect_link
+          link: link
+          position: 1
+          source: source
+          title: title
+          published_at: 2000-01-23T04:56:07.000+00:00
+        - date: date
+          snippet: snippet
+          redirect_link: redirect_link
+          link: link
+          position: 1
+          source: source
+          title: title
+          published_at: 2000-01-23T04:56:07.000+00:00
+        pagination:
+          current: 5
+          next_start: 5
+        search_metadata:
+          verdict: verdict
+          id: id
+          total_time_taken: 0.8008281904610115
+          status: status
+        html: html
+        search_parameters:
+          q: q
+          hl: hl
+          engine: google_news
+          gl: gl
+          time_range: time_range
+          safe: safe
+          start: 6
+      properties:
+        search_metadata:
+          $ref: "#/components/schemas/NewsMetadata"
+        search_parameters:
+          $ref: "#/components/schemas/NewsParameters"
+        news_results:
+          items:
+            $ref: "#/components/schemas/NewsResult"
+          type: array
+        pagination:
+          $ref: "#/components/schemas/NewsPagination"
+        html:
+          nullable: true
+          type: string
+      required:
+      - news_results
+      - pagination
+      - search_metadata
+      - search_parameters
+      title: NewsSearchResponse
+    OrganicResult:
+      example:
+        snippet: snippet
+        date: date
+        redirect_link: redirect_link
+        displayed_link: displayed_link
+        snippet_highlighted_words:
+        - snippet_highlighted_words
+        - snippet_highlighted_words
+        link: link
+        link_status: pending
+        position: 2
+        source: source
+        title: title
+      properties:
+        position:
+          title: Position
+          type: integer
+        title:
+          title: Title
+          type: string
+        link:
+          description: Where the result leads. Still Google's /goto wrapper when it
+            could not be resolved.
+          title: Link
+          type: string
+        redirect_link:
+          nullable: true
+          type: string
+        link_status:
+          enum:
+          - pending
+          nullable: true
+          type: string
+        displayed_link:
+          nullable: true
+          type: string
+        snippet:
+          nullable: true
+          type: string
+        snippet_highlighted_words:
+          default: []
+          items:
+            type: string
+          type: array
+        date:
+          nullable: true
+          type: string
+        source:
+          nullable: true
+          type: string
+      required:
+      - link
+      - position
+      - title
+      title: OrganicResult
+    PageMetadata:
+      example:
+        verdict: verdict
+        id: id
+        total_time_taken: 0.8008281904610115
+        status: status
+      properties:
+        id:
+          description: The service's id of this request.
+          title: Id
+          type: string
+        status:
+          description: '`Success` or `Failed`.'
+          title: Status
+          type: string
+        verdict:
+          description: "`ok`: results. Anything else comes with status 502 and says\
+            \ what stood in the page's place; `empty` is a results page nothing was\
+            \ read from, which is also what a query Google has nothing for ends as."
+          title: Verdict
+          type: string
+        total_time_taken:
+          description: "Seconds the request took, as the request that asked Google\
+            \ ran."
+          title: Total Time Taken
+          type: number
+      required:
+      - id
+      - status
+      - total_time_taken
+      - verdict
+      title: PageMetadata
+    Pagination:
+      description: "Which page an answer is, and how to ask for the next one."
+      example:
+        current: 7
+        next_start: 9
+      properties:
+        current:
+          description: "The page number, from 1."
+          title: Current
+          type: integer
+        next_start:
+          nullable: true
+          type: integer
+      required:
+      - current
+      title: Pagination
+    PaymentRequired:
+      description: "A `402`: the account's credits are used. Nothing was searched;\
+        \ it does not come back by waiting."
+      example:
+        balance: 6
+        limit: credits
+        detail: detail
+      properties:
+        detail:
+          title: Detail
+          type: string
+        limit:
+          description: "`credits`: the paid plan's credits are used."
+          enum:
+          - credits
+          title: Limit
+          type: string
+        balance:
+          description: "Credits left: 0, or a few below it when searches that started\
+            \ together all ran."
+          title: Balance
+          type: integer
+      required:
+      - balance
+      - detail
+      - limit
+      title: PaymentRequired
+    ProductFigures:
+      description: "One product's share of the period: Google Search (`google_serp`),\
+        \ Google News (`google_news`)."
+      example:
+        product: product
+        credits: 2
+        requests: 9
+        succeeded: 3
+      properties:
+        product:
+          title: Product
+          type: string
+        requests:
+          description: Requests made to the product's endpoints.
+          title: Requests
+          type: integer
+        succeeded:
+          description: Requests that answered with results.
+          title: Succeeded
+          type: integer
+        credits:
+          description: Credits they cost.
+          title: Credits
+          type: integer
+      required:
+      - credits
+      - product
+      - requests
+      - succeeded
+      title: ProductFigures
+    RateNow:
+      example:
+        per_minute: 1
+        burst: 5
+        remaining: 5
+      properties:
+        per_minute:
+          description: Searches the client may start per minute on this tier.
+          title: Per Minute
+          type: integer
+        burst:
+          description: Searches that may start back to back before that pace applies.
+          title: Burst
+          type: integer
+        remaining:
+          nullable: true
+          type: integer
+      required:
+      - burst
+      - per_minute
+      - remaining
+      title: RateNow
+    RelatedQuestionResponse:
+      example:
+        snippet: snippet
+        redirect_link: redirect_link
+        question: question
+        link: link
+        title: title
+      properties:
+        question:
+          title: Question
+          type: string
+        snippet:
+          nullable: true
+          type: string
+        title:
+          nullable: true
+          type: string
+        link:
+          nullable: true
+          type: string
+        redirect_link:
+          nullable: true
+          type: string
+      required:
+      - question
+      title: RelatedQuestionResponse
+    RelatedSearchResponse:
+      example:
+        query: query
+        link: link
+      properties:
+        query:
+          title: Query
+          type: string
+        link:
+          nullable: true
+          type: string
+      required:
+      - query
+      title: RelatedSearchResponse
+    ResolveRequest:
+      additionalProperties: false
+      description: "`POST /v1/resolve`: a search's /goto links, resolved once Google\
+        \ lets them through."
+      example:
+        wait: false
+        links:
+        - links
+        - links
+        - links
+        - links
+        - links
+        id: id
+      properties:
+        id:
+          description: The search's `search_metadata.id`.
+          maxLength: 64
+          minLength: 1
+          title: Id
+          type: string
+        links:
+          items:
+            maxLength: 4096
+            type: string
+          maxItems: 50
+          minItems: 1
+          nullable: true
+          type: array
+        wait:
+          default: false
+          description: "Asked before Google lets the page's links through (about 150\
+            \ s after the search): false answers `pending` at once, with `retry_after`;\
+            \ true holds the call open until then and resolves, so the call may take\
+            \ up to about 160 s."
+          title: Wait
+          type: boolean
+      required:
+      - id
+      title: ResolveRequest
+    ResolveResponse:
+      example:
+        links:
+        - link: link
+          position: 6
+          url: url
+        - link: link
+          position: 6
+          url: url
+        id: id
+        retry_after: 0
+        status: complete
+      properties:
+        id:
+          description: The search's id.
+          title: Id
+          type: string
+        status:
+          description: "`complete`: every link has its address, or none to find. `partial`:\
+            \ some ran out of time; call again after `retry_after` and only those\
+            \ are asked. `pending`: Google does not let the search's links through\
+            \ yet; nothing was asked, call again after `retry_after`."
+          enum:
+          - complete
+          - partial
+          - pending
+          title: Status
+          type: string
+        retry_after:
+          nullable: true
+          type: integer
+        links:
+          items:
+            $ref: "#/components/schemas/ResolvedLink"
+          type: array
+      required:
+      - id
+      - links
+      - status
+      title: ResolveResponse
+    ResolvedLink:
+      example:
+        link: link
+        position: 6
+        url: url
+      properties:
+        position:
+          description: The result's position in the search.
+          title: Position
+          type: integer
+        link:
+          description: The `/goto` link as the search returned it.
+          title: Link
+          type: string
+        url:
+          nullable: true
+          type: string
+      required:
+      - link
+      - position
+      - url
+      title: ResolvedLink
+    Search:
+      example:
+        country: country
+        hl: hl
+        gl: gl
+        query: query
+        key_label: key_label
+        duration_ms: 1
+        bandwidth_bytes: 5
+        tier: tier
+        success: true
+        verdict: verdict
+        page: 5
+        request_id: request_id
+        results: 0
+        key: key
+        requested_at: 2000-01-23T04:56:07.000+00:00
+        status: status
+        attempts: 6
+      properties:
+        request_id:
+          nullable: true
+          type: string
+        query:
+          description: What was searched for.
+          title: Query
+          type: string
+        country:
+          description: The country it was searched from.
+          title: Country
+          type: string
+        key:
+          nullable: true
+          type: string
+        key_label:
+          nullable: true
+          type: string
+        tier:
+          description: "The tier it was served on, as `/v1/limits` names it."
+          title: Tier
+          type: string
+        requested_at:
+          description: "When it was received, UTC."
+          format: date-time
+          title: Requested At
+          type: string
+        status:
+          description: "`succeeded`, `failed`, or `running` while it is still being\
+            \ served."
+          title: Status
+          type: string
+        success:
+          description: Whether it returned a page of results.
+          title: Success
+          type: boolean
+        results:
+          description: Organic results it returned.
+          title: Results
+          type: integer
+        verdict:
+          nullable: true
+          type: string
+        attempts:
+          description: Physical attempts it took.
+          title: Attempts
+          type: integer
+        duration_ms:
+          nullable: true
+          type: integer
+        bandwidth_bytes:
+          description: Bytes received from Google for it.
+          title: Bandwidth Bytes
+          type: integer
+        page:
+          description: "The results page it asked for, from 1 (`start` 0 is page 1,\
+            \ 10 page 2)."
+          title: Page
+          type: integer
+        gl:
+          nullable: true
+          type: string
+        hl:
+          nullable: true
+          type: string
+      required:
+      - attempts
+      - bandwidth_bytes
+      - country
+      - duration_ms
+      - gl
+      - hl
+      - key
+      - key_label
+      - page
+      - query
+      - request_id
+      - requested_at
+      - results
+      - status
+      - success
+      - tier
+      - verdict
+      title: Search
+    SearchInformation:
+      example:
+        query_displayed: query_displayed
+        organic_results_state: organic_results_state
+        ai_state: ai_state
+        total_results: 5
+      properties:
+        query_displayed:
+          nullable: true
+          type: string
+        total_results:
+          nullable: true
+          type: integer
+        organic_results_state:
+          nullable: true
+          type: string
+        ai_state:
+          nullable: true
+          type: string
+      title: SearchInformation
+    SearchMetadata:
+      example:
+        verdict: verdict
+        cached: true
+        links_pending: 6
+        id: id
+        total_time_taken: 0.8008281904610115
+        resolve_after: 1
+        status: status
+      properties:
+        id:
+          title: Id
+          type: string
+        status:
+          title: Status
+          type: string
+        verdict:
+          title: Verdict
+          type: string
+        total_time_taken:
+          title: Total Time Taken
+          type: number
+        cached:
+          nullable: true
+          type: boolean
+        links_pending:
+          nullable: true
+          type: integer
+        resolve_after:
+          nullable: true
+          type: integer
+      required:
+      - id
+      - status
+      - total_time_taken
+      - verdict
+      title: SearchMetadata
+    SearchParameters:
+      example:
+        q: q
+        hl: hl
+        engine: engine
+        gl: gl
+        time_range: time_range
+        safe: safe
+        start: 5
+        device: device
+        url: url
+        uule: uule
+      properties:
+        engine:
+          title: Engine
+          type: string
+        q:
+          title: Q
+          type: string
+        gl:
+          nullable: true
+          type: string
+        hl:
+          nullable: true
+          type: string
+        device:
+          nullable: true
+          type: string
+        safe:
+          nullable: true
+          type: string
+        time_range:
+          nullable: true
+          type: string
+        uule:
+          nullable: true
+          type: string
+        start:
+          default: 0
+          description: "The offset the page was asked for: 0 is the first page."
+          title: Start
+          type: integer
+        url:
+          nullable: true
+          type: string
+      required:
+      - engine
+      - q
+      title: SearchParameters
+    SearchResponse:
+      description: |-
+        Shaped after the block layout callers already know from comparable SERP APIs.
+
+        Blocks Google did not put on the page are omitted rather than returned empty, so a caller can
+        tell "not present" from "present and empty".
+      example:
+        organic_success: true
+        pagination:
+          current: 7
+          next_start: 9
+        related_questions:
+        - snippet: snippet
+          redirect_link: redirect_link
+          question: question
+          link: link
+          title: title
+        - snippet: snippet
+          redirect_link: redirect_link
+          question: question
+          link: link
+          title: title
+        organic_results:
+        - snippet: snippet
+          date: date
+          redirect_link: redirect_link
+          displayed_link: displayed_link
+          snippet_highlighted_words:
+          - snippet_highlighted_words
+          - snippet_highlighted_words
+          link: link
+          link_status: pending
+          position: 2
+          source: source
+          title: title
+        - snippet: snippet
+          date: date
+          redirect_link: redirect_link
+          displayed_link: displayed_link
+          snippet_highlighted_words:
+          - snippet_highlighted_words
+          - snippet_highlighted_words
+          link: link
+          link_status: pending
+          position: 2
+          source: source
+          title: title
+        related_searches:
+        - query: query
+          link: link
+        - query: query
+          link: link
+        search_metadata:
+          verdict: verdict
+          cached: true
+          links_pending: 6
+          id: id
+          total_time_taken: 0.8008281904610115
+          resolve_after: 1
+          status: status
+        knowledge_graph:
+          subtitle: subtitle
+          rating: 3.616076749251911
+          review_count: 2
+          description: description
+          title: title
+        error: error
+        search_parameters:
+          q: q
+          hl: hl
+          engine: engine
+          gl: gl
+          time_range: time_range
+          safe: safe
+          start: 5
+          device: device
+          url: url
+          uule: uule
+        local_results:
+        - hours: hours
+          address: address
+          price_level: price_level
+          rating: 4.145608029883936
+          review_count: 7
+          title: title
+          category: category
+        - hours: hours
+          address: address
+          price_level: price_level
+          rating: 4.145608029883936
+          review_count: 7
+          title: title
+          category: category
+        ads:
+        - displayed_link: displayed_link
+          price: price
+          link: link
+          rating: 1.0246457001441578
+          description: description
+          review_count: 1
+          block: block
+          position: 1
+          title: title
+        - displayed_link: displayed_link
+          price: price
+          link: link
+          rating: 1.0246457001441578
+          description: description
+          review_count: 1
+          block: block
+          position: 1
+          title: title
+        ai_overview:
+          sources:
+          - redirect_link: redirect_link
+            link: link
+            title: title
+          - redirect_link: redirect_link
+            link: link
+            title: title
+          text: text
+          via: via
+        html: html
+        search_information:
+          query_displayed: query_displayed
+          organic_results_state: organic_results_state
+          ai_state: ai_state
+          total_results: 5
+      properties:
+        search_metadata:
+          $ref: "#/components/schemas/SearchMetadata"
+        search_parameters:
+          $ref: "#/components/schemas/SearchParameters"
+        search_information:
+          $ref: "#/components/schemas/SearchInformation"
+        organic_results:
+          items:
+            $ref: "#/components/schemas/OrganicResult"
+          type: array
+        organic_success:
+          title: Organic Success
+          type: boolean
+        pagination:
+          $ref: "#/components/schemas/Pagination"
+        knowledge_graph:
+          $ref: "#/components/schemas/KnowledgeGraphResponse"
+        ai_overview:
+          $ref: "#/components/schemas/AiOverviewResponse"
+        related_questions:
+          items:
+            $ref: "#/components/schemas/RelatedQuestionResponse"
+          nullable: true
+          type: array
+        related_searches:
+          items:
+            $ref: "#/components/schemas/RelatedSearchResponse"
+          nullable: true
+          type: array
+        local_results:
+          items:
+            $ref: "#/components/schemas/LocalResultResponse"
+          nullable: true
+          type: array
+        ads:
+          items:
+            $ref: "#/components/schemas/AdResponse"
+          nullable: true
+          type: array
+        html:
+          nullable: true
+          type: string
+        error:
+          nullable: true
+          type: string
+      required:
+      - organic_results
+      - organic_success
+      - pagination
+      - search_information
+      - search_metadata
+      - search_parameters
+      title: SearchResponse
+    ServiceUnavailable:
+      description: "A `503`. `retry_after` is there only when the process had no free\
+        \ search slot: nothing was started or stored."
+      example:
+        detail: detail
+        retry_after: 4
+      properties:
+        detail:
+          title: Detail
+          type: string
+        retry_after:
+          nullable: true
+          type: integer
+      required:
+      - detail
+      title: ServiceUnavailable
+    TabPagination:
+      example:
+        current: 1
+        next_start: 5
+      properties:
+        current:
+          description: "The page this is, from 1."
+          title: Current
+          type: integer
+        next_start:
+          nullable: true
+          type: integer
+      required:
+      - current
+      title: TabPagination
+    TierLimitsNow:
+      example:
+        rate:
+          per_minute: 1
+          burst: 5
+          remaining: 5
+        concurrency:
+          limit: 0
+          in_flight: 6
+      properties:
+        concurrency:
+          $ref: "#/components/schemas/ConcurrencyNow"
+        rate:
+          $ref: "#/components/schemas/RateNow"
+      required:
+      - concurrency
+      - rate
+      title: TierLimitsNow
+    UsageResponse:
+      example:
+        bandwidth_bytes: 7
+        searches: 0
+        period: "{}"
+        tiers:
+          key:
+            bandwidth_bytes: 7
+            searches: 4
+            credits: 1
+            failed: 1
+            success_rate: 1.0246457001441578
+            succeeded: 7
+            attempts: 6
+        credits: 5
+        keys:
+        - bandwidth_bytes: 8
+          searches: 1
+          credits: 9
+          prefix: prefix
+          failed: 5
+          label: label
+          success_rate: 9.965781217890562
+          succeeded: 4
+          attempts: 6
+        - bandwidth_bytes: 8
+          searches: 1
+          credits: 9
+          prefix: prefix
+          failed: 5
+          label: label
+          success_rate: 9.965781217890562
+          succeeded: 4
+          attempts: 6
+        failed: 1
+        success_rate: 5.962133916683182
+        succeeded: 6
+        attempts: 2
+        products:
+        - product: product
+          credits: 2
+          requests: 9
+          succeeded: 3
+        - product: product
+          credits: 2
+          requests: 9
+          succeeded: 3
+      properties:
+        searches:
+          description: Searches made.
+          title: Searches
+          type: integer
+        succeeded:
+          description: Searches that returned a page of results.
+          title: Succeeded
+          type: integer
+        failed:
+          description: "Searches that returned no results: CAPTCHA, no profile, timeout."
+          title: Failed
+          type: integer
+        success_rate:
+          nullable: true
+          type: number
+        credits:
+          default: 0
+          description: "Credits those searches cost: each one that succeeded, its\
+            \ endpoint's number."
+          title: Credits
+          type: integer
+        attempts:
+          description: "Physical attempts behind those searches, retries included."
+          title: Attempts
+          type: integer
+        bandwidth_bytes:
+          description: Bytes received from Google for them.
+          title: Bandwidth Bytes
+          type: integer
+        period:
+          additionalProperties: false
+          description: "The period the figures cover, as it was resolved. A day older\
+            \ than the journal is kept as one total: it counts whole in the period\
+            \ that holds its 00:00 UTC, so a period with its edges at midnight is\
+            \ exact."
+          title: Period
+          type: object
+        products:
+          description: "Requests, successes and credits per product, for the days\
+            \ the journal still holds: an older day is kept per tier only."
+          items:
+            $ref: "#/components/schemas/ProductFigures"
+          type: array
+        tiers:
+          additionalProperties:
+            $ref: "#/components/schemas/Figures"
+          description: "The same figures per tier, as `/v1/limits` names the tiers."
+          title: Tiers
+        keys:
+          description: The same figures per key of the client; an idle key has zeros.
+          items:
+            $ref: "#/components/schemas/KeyFigures"
+          type: array
+      required:
+      - attempts
+      - bandwidth_bytes
+      - failed
+      - keys
+      - period
+      - searches
+      - succeeded
+      - success_rate
+      - tiers
+      title: UsageResponse
+    ValidationError:
+      example:
+        msg: msg
+        loc:
+        - ValidationError_loc_inner
+        - ValidationError_loc_inner
+        input: ""
+        ctx: "{}"
+        type: type
+      properties:
+        loc:
+          items:
+            $ref: "#/components/schemas/ValidationError_loc_inner"
+          type: array
+        msg:
+          title: Message
+          type: string
+        type:
+          title: Error Type
+          type: string
+        input:
+          title: Input
+        ctx:
+          title: Context
+          type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    VideoItem:
+      example:
+        date: date
+        duration: duration
+        snippet: snippet
+        link: link
+        channel: channel
+        position: 6
+        source: source
+        title: title
+        video_id: video_id
+      properties:
+        position:
+          description: "The video's place on the page, from 1."
+          title: Position
+          type: integer
+        title:
+          title: Title
+          type: string
+        link:
+          description: "Where the video is: its own address on its platform."
+          title: Link
+          type: string
+        source:
+          nullable: true
+          type: string
+        channel:
+          nullable: true
+          type: string
+        date:
+          nullable: true
+          type: string
+        duration:
+          nullable: true
+          type: string
+        snippet:
+          nullable: true
+          type: string
+        video_id:
+          nullable: true
+          type: string
+      required:
+      - link
+      - position
+      - title
+      title: VideoItem
+    VideosParameters:
+      example:
+        q: q
+        hl: hl
+        engine: google_videos
+        gl: gl
+        time_range: time_range
+        safe: safe
+        start: 0
+      properties:
+        engine:
+          default: google_videos
+          title: Engine
+          type: string
+        q:
+          title: Q
+          type: string
+        gl:
+          nullable: true
+          type: string
+        hl:
+          nullable: true
+          type: string
+        time_range:
+          nullable: true
+          type: string
+        safe:
+          nullable: true
+          type: string
+        start:
+          default: 0
+          description: "The offset the page was asked for: 0 is the first page."
+          title: Start
+          type: integer
+      required:
+      - q
+      title: VideosParameters
+    VideosSearchRequest:
+      additionalProperties: false
+      description: What a caller may ask of Google Videos.
+      example:
+        country: country
+        time_range: day
+        query: query
+        max_attempts: 2
+        safe: "off"
+        format: json
+        start: 114
+        locale: locale
+        request_id: request_id
+      properties:
+        query:
+          description: What to look for.
+          maxLength: 500
+          minLength: 1
+          title: Query
+          type: string
+        country:
+          maxLength: 2
+          minLength: 2
+          nullable: true
+          type: string
+        locale:
+          maxLength: 35
+          minLength: 2
+          nullable: true
+          type: string
+        time_range:
+          enum:
+          - day
+          - week
+          - month
+          - year
+          nullable: true
+          type: string
+        safe:
+          enum:
+          - "off"
+          - moderate
+          - strict
+          nullable: true
+          type: string
+        format:
+          default: json
+          description: "What an answered request returns. `json`: the results. `html`:\
+            \ Google's page itself as `text/html`, with the request's id and verdict\
+            \ in the `X-Search-Id` and `X-Verdict` headers. `both`: the results with\
+            \ the page added as `html`. The page comes only with the request that\
+            \ asked Google: it is not stored, so a repeated `request_id` is answered\
+            \ without it (`both`) or refused with 409 (`html`)."
+          enum:
+          - json
+          - html
+          - both
+          title: Format
+          type: string
+        max_attempts:
+          maximum: 20.0
+          minimum: 1.0
+          nullable: true
+          type: integer
+        request_id:
+          maxLength: 128
+          minLength: 1
+          nullable: true
+          type: string
+        start:
+          maximum: 190.0
+          minimum: 0.0
+          multipleOf: 10.0
+          nullable: true
+          type: integer
+      required:
+      - query
+      title: VideosSearchRequest
+    VideosSearchResponse:
+      example:
+        pagination:
+          current: 1
+          next_start: 5
+        search_metadata:
+          verdict: verdict
+          id: id
+          total_time_taken: 0.8008281904610115
+          status: status
+        video_results:
+        - date: date
+          duration: duration
+          snippet: snippet
+          link: link
+          channel: channel
+          position: 6
+          source: source
+          title: title
+          video_id: video_id
+        - date: date
+          duration: duration
+          snippet: snippet
+          link: link
+          channel: channel
+          position: 6
+          source: source
+          title: title
+          video_id: video_id
+        html: html
+        search_parameters:
+          q: q
+          hl: hl
+          engine: google_videos
+          gl: gl
+          time_range: time_range
+          safe: safe
+          start: 0
+      properties:
+        search_metadata:
+          $ref: "#/components/schemas/PageMetadata"
+        search_parameters:
+          $ref: "#/components/schemas/VideosParameters"
+        video_results:
+          items:
+            $ref: "#/components/schemas/VideoItem"
+          type: array
+        pagination:
+          $ref: "#/components/schemas/TabPagination"
+        html:
+          nullable: true
+          type: string
+      required:
+      - pagination
+      - search_metadata
+      - search_parameters
+      - video_results
+      title: VideosSearchResponse
+    ValidationError_loc_inner:
+      anyOf:
+      - type: string
+      - type: integer
+  securitySchemes:
+    ApiKey:
+      description: "Your API key, e.g. `psk_…`"
+      in: header
+      name: X-API-Key
+      type: apiKey
+    BearerKey:
+      description: Your API key as a bearer token
+      scheme: bearer
+      type: http
+

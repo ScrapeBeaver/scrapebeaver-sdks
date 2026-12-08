@@ -1,0 +1,55 @@
+[project]
+name = "scrapebeaver"
+dynamic = ["version"]
+description = "Official Python SDK for the ScrapeBeaver API: Google Search, News, Images, Videos and AI Overview as JSON"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "ScrapeBeaver", email = "dev@scrapebeaver.com" }]
+requires-python = ">=3.10"
+dependencies = ["httpx>=0.25,<1", "pydantic>=2.6,<3", "typing-extensions>=4.7"]
+keywords = ["scrapebeaver", "serp", "serp api", "google search api", "google news", "google images", "web scraping"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://scrapebeaver.com"
+Documentation = "https://scrapebeaver.com/docs/sdks/python"
+Source = "https://github.com/scrapebeaver/scrapebeaver-sdks/tree/main/python"
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/scrapebeaver/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scrapebeaver"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "ruff>=0.6", "mypy>=1.10"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error::UserWarning"]
+markers = ["live: calls the real API; needs SCRAPEBEAVER_API_KEY and spends credits"]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["src/scrapebeaver/models.py"]
+lint.ignore = ["PYI034"]
+
+[tool.mypy]
+strict = true
+warn_return_any = false
+exclude = ["tests/"]

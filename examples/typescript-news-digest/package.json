@@ -1,0 +1,7 @@
+{
+  "name": "scrapebeaver-news-digest",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node digest.ts" },
+  "dependencies": { "scrapebeaver": "^0.1.0" }
+}

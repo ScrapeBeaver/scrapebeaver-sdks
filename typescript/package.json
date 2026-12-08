@@ -1,0 +1,61 @@
+{
+  "name": "scrapebeaver",
+  "version": "0.1.0",
+  "description": "Official TypeScript/JavaScript SDK for the ScrapeBeaver API: Google Search, News, Images, Videos and AI Overview as JSON",
+  "license": "MIT",
+  "author": "ScrapeBeaver <dev@scrapebeaver.com>",
+  "homepage": "https://scrapebeaver.com/docs/sdks/typescript",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scrapebeaver/scrapebeaver-sdks.git",
+    "directory": "typescript"
+  },
+  "keywords": [
+    "scrapebeaver",
+    "serp",
+    "serp api",
+    "google search api",
+    "google news",
+    "google images",
+    "web scraping"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generate": "openapi-typescript ../openapi/openapi.json -o src/schema.ts --root-types --root-types-no-schema-prefix",
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:live": "SCRAPEBEAVER_LIVE=1 vitest run test/live.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "openapi-typescript": "^7.13.0",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
