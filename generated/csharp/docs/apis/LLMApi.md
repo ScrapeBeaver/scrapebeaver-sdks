@@ -33,7 +33,7 @@ Cancel a task that has not finished
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -46,6 +46,7 @@ Cancel a task that has not finished
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -70,7 +71,7 @@ Ask one prompt to one engine
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -83,6 +84,8 @@ Ask one prompt to one engine
 |-------------|-------------|------------------|
 | **202** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
+| **200** | The task is already done. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -106,7 +109,7 @@ Submit up to 500 prompts to one engine
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -119,6 +122,7 @@ Submit up to 500 prompts to one engine
 |-------------|-------------|------------------|
 | **202** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -150,7 +154,7 @@ The tasks created in the period, one row each, a page at a time.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -163,6 +167,7 @@ The tasks created in the period, one row each, a page at a time.
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -183,7 +188,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -196,6 +201,7 @@ This endpoint does not need any parameter.
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -219,7 +225,7 @@ One task, finished or not
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -232,6 +238,7 @@ One task, finished or not
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -258,7 +265,7 @@ Tasks created in the period, in total, per engine and per key.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -271,6 +278,7 @@ Tasks created in the period, in total, per engine and per key.
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -289,7 +297,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -302,6 +310,7 @@ This endpoint does not need any parameter.
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -329,7 +338,7 @@ Tasks, newest first
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -342,6 +351,7 @@ Tasks, newest first
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

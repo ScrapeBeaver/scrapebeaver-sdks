@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Engine** | **string** |  | 
 **Country** | **string** |  | 
-**Status** | **string** |  | 
+**Status** | **string** | Known values: &#x60;available&#x60;, &#x60;degraded&#x60;, &#x60;unavailable&#x60;; new ones may be added. | 
 **PriceCredits** | **int** |  | 
 **TypicalSeconds** | **int** |  | 
 **Sources** | **bool** |  | 

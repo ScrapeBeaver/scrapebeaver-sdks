@@ -2,8 +2,8 @@ generatorName: java
 library: native
 groupId: com.scrapebeaver
 artifactId: scrapebeaver
-artifactVersion: 0.1.0
-artifactDescription: Generated Java client for the ScrapeBeaver API
+artifactVersion: 0.2.0
+artifactDescription: Java client for the ScrapeBeaver API (Google SERP, LLM answers, credits)
 artifactUrl: https://scrapebeaver.com/docs/sdks/java
 apiPackage: com.scrapebeaver.api
 modelPackage: com.scrapebeaver.model
@@ -12,10 +12,13 @@ developerName: ScrapeBeaver
 developerEmail: dev@scrapebeaver.com
 developerOrganization: ScrapeBeaver
 developerOrganizationUrl: https://scrapebeaver.com
-scmUrl: https://github.com/scrapebeaver/scrapebeaver-sdks
 licenseName: MIT
 licenseUrl: https://opensource.org/licenses/MIT
 dateLibrary: java8
 openApiNullable: false
 hideGenerationTimestamp: true
 useJakartaEe: true
+scmConnection: scm:git:https://github.com/ScrapeBeaver/scrapebeaver-sdks.git
+scmDeveloperConnection: scm:git:https://github.com/ScrapeBeaver/scrapebeaver-sdks.git
+scmUrl: https://github.com/ScrapeBeaver/scrapebeaver-sdks
+httpUserAgent: scrapebeaver-java/0.2.0

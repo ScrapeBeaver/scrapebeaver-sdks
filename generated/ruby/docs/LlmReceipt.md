@@ -6,7 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **captured_at** | **Time** |  |  |
 | **exit_country** | **String** |  |  |
-| **exit_type** | **String** |  |  |
+| **exit_type** | **String** | Known values: &#x60;isp&#x60;, &#x60;residential&#x60;, &#x60;mobile&#x60;; new ones may be added. |  |
 | **attempts** | **Integer** |  |  |
 | **retries** | **Array&lt;String&gt;** |  |  |
 | **session_question** | **Integer** |  |  |

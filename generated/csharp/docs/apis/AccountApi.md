@@ -24,7 +24,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -36,6 +36,7 @@ This endpoint does not need any parameter.
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -63,7 +64,7 @@ The account's credit history, newest first: paid periods, refunds, operators' gr
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -76,6 +77,7 @@ The account's credit history, newest first: paid periods, refunds, operators' gr
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

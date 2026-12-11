@@ -1,11 +1,14 @@
 generatorName: ruby
 gemName: scrapebeaver
 moduleName: ScrapeBeaver
-gemVersion: 0.1.0
+gemVersion: 0.2.0
 gemAuthor: ScrapeBeaver
 gemAuthorEmail: dev@scrapebeaver.com
 gemHomepage: https://scrapebeaver.com/docs/sdks/ruby
-gemSummary: Generated Ruby client for the ScrapeBeaver API
-gemDescription: Google Search, News, Images, Videos and AI Overview results as JSON, from the ScrapeBeaver API.
+gemSummary: Ruby client for the ScrapeBeaver API (Google SERP, LLM answers, credits)
+gemDescription: Google Search, News, Images, Videos and AI Overview results as JSON, and ChatGPT, Gemini and Meta AI answers with their sources, from the ScrapeBeaver API.
 gemLicense: MIT
 hideGenerationTimestamp: true
+gemRequiredRubyVersion: '>= 3.0'
+httpUserAgent: scrapebeaver-ruby/0.2.0
+gemMetadata: '{ "source_code_uri" => "https://github.com/ScrapeBeaver/scrapebeaver-sdks/tree/main/generated/ruby", "documentation_uri" => "https://scrapebeaver.com/docs", "homepage_uri" => "https://scrapebeaver.com", "rubygems_mfa_required" => "true" }'

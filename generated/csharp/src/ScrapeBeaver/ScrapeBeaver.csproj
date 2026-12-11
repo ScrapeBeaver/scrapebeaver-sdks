@@ -9,13 +9,13 @@
     <Authors>ScrapeBeaver</Authors>
     <Company>ScrapeBeaver</Company>
     <AssemblyTitle>ScrapeBeaver</AssemblyTitle>
-    <Description>Generated .NET client for the ScrapeBeaver API</Description>
+    <Description>.NET client for the ScrapeBeaver API (Google SERP, LLM answers, credits)</Description>
     <Copyright>No Copyright</Copyright>
     <RootNamespace>ScrapeBeaver</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <DocumentationFile>bin\$(Configuration)\$(TargetFramework)\ScrapeBeaver.xml</DocumentationFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <RepositoryUrl>https://github.com/scrapebeaver/scrapebeaver-sdks.git</RepositoryUrl>
+    <RepositoryUrl>https://github.com/ScrapeBeaver/scrapebeaver-sdks.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>Minor update</PackageReleaseNotes>
     <Nullable>enable</Nullable>

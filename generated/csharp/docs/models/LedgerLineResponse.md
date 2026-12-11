@@ -6,7 +6,7 @@ One change of the account's credits: a paid period, a refund, an operator's gran
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Id** | **string** |  | 
-**Kind** | **string** |  | 
+**Kind** | **string** | Known values: &#x60;plan_period&#x60;, &#x60;refund&#x60;, &#x60;manual&#x60;, &#x60;opening&#x60;, &#x60;capture&#x60;, &#x60;capture_reversed&#x60;; new ones may be added. | 
 **Delta** | **int** | Change of paid credits. | 
 **CreatedAt** | **DateTime** |  | 
 **CreditsUsed** | **int** |  | 

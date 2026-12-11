@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **captured_at** | **\DateTime** |  |
 **exit_country** | **string** |  |
-**exit_type** | **string** |  |
+**exit_type** | **string** | Known values: &#x60;isp&#x60;, &#x60;residential&#x60;, &#x60;mobile&#x60;; new ones may be added. |
 **attempts** | **int** |  |
 **retries** | **string[]** |  |
 **session_question** | **int** |  |

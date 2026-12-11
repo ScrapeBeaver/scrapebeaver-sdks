@@ -1,9 +1,11 @@
 generatorName: php
 invokerPackage: ScrapeBeaver
 composerPackageName: scrapebeaver/scrapebeaver
-artifactVersion: 0.1.0
+artifactVersion: 0.2.0
 packageName: ScrapeBeaver
 developerOrganization: ScrapeBeaver
 developerOrganizationUrl: https://scrapebeaver.com
 licenseName: MIT
 hideGenerationTimestamp: true
+artifactUrl: https://scrapebeaver.com/docs/sdks/php
+httpUserAgent: scrapebeaver-php/0.2.0

@@ -9,7 +9,7 @@ One change of the account's credits: a paid period, a refund, an operator's gran
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
 |**id** | **String** |  |  |
-|**kind** | [**KindEnum**](#KindEnum) |  |  |
+|**kind** | **String** | Known values: &#x60;plan_period&#x60;, &#x60;refund&#x60;, &#x60;manual&#x60;, &#x60;opening&#x60;, &#x60;capture&#x60;, &#x60;capture_reversed&#x60;; new ones may be added. |  |
 |**delta** | **Integer** | Change of paid credits. |  |
 |**creditsUsed** | **Integer** |  |  |
 |**plan** | **String** |  |  |
@@ -19,19 +19,6 @@ One change of the account's credits: a paid period, a refund, an operator's gran
 |**sku** | **String** |  |  |
 |**ref** | **String** |  |  |
 |**createdAt** | **OffsetDateTime** |  |  |
-
-
-
-## Enum: KindEnum
-
-| Name | Value |
-|---- | -----|
-| PLAN_PERIOD | &quot;plan_period&quot; |
-| REFUND | &quot;refund&quot; |
-| MANUAL | &quot;manual&quot; |
-| OPENING | &quot;opening&quot; |
-| CAPTURE | &quot;capture&quot; |
-| CAPTURE_REVERSED | &quot;capture_reversed&quot; |
 
 
 

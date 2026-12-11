@@ -12,7 +12,7 @@ name: Release
 # publisher, npm provenance and the Go module path all name scrapebeaver/scrapebeaver-sdks.
 on:
   push:
-    tags: ['python-v*', 'typescript-v*', 'go/v*']
+    tags: ['python-v*', 'typescript-v*', 'go/v*', 'ruby-v*', 'csharp-v*', 'java-v*']
 
 permissions:
   contents: write
@@ -69,3 +69,75 @@ jobs:
         run: |
           v=${GITHUB_REF_NAME#go/}
           curl -sf "https://proxy.golang.org/github.com/scrapebeaver/scrapebeaver-sdks/go/@v/$v.info" || echo "::warning::proxy.golang.org cannot see $v (is the repository public?)"
+
+  # The generated clients (generated/<language>). PHP has no job: Packagist reads this
+  # repository's root composer.json and its vX.Y.Z tags by itself.
+
+  ruby:
+    if: ${{ !github.event.repository.private && startsWith(github.ref_name, 'ruby-v') }}
+    runs-on: ubuntu-latest
+    environment: rubygems
+    permissions:
+      id-token: write
+      contents: read
+    defaults: { run: { working-directory: generated/ruby } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - name: Tag matches the version
+        run: test "ruby-v$(ruby -Ilib -e 'require "scrapebeaver/version"; print ScrapeBeaver::VERSION')" = "${{ github.ref_name }}"
+      - run: gem build scrapebeaver.gemspec
+      # Trusted publishing; `owner` names the RubyGems.org account for the gem's first push.
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
+        with: { owner: '258084' }
+      - run: gem push scrapebeaver-*.gem
+
+  csharp:
+    if: ${{ !github.event.repository.private && startsWith(github.ref_name, 'csharp-v') }}
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      id-token: write
+      contents: read
+    defaults: { run: { working-directory: generated/csharp } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - name: Tag matches the version
+        run: test "csharp-v$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/ScrapeBeaver/ScrapeBeaver.csproj)" = "${{ github.ref_name }}"
+      - run: dotnet pack src/ScrapeBeaver/ScrapeBeaver.csproj -c Release -o out
+      # Trusted publishing: a short-lived key for the nuget.org account ScrapeBeaver.
+      - uses: NuGet/login@v1
+        id: nuget
+        with: { user: ScrapeBeaver }
+      - run: dotnet nuget push "out/*.nupkg" --api-key "${{ steps.nuget.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json
+
+  java:
+    if: ${{ !github.event.repository.private && startsWith(github.ref_name, 'java-v') }}
+    runs-on: ubuntu-latest
+    # Maven Central has no trusted publishing: a Central Portal user token and a GPG key,
+    # secrets of this environment.
+    environment: maven-central
+    permissions:
+      contents: read
+    defaults: { run: { working-directory: generated/java } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          server-id: central
+          server-username: MAVEN_CENTRAL_USERNAME
+          server-password: MAVEN_CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          gpg-passphrase: MAVEN_GPG_PASSPHRASE
+      - name: Tag matches the version
+        run: test "java-v$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)" = "${{ github.ref_name }}"
+      - run: mvn -B -P release -DskipTests deploy
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}

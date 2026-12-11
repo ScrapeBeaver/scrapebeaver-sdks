@@ -98,7 +98,7 @@ and the docs tell the reader to check `organic_success` first, as the API docs d
 ## Versions and releases
 
 Each SDK has its own semver and its own tag: `python-v0.1.0`, `typescript-v0.1.0`, `go/v0.1.0`
-(Go needs the folder as the tag prefix). Generated clients share one tag, `generated-v0.1.0`,
+(Go needs the folder as the tag prefix). Generated clients have one tag each: `ruby-v0.2.0`, `csharp-v0.2.0`, `java-v0.2.0`, and `v0.2.0` for PHP (Packagist reads no prefix),
 and follow the spec. A release publishes from CI only.
 
 ## Tests

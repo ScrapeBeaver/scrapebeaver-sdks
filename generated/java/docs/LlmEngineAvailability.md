@@ -9,20 +9,10 @@
 |------------ | ------------- | ------------- | -------------|
 |**engine** | **String** |  |  |
 |**country** | **String** |  |  |
-|**status** | [**StatusEnum**](#StatusEnum) |  |  |
+|**status** | **String** | Known values: &#x60;available&#x60;, &#x60;degraded&#x60;, &#x60;unavailable&#x60;; new ones may be added. |  |
 |**priceCredits** | **Integer** |  |  |
 |**typicalSeconds** | **Integer** |  |  |
 |**sources** | **Boolean** |  |  |
-
-
-
-## Enum: StatusEnum
-
-| Name | Value |
-|---- | -----|
-| AVAILABLE | &quot;available&quot; |
-| DEGRADED | &quot;degraded&quot; |
-| UNAVAILABLE | &quot;unavailable&quot; |
 
 
 

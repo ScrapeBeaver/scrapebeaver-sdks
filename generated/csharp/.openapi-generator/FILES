@@ -183,7 +183,6 @@ src/ScrapeBeaver/Client/ApiFactory.cs
 src/ScrapeBeaver/Client/ApiKeyToken.cs
 src/ScrapeBeaver/Client/ApiResponseEventArgs.cs
 src/ScrapeBeaver/Client/ApiResponse`1.cs
-src/ScrapeBeaver/Client/BearerToken.cs
 src/ScrapeBeaver/Client/ClientUtils.cs
 src/ScrapeBeaver/Client/CookieContainer.cs
 src/ScrapeBeaver/Client/DateOnlyJsonConverter.cs

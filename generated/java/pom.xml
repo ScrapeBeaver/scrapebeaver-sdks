@@ -5,13 +5,13 @@
     <artifactId>scrapebeaver</artifactId>
     <packaging>jar</packaging>
     <name>scrapebeaver</name>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
     <url>https://scrapebeaver.com/docs/sdks/java</url>
-    <description>Generated Java client for the ScrapeBeaver API</description>
+    <description>Java client for the ScrapeBeaver API (Google SERP, LLM answers, credits)</description>
     <scm>
-        <connection>scm:git:git@github.com:openapitools/openapi-generator.git</connection>
-        <developerConnection>scm:git:git@github.com:openapitools/openapi-generator.git</developerConnection>
-        <url>https://github.com/scrapebeaver/scrapebeaver-sdks</url>
+        <connection>scm:git:https://github.com/ScrapeBeaver/scrapebeaver-sdks.git</connection>
+        <developerConnection>scm:git:https://github.com/ScrapeBeaver/scrapebeaver-sdks.git</developerConnection>
+        <url>https://github.com/ScrapeBeaver/scrapebeaver-sdks</url>
     </scm>
 
     <licenses>
@@ -172,21 +172,34 @@
 
     <profiles>
         <profile>
-            <id>sign-artifacts</id>
+            <id>release</id>
             <build>
                 <plugins>
                     <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
-                        <version>3.0.1</version>
+                        <version>3.2.8</version>
                         <executions>
                             <execution>
                                 <id>sign-artifacts</id>
                                 <phase>verify</phase>
-                                <goals>
-                                    <goal>sign</goal>
-                                </goals>
+                                <goals><goal>sign</goal></goals>
+                                <configuration>
+                                    <gpgArguments><arg>--pinentry-mode</arg><arg>loopback</arg></gpgArguments>
+                                </configuration>
                             </execution>
                         </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>true</autoPublish>
+                            <waitUntil>validated</waitUntil>
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>

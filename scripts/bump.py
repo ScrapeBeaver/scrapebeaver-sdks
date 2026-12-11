@@ -22,7 +22,16 @@ FILES = {
     ],
     "go": [("go/client.go", r'const Version = "([^"]+)"', 'const Version = "{v}"')],
 }
-TAG = {"python": "python-v{v}", "typescript": "typescript-v{v}", "go": "go/v{v}"}
+# The generated clients: their version is in the generator's settings (then run
+# scripts/generate.sh generated). PHP's tags have no prefix: Packagist reads vX.Y.Z only.
+GENERATED = {"java": "artifactVersion", "csharp": "packageVersion", "php": "artifactVersion", "ruby": "gemVersion"}
+for _lang, _key in GENERATED.items():
+    FILES[_lang] = [
+        (f"generated/config/{_lang}.yaml", rf"{_key}: (\S+)", f"{_key}: {{v}}"),
+        (f"generated/config/{_lang}.yaml", rf"httpUserAgent: scrapebeaver-{_lang}/(\S+)", f"httpUserAgent: scrapebeaver-{_lang}/{{v}}"),
+    ]
+TAG = {"python": "python-v{v}", "typescript": "typescript-v{v}", "go": "go/v{v}",
+       "java": "java-v{v}", "csharp": "csharp-v{v}", "php": "v{v}", "ruby": "ruby-v{v}"}
 
 
 def current(sdk: str) -> str:
@@ -64,6 +73,8 @@ def main() -> None:
         data["packages"][""]["version"] = version
         lock.write_text(json.dumps(data, indent=2) + "\n")
     print(f"{sdk}: {now} -> {version}")
+    if sdk in GENERATED:
+        print("then: scripts/generate.sh generated")
     print(f"release tag, after the PR is merged: {TAG[sdk].format(v=version)}")
 
 

@@ -6,9 +6,9 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **CapturedAt** | **DateTime** |  | 
 **ExitCountry** | **string** |  | 
-**ExitType** | **string** |  | 
+**ExitType** | **string** | Known values: &#x60;isp&#x60;, &#x60;residential&#x60;, &#x60;mobile&#x60;; new ones may be added. | 
 **Attempts** | **int** |  | 
-**Retries** | **List&lt;LlmReceipt.RetriesEnum&gt;** |  | 
+**Retries** | **List&lt;string&gt;** |  | 
 **SessionQuestion** | **int** |  | 
 **Driver** | **string** |  | 
 **EvidenceSha256** | **string** |  | 

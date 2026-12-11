@@ -41,10 +41,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         AccountApi apiInstance = new AccountApi(defaultClient);
         try {
             BalanceResponse result = apiInstance.getBalance();
@@ -71,7 +67,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -82,6 +78,7 @@ This endpoint does not need any parameter.
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## getBalanceWithHttpInfo
 
@@ -114,10 +111,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         AccountApi apiInstance = new AccountApi(defaultClient);
         try {
             ApiResponse<BalanceResponse> response = apiInstance.getBalanceWithHttpInfo();
@@ -146,7 +139,7 @@ ApiResponse<[**BalanceResponse**](BalanceResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -157,6 +150,7 @@ ApiResponse<[**BalanceResponse**](BalanceResponse.md)>
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## getLedger
@@ -188,10 +182,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         AccountApi apiInstance = new AccountApi(defaultClient);
         String product = "product_example"; // String | 
@@ -229,7 +219,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -241,6 +231,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## getLedgerWithHttpInfo
 
@@ -272,10 +263,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         AccountApi apiInstance = new AccountApi(defaultClient);
         String product = "product_example"; // String | 
@@ -315,7 +302,7 @@ ApiResponse<[**LedgerResponse**](LedgerResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -327,4 +314,5 @@ ApiResponse<[**LedgerResponse**](LedgerResponse.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 

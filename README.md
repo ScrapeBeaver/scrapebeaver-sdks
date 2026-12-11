@@ -81,7 +81,10 @@ Not in the SDKs: keys and billing (they need a dashboard session), `POST /v1/sea
 openapi/openapi.json      the API's OpenAPI document (search, LLM and account in one), the source of every type
 scripts/generate.sh       regenerate the Python models, TypeScript types, Go structs and generated/
 scripts/spec_diff.py      what changed in the API between two versions of the document
-generated/config/*.yaml   OpenAPI Generator settings for the generated clients
+scripts/generated_spec.py the spec the generated clients are built from (generated/openapi.json): no closed
+                          lists in answers, X-API-Key only, 401 listed; it says why
+scripts/finish_generated.py  our README, LICENSE and package metadata on a generated client, no leftovers
+generated/config/*.yaml   OpenAPI Generator settings for the generated clients, and *.README.md for each
 docs/DESIGN.md            what every hand-written SDK does the same way
 ```
 
@@ -89,6 +92,8 @@ Files marked as generated are never edited by hand: change the spec and run
 `scripts/generate.sh`. Each SDK's tests: `uv run pytest` in `python/`, `npm test` in
 `typescript/`, `go test ./...` in `go/`.
 
-Releases are tags (`python-vX.Y.Z`, `typescript-vX.Y.Z`, `go/vX.Y.Z`): the Release workflow
-publishes each to PyPI, npm or the Go module proxy, with provenance. Questions and bugs: open
+Releases are tags (`python-vX.Y.Z`, `typescript-vX.Y.Z`, `go/vX.Y.Z`, `ruby-vX.Y.Z`,
+`csharp-vX.Y.Z`, `java-vX.Y.Z`, and `vX.Y.Z` for PHP): the Release workflow publishes each to
+PyPI, npm, the Go module proxy, RubyGems, NuGet or Maven Central. PHP is installed from this
+repository's root `composer.json` through Packagist, which reads the `vX.Y.Z` tags itself. Questions and bugs: open
 an issue, or write to dev@scrapebeaver.com.

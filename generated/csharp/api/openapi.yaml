@@ -1,5 +1,9 @@
 openapi: 3.1.0
 info:
+  description: "ScrapeBeaver API: Google Search, News, Images, Videos and AI Overview\
+    \ results as JSON, answers of ChatGPT, Gemini and Meta AI with their sources,\
+    \ and the account's credits. Send your API key in the X-API-Key header. Docs:\
+    \ https://scrapebeaver.com/docs"
   title: ScrapeBeaver API
   version: 0.1.0
 servers:
@@ -25,7 +29,6 @@ paths:
                 $ref: "#/components/schemas/LightSearchResponse"
             text/html:
               schema:
-                nullable: true
                 type: string
           description: "The results as JSON. For `format: \"html\"` the page itself\
             \ as `text/html`, with what the JSON says of the search in headers: `X-Search-Id`\
@@ -66,9 +69,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Google Search
       tags:
       - Search
@@ -96,7 +100,6 @@ paths:
                 $ref: "#/components/schemas/NewsSearchResponse"
             text/html:
               schema:
-                nullable: true
                 type: string
           description: "The articles as JSON. For `format: \"html\"` Google's page\
             \ itself as `text/html`, with the request's id and verdict in the `X-Search-Id`\
@@ -146,9 +149,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Google News
       tags:
       - Search
@@ -177,7 +181,6 @@ paths:
                 $ref: "#/components/schemas/ImagesSearchResponse"
             text/html:
               schema:
-                nullable: true
                 type: string
           description: "The images as JSON. For `format: \"html\"` Google's page itself\
             \ as `text/html`, with the request's id and verdict in the `X-Search-Id`\
@@ -227,9 +230,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Google Images
       tags:
       - Search
@@ -257,7 +261,6 @@ paths:
                 $ref: "#/components/schemas/VideosSearchResponse"
             text/html:
               schema:
-                nullable: true
                 type: string
           description: "The videos as JSON. For `format: \"html\"` Google's page itself\
             \ as `text/html`, with the request's id and verdict in the `X-Search-Id`\
@@ -307,9 +310,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Google Videos
       tags:
       - Search
@@ -379,9 +383,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Google AI Overview
       tags:
       - Search
@@ -435,9 +440,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/LimitRefused"
           description: Too many `/v1/resolve` calls at once or a minute.
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Resolve pending links
       tags:
       - Search
@@ -479,9 +485,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Pending links resolved so far
       tags:
       - Search
@@ -498,7 +505,9 @@ paths:
         name: since
         required: false
         schema:
-          nullable: true
+          description: "How far back from now, within the last 24 hours: a number\
+            \ and `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`."
+          title: Since
           type: string
         style: form
       - description: "Start of the period, UTC, ISO 8601. Instead of `since`."
@@ -507,8 +516,9 @@ paths:
         name: from
         required: false
         schema:
+          description: "Start of the period, UTC, ISO 8601. Instead of `since`."
           format: date-time
-          nullable: true
+          title: From
           type: string
         style: form
       - description: "End of the period, UTC, not included. Needs `from`; now when\
@@ -518,8 +528,10 @@ paths:
         name: to
         required: false
         schema:
+          description: "End of the period, UTC, not included. Needs `from`; now when\
+            \ left out."
           format: date-time
-          nullable: true
+          title: To
           type: string
         style: form
       responses:
@@ -535,9 +547,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Search usage over a period
       tags:
       - Search
@@ -566,7 +579,7 @@ paths:
         name: cursor
         required: false
         schema:
-          nullable: true
+          title: Cursor
           type: string
         style: form
       - description: Searches per page.
@@ -603,7 +616,9 @@ paths:
         name: since
         required: false
         schema:
-          nullable: true
+          description: "How far back from now, within the last 24 hours: a number\
+            \ and `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`."
+          title: Since
           type: string
         style: form
       - description: "Start of the period, UTC, ISO 8601. Instead of `since`."
@@ -612,8 +627,9 @@ paths:
         name: from
         required: false
         schema:
+          description: "Start of the period, UTC, ISO 8601. Instead of `since`."
           format: date-time
-          nullable: true
+          title: From
           type: string
         style: form
       - description: "End of the period, UTC, not included. Needs `from`; now when\
@@ -623,8 +639,10 @@ paths:
         name: to
         required: false
         schema:
+          description: "End of the period, UTC, not included. Needs `from`; now when\
+            \ left out."
           format: date-time
-          nullable: true
+          title: To
           type: string
         style: form
       responses:
@@ -640,9 +658,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: "Searches, one row each"
       tags:
       - Search
@@ -662,9 +681,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/ClientLimitsResponse"
           description: Successful Response
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Search limits and what is in use
       tags:
       - Search
@@ -687,7 +707,7 @@ paths:
         schema:
           maxLength: 200
           minLength: 1
-          nullable: true
+          title: Idempotency-Key
           type: string
         style: simple
       requestBody:
@@ -709,9 +729,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmTask"
+          description: The task is already done.
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Ask one prompt to one engine
       tags:
       - LLM
@@ -746,9 +773,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Submit up to 500 prompts to one engine
       tags:
       - LLM
@@ -761,7 +789,7 @@ paths:
         name: engine
         required: false
         schema:
-          nullable: true
+          title: Engine
           type: string
         style: form
       - explode: true
@@ -769,7 +797,7 @@ paths:
         name: status
         required: false
         schema:
-          nullable: true
+          title: Status
           type: string
         style: form
       - explode: true
@@ -777,7 +805,7 @@ paths:
         name: tag
         required: false
         schema:
-          nullable: true
+          title: Tag
           type: string
         style: form
       - explode: true
@@ -786,7 +814,7 @@ paths:
         required: false
         schema:
           format: date-time
-          nullable: true
+          title: Since
           type: string
         style: form
       - explode: true
@@ -794,7 +822,7 @@ paths:
         name: cursor
         required: false
         schema:
-          nullable: true
+          title: Cursor
           type: string
         style: form
       - explode: true
@@ -821,9 +849,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: "Tasks, newest first"
       tags:
       - LLM
@@ -863,9 +892,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: "One task, finished or not"
       tags:
       - LLM
@@ -894,9 +924,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Cancel a task that has not finished
       tags:
       - LLM
@@ -916,9 +947,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: "Engines available now, with price and typical time"
       tags:
       - LLM
@@ -934,7 +966,9 @@ paths:
         name: since
         required: false
         schema:
-          nullable: true
+          description: "How far back from now: a number and `m`, `h` or `d`, e.g.\
+            \ `90m`, `24h`, `7d`. Default 24h."
+          title: Since
           type: string
         style: form
       - description: "Start of the period, UTC. Instead of `since`."
@@ -943,8 +977,9 @@ paths:
         name: from
         required: false
         schema:
+          description: "Start of the period, UTC. Instead of `since`."
           format: date-time
-          nullable: true
+          title: From
           type: string
         style: form
       - description: "End of the period, UTC, not included. Needs `from`; default\
@@ -954,8 +989,10 @@ paths:
         name: to
         required: false
         schema:
+          description: "End of the period, UTC, not included. Needs `from`; default\
+            \ now."
           format: date-time
-          nullable: true
+          title: To
           type: string
         style: form
       responses:
@@ -971,9 +1008,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: LLM usage over a period
       tags:
       - LLM
@@ -1001,7 +1039,7 @@ paths:
         name: cursor
         required: false
         schema:
-          nullable: true
+          title: Cursor
           type: string
         style: form
       - description: Tasks per page.
@@ -1037,10 +1075,9 @@ paths:
         name: status
         required: false
         schema:
+          description: "Only these statuses; `in_progress`: queued and running."
           items:
-            nullable: true
             type: string
-          nullable: true
           type: array
         style: form
       - description: "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`,\
@@ -1050,7 +1087,9 @@ paths:
         name: since
         required: false
         schema:
-          nullable: true
+          description: "How far back from now: a number and `m`, `h` or `d`, e.g.\
+            \ `90m`, `24h`, `7d`. Default 24h."
+          title: Since
           type: string
         style: form
       - description: "Start of the period, UTC. Instead of `since`."
@@ -1059,8 +1098,9 @@ paths:
         name: from
         required: false
         schema:
+          description: "Start of the period, UTC. Instead of `since`."
           format: date-time
-          nullable: true
+          title: From
           type: string
         style: form
       - description: "End of the period, UTC, not included. Needs `from`; default\
@@ -1070,8 +1110,10 @@ paths:
         name: to
         required: false
         schema:
+          description: "End of the period, UTC, not included. Needs `from`; default\
+            \ now."
           format: date-time
-          nullable: true
+          title: To
           type: string
         style: form
       responses:
@@ -1087,9 +1129,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: "Tasks, one row each"
       tags:
       - LLM
@@ -1110,9 +1153,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: LLM limits and what is in use
       tags:
       - LLM
@@ -1128,9 +1172,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/BalanceResponse"
           description: Successful Response
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Credits available
       tags:
       - Account
@@ -1146,7 +1191,7 @@ paths:
         required: false
         schema:
           maxLength: 50
-          nullable: true
+          title: Product
           type: string
         style: form
       - explode: true
@@ -1155,7 +1200,7 @@ paths:
         required: false
         schema:
           format: date-time
-          nullable: true
+          title: Since
           type: string
         style: form
       - explode: true
@@ -1164,7 +1209,7 @@ paths:
         required: false
         schema:
           maxLength: 20
-          nullable: true
+          title: Cursor
           type: string
         style: form
       - explode: true
@@ -1191,9 +1236,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/HTTPValidationError"
           description: Validation Error
+        "401":
+          description: "Missing, unknown or revoked API key, or a suspended account."
       security:
       - ApiKey: []
-      - BearerKey: []
       summary: Credit history
       tags:
       - Account
@@ -1267,26 +1313,32 @@ components:
         country:
           maxLength: 2
           minLength: 2
-          nullable: true
+          title: Country
           type: string
         locale:
+          description: The page's language (`hl`). Google writes overviews in some
+            languages and countries only.
           maxLength: 35
           minLength: 2
-          nullable: true
+          title: Locale
           type: string
         uule:
+          description: "Ask as if from this place: a Google UULE, as on `/v1/search/light`."
           maxLength: 512
-          nullable: true
+          title: Uule
           type: string
         max_attempts:
           maximum: 20.0
           minimum: 1.0
-          nullable: true
+          title: Max Attempts
           type: integer
         request_id:
+          description: "Your id for this request. Sent again for the same request\
+            \ it is answered from what is stored; sent again for a different one,\
+            \ or after another endpoint answered it, it is refused with 409."
           maxLength: 128
           minLength: 1
-          nullable: true
+          title: Request Id
           type: string
       required:
       - query
@@ -1727,29 +1779,34 @@ components:
           title: Query
           type: string
         country:
+          description: "The country the results are for (`gl`), two letters."
           maxLength: 2
           minLength: 2
-          nullable: true
+          title: Country
           type: string
         locale:
+          description: The page's language (`hl`).
           maxLength: 35
           minLength: 2
-          nullable: true
+          title: Locale
           type: string
         time_range:
+          description: "Only results from the past day, week, month or year. Omitted:\
+            \ any time."
           enum:
           - day
           - week
           - month
           - year
-          nullable: true
+          title: Time Range
           type: string
         safe:
+          description: "Safe search. Omitted or `off`: unfiltered."
           enum:
           - "off"
           - moderate
           - strict
-          nullable: true
+          title: Safe
           type: string
         format:
           default: json
@@ -1766,14 +1823,20 @@ components:
           title: Format
           type: string
         max_attempts:
+          description: "How many times Google is asked at most, each through another\
+            \ session."
           maximum: 20.0
           minimum: 1.0
-          nullable: true
+          title: Max Attempts
           type: integer
         request_id:
+          description: "Your id for this request. Sent again for the same request\
+            \ it is answered from what is stored; sent again for a different one (another\
+            \ query, another parameter, another endpoint) it is refused with 409.\
+            \ Use a new one for every page."
           maxLength: 128
           minLength: 1
-          nullable: true
+          title: Request Id
           type: string
       required:
       - query
@@ -1921,7 +1984,7 @@ components:
         amount: amount
         product: product
         ref: ref
-        kind: plan_period
+        kind: kind
         delta: 0
         created_at: 2000-01-23T04:56:07.000+00:00
         currency: currency
@@ -1934,13 +1997,8 @@ components:
           title: Id
           type: string
         kind:
-          enum:
-          - plan_period
-          - refund
-          - manual
-          - opening
-          - capture
-          - capture_reversed
+          description: "Known values: `plan_period`, `refund`, `manual`, `opening`,\
+            \ `capture`, `capture_reversed`; new ones may be added."
           title: Kind
           type: string
         delta:
@@ -1992,7 +2050,7 @@ components:
         - amount: amount
           product: product
           ref: ref
-          kind: plan_period
+          kind: kind
           delta: 0
           created_at: 2000-01-23T04:56:07.000+00:00
           currency: currency
@@ -2003,7 +2061,7 @@ components:
         - amount: amount
           product: product
           ref: ref
-          kind: plan_period
+          kind: kind
           delta: 0
           created_at: 2000-01-23T04:56:07.000+00:00
           currency: currency
@@ -2045,13 +2103,20 @@ components:
         request_id: request_id
       properties:
         query:
+          description: What to search for. Or `url`.
           maxLength: 500
           minLength: 1
-          nullable: true
+          title: Query
           type: string
         url:
+          description: "Your own Google results URL, fetched as given (on its host's\
+            \ `www.`), instead of `query`: https, a Google host, the path `/search`,\
+            \ a `q`, and the full results page (no `tbm`, no `udm` but 0). `start`\
+            \ and `uule` in it follow the rules of the fields. Not together with `query`,\
+            \ `country`, `locale`, `num`, `start`, `safe`, `time_range` or `uule`:\
+            \ the URL carries them."
           maxLength: 2048
-          nullable: true
+          title: Url
           type: string
         engine:
           default: google
@@ -2060,50 +2125,69 @@ components:
         country:
           maxLength: 2
           minLength: 2
-          nullable: true
+          title: Country
           type: string
         locale:
           maxLength: 35
           minLength: 2
-          nullable: true
+          title: Locale
           type: string
         device:
+          description: "`mobile`: the page Google serves an Android phone; `iphone`\
+            \ and `ipad`: the page Safari on an iPhone or an iPad gets. On `/v1/search/light`\
+            \ only; `/v1/search` refuses them with 422. Omitted or `desktop`: the\
+            \ desktop page. Pages 2 and on follow the same device's page 1."
           enum:
           - desktop
           - mobile
           - iphone
           - ipad
-          nullable: true
+          title: Device
           type: string
         safe:
+          description: "Safe search. Omitted or `off`: unfiltered. Google has one\
+            \ filter, so `moderate` and `strict` both turn it on."
           enum:
           - "off"
           - moderate
           - strict
-          nullable: true
+          title: Safe
           type: string
         time_range:
+          description: "Only results from the past day, week, month or year. Omitted:\
+            \ any time."
           enum:
           - day
           - week
           - month
           - year
-          nullable: true
+          title: Time Range
           type: string
         uule:
+          description: "Search as if from this place: a Google UULE that names it\
+            \ (`w+CAIQICI…`: a postal code, a city, a state). Results, local ones\
+            \ above all, are Google's for that place, whatever address the request\
+            \ leaves from. A UULE of coordinates (`a+…`) is refused with 422: Google\
+            \ keeps a device location with the session. On `/v1/search/light` only;\
+            \ `/v1/search` refuses `uule` with 422."
           maxLength: 512
-          nullable: true
+          title: Uule
           type: string
         num:
+          description: Passed to Google as it is. Google decides the page size and
+            returns about ten results.
           maximum: 100.0
           minimum: 1.0
-          nullable: true
+          title: Num
           type: integer
         start:
+          description: "Offset of the first result: 0 or omitted is the first page,\
+            \ 10 the second, up to 190 (page 20). Each page is a request of its own;\
+            \ the answer's `pagination.next_start` is the value for the next one."
           maximum: 190.0
           minimum: 0.0
           multipleOf: 10.0
-          nullable: true
+          title: Start
           type: integer
         format:
           default: json
@@ -2134,12 +2218,17 @@ components:
         max_attempts:
           maximum: 20.0
           minimum: 1.0
-          nullable: true
+          title: Max Attempts
           type: integer
         request_id:
+          description: "Your id for this request. Sent again for the same search it\
+            \ is answered from what is stored; sent again for a different one (another\
+            \ `start`, `query`, `url`, `country`, `locale`, `device`, `num`, `safe`,\
+            \ `time_range` or `uule`) it is refused with 409. Use a new one for every\
+            \ page."
           maxLength: 128
           minLength: 1
-          nullable: true
+          title: Request Id
           type: string
         pages:
           default: 1
@@ -2186,7 +2275,7 @@ components:
           - snippet_highlighted_words
           - snippet_highlighted_words
           link: link
-          link_status: pending
+          link_status: link_status
           position: 2
           source: source
           title: title
@@ -2198,7 +2287,7 @@ components:
           - snippet_highlighted_words
           - snippet_highlighted_words
           link: link
-          link_status: pending
+          link_status: link_status
           position: 2
           source: source
           title: title
@@ -2292,7 +2381,7 @@ components:
             - snippet_highlighted_words
             - snippet_highlighted_words
             link: link
-            link_status: pending
+            link_status: link_status
             position: 2
             source: source
             title: title
@@ -2304,7 +2393,7 @@ components:
             - snippet_highlighted_words
             - snippet_highlighted_words
             link: link
-            link_status: pending
+            link_status: link_status
             position: 2
             source: source
             title: title
@@ -2412,7 +2501,7 @@ components:
             - snippet_highlighted_words
             - snippet_highlighted_words
             link: link
-            link_status: pending
+            link_status: link_status
             position: 2
             source: source
             title: title
@@ -2424,7 +2513,7 @@ components:
             - snippet_highlighted_words
             - snippet_highlighted_words
             link: link
-            link_status: pending
+            link_status: link_status
             position: 2
             source: source
             title: title
@@ -2591,7 +2680,7 @@ components:
         \ to send it again."
       example:
         allowed: 7
-        limit: concurrency
+        limit: limit
         detail: detail
         retry_after: 1
       properties:
@@ -2601,11 +2690,8 @@ components:
         limit:
           description: "`concurrency`: too many searches in flight. `rate`: too many\
             \ started per minute. `monthly`: the plan's searches this month are used;\
-            \ `retry_after` runs to the next month."
-          enum:
-          - concurrency
-          - rate
-          - monthly
+            \ `retry_after` runs to the next month. Known values: `concurrency`, `rate`,\
+            \ `monthly`; new ones may be added."
           title: Limit
           type: string
         allowed:
@@ -2662,12 +2748,12 @@ components:
           type: string
         tag:
           maxLength: 255
-          nullable: true
+          title: Tag
           type: string
         idempotency_key:
           maxLength: 200
           minLength: 1
-          nullable: true
+          title: Idempotency Key
           type: string
       required:
       - prompt
@@ -2738,10 +2824,10 @@ components:
           engine: engine
           receipt:
             retries:
-            - in_chat
-            - in_chat
+            - retries
+            - retries
             driver: driver
-            exit_type: isp
+            exit_type: exit_type
             exit_country: exit_country
             evidence_sha256: evidence_sha256
             captured_at: 2000-01-23T04:56:07.000+00:00
@@ -2751,8 +2837,8 @@ components:
           id: id
           tag: tag
           prompt: prompt
-          outcome: answer
-          status: queued
+          outcome: outcome
+          status: status
         - country: country
           sources:
           - domain: domain
@@ -2780,10 +2866,10 @@ components:
           engine: engine
           receipt:
             retries:
-            - in_chat
-            - in_chat
+            - retries
+            - retries
             driver: driver
-            exit_type: isp
+            exit_type: exit_type
             exit_country: exit_country
             evidence_sha256: evidence_sha256
             captured_at: 2000-01-23T04:56:07.000+00:00
@@ -2793,8 +2879,8 @@ components:
           id: id
           tag: tag
           prompt: prompt
-          outcome: answer
-          status: queued
+          outcome: outcome
+          status: status
       properties:
         tasks:
           items:
@@ -2827,7 +2913,7 @@ components:
         sources: true
         engine: engine
         price_credits: 0
-        status: available
+        status: status
       properties:
         engine:
           title: Engine
@@ -2836,10 +2922,8 @@ components:
           title: Country
           type: string
         status:
-          enum:
-          - available
-          - degraded
-          - unavailable
+          description: "Known values: `available`, `degraded`, `unavailable`; new\
+            \ ones may be added."
           title: Status
           type: string
         price_credits:
@@ -2867,13 +2951,13 @@ components:
           sources: true
           engine: engine
           price_credits: 0
-          status: available
+          status: status
         - typical_seconds: 6
           country: country
           sources: true
           engine: engine
           price_credits: 0
-          status: available
+          status: status
       properties:
         engines:
           items:
@@ -3065,10 +3149,10 @@ components:
     LlmReceipt:
       example:
         retries:
-        - in_chat
-        - in_chat
+        - retries
+        - retries
         driver: driver
-        exit_type: isp
+        exit_type: exit_type
         exit_country: exit_country
         evidence_sha256: evidence_sha256
         captured_at: 2000-01-23T04:56:07.000+00:00
@@ -3084,10 +3168,8 @@ components:
           title: Exit Country
           type: string
         exit_type:
-          enum:
-          - isp
-          - residential
-          - mobile
+          description: "Known values: `isp`, `residential`, `mobile`; new ones may\
+            \ be added."
           title: Exit Type
           type: string
         attempts:
@@ -3095,9 +3177,8 @@ components:
           type: integer
         retries:
           items:
-            enum:
-            - in_chat
-            - new_session
+            description: "Known values: `in_chat`, `new_session`; new ones may be\
+              \ added."
             type: string
           type: array
         session_question:
@@ -3198,10 +3279,10 @@ components:
         engine: engine
         receipt:
           retries:
-          - in_chat
-          - in_chat
+          - retries
+          - retries
           driver: driver
-          exit_type: isp
+          exit_type: exit_type
           exit_country: exit_country
           evidence_sha256: evidence_sha256
           captured_at: 2000-01-23T04:56:07.000+00:00
@@ -3211,8 +3292,8 @@ components:
         id: id
         tag: tag
         prompt: prompt
-        outcome: answer
-        status: queued
+        outcome: outcome
+        status: status
       properties:
         id:
           title: Id
@@ -3230,24 +3311,13 @@ components:
           nullable: true
           type: string
         status:
-          enum:
-          - queued
-          - running
-          - completed
-          - failed
-          - expired
-          - cancelled
+          description: "Known values: `queued`, `running`, `completed`, `failed`,\
+            \ `expired`, `cancelled`; new ones may be added."
           title: Status
           type: string
         outcome:
-          enum:
-          - answer
-          - refused
-          - empty
-          - blocked
-          - unavailable
-          - timeout
-          - error
+          description: "Known values: `answer`, `refused`, `empty`, `blocked`, `unavailable`,\
+            \ `timeout`, `error`; new ones may be added."
           nullable: true
           type: string
         created_at:
@@ -3338,10 +3408,10 @@ components:
           engine: engine
           receipt:
             retries:
-            - in_chat
-            - in_chat
+            - retries
+            - retries
             driver: driver
-            exit_type: isp
+            exit_type: exit_type
             exit_country: exit_country
             evidence_sha256: evidence_sha256
             captured_at: 2000-01-23T04:56:07.000+00:00
@@ -3351,8 +3421,8 @@ components:
           id: id
           tag: tag
           prompt: prompt
-          outcome: answer
-          status: queued
+          outcome: outcome
+          status: status
         - country: country
           sources:
           - domain: domain
@@ -3380,10 +3450,10 @@ components:
           engine: engine
           receipt:
             retries:
-            - in_chat
-            - in_chat
+            - retries
+            - retries
             driver: driver
-            exit_type: isp
+            exit_type: exit_type
             exit_country: exit_country
             evidence_sha256: evidence_sha256
             captured_at: 2000-01-23T04:56:07.000+00:00
@@ -3393,8 +3463,8 @@ components:
           id: id
           tag: tag
           prompt: prompt
-          outcome: answer
-          status: queued
+          outcome: outcome
+          status: status
       properties:
         tasks:
           items:
@@ -3425,7 +3495,7 @@ components:
           type: string
         tag:
           maxLength: 255
-          nullable: true
+          title: Tag
           type: string
         wait_seconds:
           default: 0
@@ -3482,7 +3552,7 @@ components:
           tag: tag
           prompt: prompt
           outcome: outcome
-          status: queued
+          status: status
           attempts: 6
           queue_seconds: 1.4658129805029452
         - country: country
@@ -3500,7 +3570,7 @@ components:
           tag: tag
           prompt: prompt
           outcome: outcome
-          status: queued
+          status: status
           attempts: 6
           queue_seconds: 1.4658129805029452
       properties:
@@ -3677,7 +3747,7 @@ components:
         tag: tag
         prompt: prompt
         outcome: outcome
-        status: queued
+        status: status
         attempts: 6
         queue_seconds: 1.4658129805029452
       properties:
@@ -3700,13 +3770,8 @@ components:
           title: Prompt
           type: string
         status:
-          enum:
-          - queued
-          - running
-          - completed
-          - failed
-          - expired
-          - cancelled
+          description: "Known values: `queued`, `running`, `completed`, `failed`,\
+            \ `expired`, `cancelled`; new ones may be added."
           title: Status
           type: string
         outcome:
@@ -3951,35 +4016,44 @@ components:
           title: Query
           type: string
         country:
+          description: "The country the news is for (`gl`), as two letters."
           maxLength: 2
           minLength: 2
-          nullable: true
+          title: Country
           type: string
         locale:
+          description: The language of the page (`hl`). An article's `date` is worded
+            in it.
           maxLength: 35
           minLength: 2
-          nullable: true
+          title: Locale
           type: string
         time_range:
+          description: "Only articles from the past day, week, month or year. Omitted:\
+            \ any time."
           enum:
           - day
           - week
           - month
           - year
-          nullable: true
+          title: Time Range
           type: string
         safe:
+          description: "Safe search. Omitted or `off`: unfiltered."
           enum:
           - "off"
           - moderate
           - strict
-          nullable: true
+          title: Safe
           type: string
         start:
+          description: "Offset of the first article: 0 or omitted is the first page,\
+            \ 10 the second. Each page is a request of its own; the answer's `pagination.next_start`\
+            \ is the value for the next one."
           maximum: 190.0
           minimum: 0.0
           multipleOf: 10.0
-          nullable: true
+          title: Start
           type: integer
         format:
           default: json
@@ -3996,14 +4070,20 @@ components:
           title: Format
           type: string
         max_attempts:
+          description: "How many times Google is asked at most, each through another\
+            \ session."
           maximum: 20.0
           minimum: 1.0
-          nullable: true
+          title: Max Attempts
           type: integer
         request_id:
+          description: "Your id for this request. Sent again for the same request\
+            \ it is answered from what is stored; sent again for a different one (another\
+            \ `query`, `country`, `locale`, `time_range`, `safe` or `start`, or another\
+            \ endpoint) it is refused with 409. Use a new one for every page."
           maxLength: 128
           minLength: 1
-          nullable: true
+          title: Request Id
           type: string
       required:
       - query
@@ -4074,7 +4154,7 @@ components:
         - snippet_highlighted_words
         - snippet_highlighted_words
         link: link
-        link_status: pending
+        link_status: link_status
         position: 2
         source: source
         title: title
@@ -4094,8 +4174,7 @@ components:
           nullable: true
           type: string
         link_status:
-          enum:
-          - pending
+          description: "Known values: `pending`; new ones may be added."
           nullable: true
           type: string
         displayed_link:
@@ -4173,16 +4252,15 @@ components:
         \ it does not come back by waiting."
       example:
         balance: 6
-        limit: credits
+        limit: limit
         detail: detail
       properties:
         detail:
           title: Detail
           type: string
         limit:
-          description: "`credits`: the paid plan's credits are used."
-          enum:
-          - credits
+          description: "`credits`: the paid plan's credits are used. Known values:\
+            \ `credits`; new ones may be added."
           title: Limit
           type: string
         balance:
@@ -4308,12 +4386,14 @@ components:
           title: Id
           type: string
         links:
+          description: "At most 50 of the search's `/goto` links, each exactly as\
+            \ the search returned it in `link`. Without it, every link of the search\
+            \ that came as a `/goto`, up to 50, in the search's order."
           items:
             maxLength: 4096
             type: string
           maxItems: 50
           minItems: 1
-          nullable: true
           type: array
         wait:
           default: false
@@ -4337,7 +4417,7 @@ components:
           url: url
         id: id
         retry_after: 0
-        status: complete
+        status: status
       properties:
         id:
           description: The search's id.
@@ -4348,11 +4428,8 @@ components:
             \ the links are queued and resolve in the background, one by one: the\
             \ first in about a second, all of a page's in 40-75 s; read them with\
             \ `GET /v1/resolve/{id}` after `retry_after`. `not_requested` (GET only):\
-            \ no `POST /v1/resolve` was made for these links."
-          enum:
-          - complete
-          - pending
-          - not_requested
+            \ no `POST /v1/resolve` was made for these links. Known values: `complete`,\
+            \ `pending`, `not_requested`; new ones may be added."
           title: Status
           type: string
         retry_after:
@@ -4625,7 +4702,7 @@ components:
           - snippet_highlighted_words
           - snippet_highlighted_words
           link: link
-          link_status: pending
+          link_status: link_status
           position: 2
           source: source
           title: title
@@ -4637,7 +4714,7 @@ components:
           - snippet_highlighted_words
           - snippet_highlighted_words
           link: link
-          link_status: pending
+          link_status: link_status
           position: 2
           source: source
           title: title
@@ -5071,29 +5148,34 @@ components:
           title: Query
           type: string
         country:
+          description: "The country the results are for (`gl`), two letters."
           maxLength: 2
           minLength: 2
-          nullable: true
+          title: Country
           type: string
         locale:
+          description: The page's language (`hl`).
           maxLength: 35
           minLength: 2
-          nullable: true
+          title: Locale
           type: string
         time_range:
+          description: "Only results from the past day, week, month or year. Omitted:\
+            \ any time."
           enum:
           - day
           - week
           - month
           - year
-          nullable: true
+          title: Time Range
           type: string
         safe:
+          description: "Safe search. Omitted or `off`: unfiltered."
           enum:
           - "off"
           - moderate
           - strict
-          nullable: true
+          title: Safe
           type: string
         format:
           default: json
@@ -5110,20 +5192,29 @@ components:
           title: Format
           type: string
         max_attempts:
+          description: "How many times Google is asked at most, each through another\
+            \ session."
           maximum: 20.0
           minimum: 1.0
-          nullable: true
+          title: Max Attempts
           type: integer
         request_id:
+          description: "Your id for this request. Sent again for the same request\
+            \ it is answered from what is stored; sent again for a different one (another\
+            \ query, another parameter, another endpoint) it is refused with 409.\
+            \ Use a new one for every page."
           maxLength: 128
           minLength: 1
-          nullable: true
+          title: Request Id
           type: string
         start:
+          description: "Offset of the first result: 0 or omitted is the first page,\
+            \ 10 the second. Each page is a request of its own; the answer's `pagination.next_start`\
+            \ is the value for the next one."
           maximum: 190.0
           minimum: 0.0
           multipleOf: 10.0
-          nullable: true
+          title: Start
           type: integer
       required:
       - query
@@ -5196,8 +5287,4 @@ components:
       in: header
       name: X-API-Key
       type: apiKey
-    BearerKey:
-      description: Your API key as a bearer token
-      scheme: bearer
-      type: http
 

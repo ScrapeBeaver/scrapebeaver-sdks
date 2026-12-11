@@ -53,10 +53,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         LlmApi apiInstance = new LlmApi(defaultClient);
         String taskId = "taskId_example"; // String | 
         try {
@@ -87,7 +83,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -99,6 +95,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## cancelLlmTaskWithHttpInfo
 
@@ -128,10 +125,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String taskId = "taskId_example"; // String | 
@@ -165,7 +158,7 @@ ApiResponse<[**LlmTask**](LlmTask.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -177,6 +170,7 @@ ApiResponse<[**LlmTask**](LlmTask.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## createLlmTask
@@ -206,10 +200,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String engine = "engine_example"; // String | 
@@ -245,7 +235,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -257,6 +247,8 @@ public class Example {
 |-------------|-------------|------------------|
 | **202** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
+| **200** | The task is already done. |  -  |
 
 ## createLlmTaskWithHttpInfo
 
@@ -286,10 +278,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String engine = "engine_example"; // String | 
@@ -327,7 +315,7 @@ ApiResponse<[**LlmTask**](LlmTask.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -339,6 +327,8 @@ ApiResponse<[**LlmTask**](LlmTask.md)>
 |-------------|-------------|------------------|
 | **202** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
+| **200** | The task is already done. |  -  |
 
 
 ## createLlmTasks
@@ -368,10 +358,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String engine = "engine_example"; // String | 
@@ -405,7 +391,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -417,6 +403,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **202** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## createLlmTasksWithHttpInfo
 
@@ -446,10 +433,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String engine = "engine_example"; // String | 
@@ -485,7 +468,7 @@ ApiResponse<[**LlmBulkResponse**](LlmBulkResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -497,6 +480,7 @@ ApiResponse<[**LlmBulkResponse**](LlmBulkResponse.md)>
 |-------------|-------------|------------------|
 | **202** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## exportLlmUsage
@@ -528,10 +512,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String format = "json"; // String | `csv`: a file, the next cursor in `X-Next-Cursor`.
@@ -577,7 +557,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -589,6 +569,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## exportLlmUsageWithHttpInfo
 
@@ -620,10 +601,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String format = "json"; // String | `csv`: a file, the next cursor in `X-Next-Cursor`.
@@ -671,7 +648,7 @@ ApiResponse<[**LlmUsageExport**](LlmUsageExport.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -683,6 +660,7 @@ ApiResponse<[**LlmUsageExport**](LlmUsageExport.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## getLlmLimits
@@ -715,10 +693,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         LlmApi apiInstance = new LlmApi(defaultClient);
         try {
             LlmLimitsResponse result = apiInstance.getLlmLimits();
@@ -745,7 +719,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -757,6 +731,7 @@ This endpoint does not need any parameter.
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## getLlmLimitsWithHttpInfo
 
@@ -789,10 +764,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         LlmApi apiInstance = new LlmApi(defaultClient);
         try {
             ApiResponse<LlmLimitsResponse> response = apiInstance.getLlmLimitsWithHttpInfo();
@@ -821,7 +792,7 @@ ApiResponse<[**LlmLimitsResponse**](LlmLimitsResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -833,6 +804,7 @@ ApiResponse<[**LlmLimitsResponse**](LlmLimitsResponse.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## getLlmTask
@@ -862,10 +834,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String taskId = "taskId_example"; // String | 
@@ -899,7 +867,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -911,6 +879,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## getLlmTaskWithHttpInfo
 
@@ -940,10 +909,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String taskId = "taskId_example"; // String | 
@@ -979,7 +944,7 @@ ApiResponse<[**LlmTask**](LlmTask.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -991,6 +956,7 @@ ApiResponse<[**LlmTask**](LlmTask.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## getLlmUsage
@@ -1022,10 +988,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String since = "since_example"; // String | How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default 24h.
@@ -1061,7 +1023,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1073,6 +1035,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## getLlmUsageWithHttpInfo
 
@@ -1104,10 +1067,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String since = "since_example"; // String | How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default 24h.
@@ -1145,7 +1104,7 @@ ApiResponse<[**LlmUsageResponse**](LlmUsageResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1157,6 +1116,7 @@ ApiResponse<[**LlmUsageResponse**](LlmUsageResponse.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## listLlmEngines
@@ -1187,10 +1147,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         LlmApi apiInstance = new LlmApi(defaultClient);
         try {
             LlmEngineList result = apiInstance.listLlmEngines();
@@ -1217,7 +1173,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1229,6 +1185,7 @@ This endpoint does not need any parameter.
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## listLlmEnginesWithHttpInfo
 
@@ -1259,10 +1216,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         LlmApi apiInstance = new LlmApi(defaultClient);
         try {
             ApiResponse<LlmEngineList> response = apiInstance.listLlmEnginesWithHttpInfo();
@@ -1291,7 +1244,7 @@ ApiResponse<[**LlmEngineList**](LlmEngineList.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1303,6 +1256,7 @@ ApiResponse<[**LlmEngineList**](LlmEngineList.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## listLlmTasks
@@ -1332,10 +1286,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String engine = "engine_example"; // String | 
@@ -1377,7 +1327,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1389,6 +1339,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## listLlmTasksWithHttpInfo
 
@@ -1418,10 +1369,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         LlmApi apiInstance = new LlmApi(defaultClient);
         String engine = "engine_example"; // String | 
@@ -1465,7 +1412,7 @@ ApiResponse<[**LlmTaskPage**](LlmTaskPage.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1477,4 +1424,5 @@ ApiResponse<[**LlmTaskPage**](LlmTaskPage.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 

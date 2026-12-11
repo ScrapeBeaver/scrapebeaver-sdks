@@ -1,6 +1,6 @@
 param(
     [Parameter()][Alias("g")][String]$GitHost = "github.com",
-    [Parameter()][Alias("u")][String]$GitUserId = "scrapebeaver",
+    [Parameter()][Alias("u")][String]$GitUserId = "ScrapeBeaver",
     [Parameter()][Alias("r")][String]$GitRepoId = "scrapebeaver-sdks",
     [Parameter()][Alias("m")][string]$Message = "Minor update",
     [Parameter()][Alias("h")][switch]$Help

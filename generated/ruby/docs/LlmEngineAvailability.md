@@ -6,7 +6,7 @@
 | ---- | ---- | ----------- | ----- |
 | **engine** | **String** |  |  |
 | **country** | **String** |  |  |
-| **status** | **String** |  |  |
+| **status** | **String** | Known values: &#x60;available&#x60;, &#x60;degraded&#x60;, &#x60;unavailable&#x60;; new ones may be added. |  |
 | **price_credits** | **Integer** |  |  |
 | **typical_seconds** | **Integer** |  |  |
 | **sources** | **Boolean** |  |  |

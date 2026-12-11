@@ -42,7 +42,7 @@ The caller's searches over a period within the last 24 hours, one row each.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -55,6 +55,7 @@ The caller's searches over a period within the last 24 hours, one row each.
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -79,7 +80,7 @@ What a search's `/goto` links resolved to so far.  Reads what is there; Google i
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -95,6 +96,7 @@ What a search's `/goto` links resolved to so far.  Reads what is there; Google i
 | **410** | The search ran too long ago (24 h by default): its links are no longer resolved. |  -  |
 | **503** | Links cannot be resolved on this service right now. |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -115,7 +117,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -127,6 +129,7 @@ This endpoint does not need any parameter.
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -153,7 +156,7 @@ How much the caller's client used over a period within the last 24 hours, per ti
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -166,6 +169,7 @@ How much the caller's client used over a period within the last 24 hours, per ti
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -190,7 +194,7 @@ Resolve a search's `/goto` links: queued, answered at once.  Make it right after
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -208,6 +212,7 @@ Resolve a search's `/goto` links: queued, answered at once.  Make it right after
 | **503** | Links cannot be resolved on this service right now. |  -  |
 | **422** | A link the search did not return, more than 50 links, or a body that is not valid. |  -  |
 | **429** | Too many &#x60;/v1/resolve&#x60; calls at once or a minute. |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -232,7 +237,7 @@ Google's results page for a query: organic results and Google's main blocks, as 
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -249,6 +254,7 @@ Google's results page for a query: organic results and Google's main blocks, as 
 | **429** | The client is at one of its limits on this tier, or its plan&#39;s searches this month are used (&#x60;limit: monthly&#x60;). Nothing was searched; send it again after &#x60;Retry-After&#x60; seconds. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free search slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile, no renderer). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -273,7 +279,7 @@ The AI Overview of a search: the text Google writes above its results, with the 
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -291,6 +297,7 @@ The AI Overview of a search: the text Google writes above its results, with the 
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free search slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile, no renderer). |  -  |
 | **502** | Google was asked and its page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place. Not counted against the plan. |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -315,7 +322,7 @@ Google Images: the Images tab of a search, each image with its own address, its 
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -333,6 +340,7 @@ Google Images: the Images tab of a search, each image with its own address, its 
 | **502** | Google was asked and the page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place; &#x60;image_results&#x60; is empty. Not counted against the plan. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -357,7 +365,7 @@ Google News: the News tab of a search, as articles with their publisher and the 
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -375,6 +383,7 @@ Google News: the News tab of a search, as articles with their publisher and the 
 | **502** | Google was asked and the News page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place; &#x60;news_results&#x60; is empty. Not counted against the plan. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 
@@ -399,7 +408,7 @@ Google Videos: the Videos tab of a search, as videos with their platform, channe
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -417,6 +426,7 @@ Google Videos: the Videos tab of a search, as videos with their platform, channe
 | **502** | Google was asked and the page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place; &#x60;video_results&#x60; is empty. Not counted against the plan. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

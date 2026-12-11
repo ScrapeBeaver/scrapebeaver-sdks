@@ -27,9 +27,6 @@ ScrapeBeaver.configure do |config|
   config.api_key['X-API-Key'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
   # config.api_key_prefix['X-API-Key'] = 'Bearer'
-
-  # Configure Bearer authorization: BearerKey
-  config.access_token = 'YOUR_BEARER_TOKEN'
 end
 
 api_instance = ScrapeBeaver::AccountApi.new
@@ -71,7 +68,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -98,9 +95,6 @@ ScrapeBeaver.configure do |config|
   config.api_key['X-API-Key'] = 'YOUR API KEY'
   # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
   # config.api_key_prefix['X-API-Key'] = 'Bearer'
-
-  # Configure Bearer authorization: BearerKey
-  config.access_token = 'YOUR_BEARER_TOKEN'
 end
 
 api_instance = ScrapeBeaver::AccountApi.new
@@ -153,7 +147,7 @@ end
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 

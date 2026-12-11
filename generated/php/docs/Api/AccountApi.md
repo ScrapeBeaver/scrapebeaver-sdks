@@ -32,9 +32,6 @@ $config = ScrapeBeaver\Configuration::getDefaultConfiguration()->setApiKey('X-AP
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
 // $config = ScrapeBeaver\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-API-Key', 'Bearer');
 
-// Configure Bearer authorization: BearerKey
-$config = ScrapeBeaver\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
-
 
 $apiInstance = new ScrapeBeaver\Api\AccountApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -61,7 +58,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../../README.md#ApiKey), [BearerKey](../../README.md#BearerKey)
+[ApiKey](../../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -93,9 +90,6 @@ require_once(__DIR__ . '/vendor/autoload.php');
 $config = ScrapeBeaver\Configuration::getDefaultConfiguration()->setApiKey('X-API-Key', 'YOUR_API_KEY');
 // Uncomment below to setup prefix (e.g. Bearer) for API key, if needed
 // $config = ScrapeBeaver\Configuration::getDefaultConfiguration()->setApiKeyPrefix('X-API-Key', 'Bearer');
-
-// Configure Bearer authorization: BearerKey
-$config = ScrapeBeaver\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
 
 
 $apiInstance = new ScrapeBeaver\Api\AccountApi(
@@ -132,7 +126,7 @@ try {
 
 ### Authorization
 
-[ApiKey](../../README.md#ApiKey), [BearerKey](../../README.md#BearerKey)
+[ApiKey](../../README.md#ApiKey)
 
 ### HTTP request headers
 

@@ -1,0 +1,41 @@
+{
+    "name": "scrapebeaver/scrapebeaver",
+    "description": "ScrapeBeaver API: Google Search, News, Images, Videos and AI Overview results as JSON, answers of ChatGPT, Gemini and Meta AI with their sources, and the account's credits. Send your API key in the X-API-Key header. Docs: https://scrapebeaver.com/docs",
+    "keywords": [
+        "scrapebeaver",
+        "serp",
+        "google",
+        "search",
+        "llm",
+        "chatgpt",
+        "gemini",
+        "api",
+        "sdk"
+    ],
+    "homepage": "https://scrapebeaver.com/docs/sdks/php",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "ScrapeBeaver",
+            "homepage": "https://scrapebeaver.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "guzzlehttp/guzzle": "^7.3",
+        "guzzlehttp/psr7": "^1.7 || ^2.0"
+    },
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "ScrapeBeaver\\": "generated/php/lib/"
+        }
+    },
+    "support": {
+        "issues": "https://github.com/ScrapeBeaver/scrapebeaver-sdks/issues",
+        "docs": "https://scrapebeaver.com/docs/sdks/php"
+    }
+}

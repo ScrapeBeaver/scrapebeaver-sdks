@@ -9,8 +9,8 @@
 | **country** | **String** |  |  |
 | **prompt** | **String** |  |  |
 | **tag** | **String** |  |  |
-| **status** | **String** |  |  |
-| **outcome** | **String** |  |  |
+| **status** | **String** | Known values: &#x60;queued&#x60;, &#x60;running&#x60;, &#x60;completed&#x60;, &#x60;failed&#x60;, &#x60;expired&#x60;, &#x60;cancelled&#x60;; new ones may be added. |  |
+| **outcome** | **String** | Known values: &#x60;answer&#x60;, &#x60;refused&#x60;, &#x60;empty&#x60;, &#x60;blocked&#x60;, &#x60;unavailable&#x60;, &#x60;timeout&#x60;, &#x60;error&#x60;; new ones may be added. |  |
 | **created_at** | **Time** |  |  |
 | **completed_at** | **Time** |  |  |
 | **answer** | [**LlmAnswer**](LlmAnswer.md) |  |  |

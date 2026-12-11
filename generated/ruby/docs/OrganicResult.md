@@ -8,7 +8,7 @@
 | **title** | **String** |  |  |
 | **link** | **String** | Where the result leads. Still Google&#39;s /goto wrapper when it could not be resolved. |  |
 | **redirect_link** | **String** |  | [optional] |
-| **link_status** | **String** |  | [optional] |
+| **link_status** | **String** | Known values: &#x60;pending&#x60;; new ones may be added. | [optional] |
 | **displayed_link** | **String** |  | [optional] |
 | **snippet** | **String** |  | [optional] |
 | **snippet_highlighted_words** | **Array&lt;String&gt;** |  | [optional] |

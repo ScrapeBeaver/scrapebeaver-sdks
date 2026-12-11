@@ -57,10 +57,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         String format = "json"; // String | `csv` gives a file; the next cursor is in `X-Next-Cursor`.
         String cursor = "cursor_example"; // String | 
@@ -103,7 +99,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -115,6 +111,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## exportSearchUsageWithHttpInfo
 
@@ -146,10 +143,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         String format = "json"; // String | `csv` gives a file; the next cursor is in `X-Next-Cursor`.
@@ -195,7 +188,7 @@ ApiResponse<[**ExportResponse**](ExportResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -207,6 +200,7 @@ ApiResponse<[**ExportResponse**](ExportResponse.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## getResolvedLinks
@@ -239,10 +233,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         String searchId = "searchId_example"; // String | 
         try {
@@ -273,7 +263,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -288,6 +278,7 @@ public class Example {
 | **410** | The search ran too long ago (24 h by default): its links are no longer resolved. |  -  |
 | **503** | Links cannot be resolved on this service right now. |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## getResolvedLinksWithHttpInfo
 
@@ -319,10 +310,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         String searchId = "searchId_example"; // String | 
@@ -356,7 +343,7 @@ ApiResponse<[**ResolveResponse**](ResolveResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -371,6 +358,7 @@ ApiResponse<[**ResolveResponse**](ResolveResponse.md)>
 | **410** | The search ran too long ago (24 h by default): its links are no longer resolved. |  -  |
 | **503** | Links cannot be resolved on this service right now. |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## getSearchLimits
@@ -403,10 +391,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         try {
             ClientLimitsResponse result = apiInstance.getSearchLimits();
@@ -433,7 +417,7 @@ This endpoint does not need any parameter.
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -444,6 +428,7 @@ This endpoint does not need any parameter.
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## getSearchLimitsWithHttpInfo
 
@@ -476,10 +461,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         try {
             ApiResponse<ClientLimitsResponse> response = apiInstance.getSearchLimitsWithHttpInfo();
@@ -508,7 +489,7 @@ ApiResponse<[**ClientLimitsResponse**](ClientLimitsResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -519,6 +500,7 @@ ApiResponse<[**ClientLimitsResponse**](ClientLimitsResponse.md)>
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## getSearchUsage
@@ -550,10 +532,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         String since = "since_example"; // String | How far back from now, within the last 24 hours: a number and `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`.
@@ -589,7 +567,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -601,6 +579,7 @@ public class Example {
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## getSearchUsageWithHttpInfo
 
@@ -632,10 +611,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         String since = "since_example"; // String | How far back from now, within the last 24 hours: a number and `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`.
@@ -673,7 +648,7 @@ ApiResponse<[**UsageResponse**](UsageResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -685,6 +660,7 @@ ApiResponse<[**UsageResponse**](UsageResponse.md)>
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## resolveLinks
@@ -717,10 +693,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         ResolveRequest resolveRequest = new ResolveRequest(); // ResolveRequest | 
         try {
@@ -751,7 +723,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -768,6 +740,7 @@ public class Example {
 | **503** | Links cannot be resolved on this service right now. |  -  |
 | **422** | A link the search did not return, more than 50 links, or a body that is not valid. |  -  |
 | **429** | Too many &#x60;/v1/resolve&#x60; calls at once or a minute. |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## resolveLinksWithHttpInfo
 
@@ -799,10 +772,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         ResolveRequest resolveRequest = new ResolveRequest(); // ResolveRequest | 
@@ -836,7 +805,7 @@ ApiResponse<[**ResolveResponse**](ResolveResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -853,6 +822,7 @@ ApiResponse<[**ResolveResponse**](ResolveResponse.md)>
 | **503** | Links cannot be resolved on this service right now. |  -  |
 | **422** | A link the search did not return, more than 50 links, or a body that is not valid. |  -  |
 | **429** | Too many &#x60;/v1/resolve&#x60; calls at once or a minute. |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## search
@@ -885,10 +855,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         LightSearchRequest lightSearchRequest = new LightSearchRequest(); // LightSearchRequest | 
         try {
@@ -919,7 +885,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -935,6 +901,7 @@ public class Example {
 | **429** | The client is at one of its limits on this tier, or its plan&#39;s searches this month are used (&#x60;limit: monthly&#x60;). Nothing was searched; send it again after &#x60;Retry-After&#x60; seconds. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free search slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile, no renderer). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## searchWithHttpInfo
 
@@ -966,10 +933,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         LightSearchRequest lightSearchRequest = new LightSearchRequest(); // LightSearchRequest | 
@@ -1003,7 +966,7 @@ ApiResponse<[**LightSearchResponse**](LightSearchResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1019,6 +982,7 @@ ApiResponse<[**LightSearchResponse**](LightSearchResponse.md)>
 | **429** | The client is at one of its limits on this tier, or its plan&#39;s searches this month are used (&#x60;limit: monthly&#x60;). Nothing was searched; send it again after &#x60;Retry-After&#x60; seconds. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free search slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile, no renderer). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## searchAiOverview
@@ -1051,10 +1015,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         AiOverviewRequest aiOverviewRequest = new AiOverviewRequest(); // AiOverviewRequest | 
         try {
@@ -1085,7 +1045,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1102,6 +1062,7 @@ public class Example {
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free search slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile, no renderer). |  -  |
 | **502** | Google was asked and its page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place. Not counted against the plan. |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## searchAiOverviewWithHttpInfo
 
@@ -1133,10 +1094,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         AiOverviewRequest aiOverviewRequest = new AiOverviewRequest(); // AiOverviewRequest | 
@@ -1170,7 +1127,7 @@ ApiResponse<[**AiOverviewSearchResponse**](AiOverviewSearchResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1187,6 +1144,7 @@ ApiResponse<[**AiOverviewSearchResponse**](AiOverviewSearchResponse.md)>
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free search slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile, no renderer). |  -  |
 | **502** | Google was asked and its page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place. Not counted against the plan. |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## searchImages
@@ -1219,10 +1177,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         ImagesSearchRequest imagesSearchRequest = new ImagesSearchRequest(); // ImagesSearchRequest | 
         try {
@@ -1253,7 +1207,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1270,6 +1224,7 @@ public class Example {
 | **502** | Google was asked and the page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place; &#x60;image_results&#x60; is empty. Not counted against the plan. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## searchImagesWithHttpInfo
 
@@ -1301,10 +1256,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         ImagesSearchRequest imagesSearchRequest = new ImagesSearchRequest(); // ImagesSearchRequest | 
@@ -1338,7 +1289,7 @@ ApiResponse<[**ImagesSearchResponse**](ImagesSearchResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1355,6 +1306,7 @@ ApiResponse<[**ImagesSearchResponse**](ImagesSearchResponse.md)>
 | **502** | Google was asked and the page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place; &#x60;image_results&#x60; is empty. Not counted against the plan. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## searchNews
@@ -1387,10 +1339,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         NewsSearchRequest newsSearchRequest = new NewsSearchRequest(); // NewsSearchRequest | 
         try {
@@ -1421,7 +1369,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1438,6 +1386,7 @@ public class Example {
 | **502** | Google was asked and the News page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place; &#x60;news_results&#x60; is empty. Not counted against the plan. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## searchNewsWithHttpInfo
 
@@ -1469,10 +1418,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         NewsSearchRequest newsSearchRequest = new NewsSearchRequest(); // NewsSearchRequest | 
@@ -1506,7 +1451,7 @@ ApiResponse<[**NewsSearchResponse**](NewsSearchResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1523,6 +1468,7 @@ ApiResponse<[**NewsSearchResponse**](NewsSearchResponse.md)>
 | **502** | Google was asked and the News page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place; &#x60;news_results&#x60; is empty. Not counted against the plan. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 
 ## searchVideos
@@ -1555,10 +1501,6 @@ public class Example {
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
 
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
-
         SearchApi apiInstance = new SearchApi(defaultClient);
         VideosSearchRequest videosSearchRequest = new VideosSearchRequest(); // VideosSearchRequest | 
         try {
@@ -1589,7 +1531,7 @@ public class Example {
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1606,6 +1548,7 @@ public class Example {
 | **502** | Google was asked and the page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place; &#x60;video_results&#x60; is empty. Not counted against the plan. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 
 ## searchVideosWithHttpInfo
 
@@ -1637,10 +1580,6 @@ public class Example {
         ApiKey.setApiKey("YOUR API KEY");
         // Uncomment the following line to set a prefix for the API key, e.g. "Token" (defaults to null)
         //ApiKey.setApiKeyPrefix("Token");
-
-        // Configure HTTP bearer authorization: BearerKey
-        HttpBearerAuth BearerKey = (HttpBearerAuth) defaultClient.getAuthentication("BearerKey");
-        BearerKey.setBearerToken("BEARER TOKEN");
 
         SearchApi apiInstance = new SearchApi(defaultClient);
         VideosSearchRequest videosSearchRequest = new VideosSearchRequest(); // VideosSearchRequest | 
@@ -1674,7 +1613,7 @@ ApiResponse<[**VideosSearchResponse**](VideosSearchResponse.md)>
 
 ### Authorization
 
-[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+[ApiKey](../README.md#ApiKey)
 
 ### HTTP request headers
 
@@ -1691,4 +1630,5 @@ ApiResponse<[**VideosSearchResponse**](VideosSearchResponse.md)>
 | **502** | Google was asked and the page did not come. &#x60;search_metadata.verdict&#x60; says what stood in its place; &#x60;video_results&#x60; is empty. Not counted against the plan. |  -  |
 | **503** | No capacity. With &#x60;Retry-After&#x60;: this process had no free slot, nothing was started or stored, and the same request, with the same &#x60;request_id&#x60;, can be sent again after that many seconds. Without it, &#x60;detail&#x60; says what is missing (no ready profile). |  -  |
 | **422** | Validation Error |  -  |
+| **401** | Missing, unknown or revoked API key, or a suspended account. |  -  |
 

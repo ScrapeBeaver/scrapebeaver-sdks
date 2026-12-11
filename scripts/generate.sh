@@ -27,13 +27,17 @@ for target in $targets; do
       python3 "$root/scripts/gen_go.py" "$spec" "$root/go/types.go"
       ;;
     generated)
-      # Java, C#, PHP, Ruby with OpenAPI Generator (Docker)
+      # Java, C#, PHP, Ruby with OpenAPI Generator (Docker), from generated/openapi.json: the spec
+      # made safe for generators (scripts/generated_spec.py says how), then finished by
+      # scripts/finish_generated.py (our README, LICENSE, package name, no leftovers).
+      python3 "$root/scripts/generated_spec.py" "$spec" "$root/generated/openapi.json"
       for config in "$root"/generated/config/*.yaml; do
         lang=$(basename "$config" .yaml)
         rm -rf "$root/generated/$lang"
         docker run --rm -u "$(id -u):$(id -g)" -v "$root:/local" openapitools/openapi-generator-cli:v7.17.0 generate \
-          -i /local/openapi/openapi.json -c "/local/generated/config/$lang.yaml" -o "/local/generated/$lang" \
-          --git-user-id scrapebeaver --git-repo-id scrapebeaver-sdks >/dev/null
+          -i /local/generated/openapi.json -c "/local/generated/config/$lang.yaml" -o "/local/generated/$lang" \
+          --git-user-id ScrapeBeaver --git-repo-id scrapebeaver-sdks >/dev/null
+        python3 "$root/scripts/finish_generated.py" "$lang" "$root/generated/$lang"
       done
       ;;
     *) echo "unknown target: $target" >&2; exit 2 ;;

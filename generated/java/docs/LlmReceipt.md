@@ -9,32 +9,13 @@
 |------------ | ------------- | ------------- | -------------|
 |**capturedAt** | **OffsetDateTime** |  |  |
 |**exitCountry** | **String** |  |  |
-|**exitType** | [**ExitTypeEnum**](#ExitTypeEnum) |  |  |
+|**exitType** | **String** | Known values: &#x60;isp&#x60;, &#x60;residential&#x60;, &#x60;mobile&#x60;; new ones may be added. |  |
 |**attempts** | **Integer** |  |  |
-|**retries** | [**List&lt;RetriesEnum&gt;**](#List&lt;RetriesEnum&gt;) |  |  |
+|**retries** | **List&lt;String&gt;** |  |  |
 |**sessionQuestion** | **Integer** |  |  |
 |**driver** | **String** |  |  |
 |**evidenceSha256** | **String** |  |  |
 |**evidenceExpiresAt** | **OffsetDateTime** |  |  |
-
-
-
-## Enum: ExitTypeEnum
-
-| Name | Value |
-|---- | -----|
-| ISP | &quot;isp&quot; |
-| RESIDENTIAL | &quot;residential&quot; |
-| MOBILE | &quot;mobile&quot; |
-
-
-
-## Enum: List&lt;RetriesEnum&gt;
-
-| Name | Value |
-|---- | -----|
-| IN_CHAT | &quot;in_chat&quot; |
-| NEW_SESSION | &quot;new_session&quot; |
 
 
 
