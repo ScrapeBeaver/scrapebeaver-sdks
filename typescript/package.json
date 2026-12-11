@@ -1,6 +1,6 @@
 {
   "name": "scrapebeaver",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Official TypeScript/JavaScript SDK for the ScrapeBeaver API: Google Search, News, Images, Videos and AI Overview as JSON",
   "license": "MIT",
   "author": "ScrapeBeaver <dev@scrapebeaver.com>",

@@ -87,22 +87,26 @@ func TestLiveUsageReachesBack24HoursOnly(t *testing.T) {
 
 func TestLiveUsageExportPagesAndIterates(t *testing.T) {
 	c, _ := live(t)
-	first, err := c.UsageExport(liveCtx(t), UsageParams{Since: "1h", Limit: 1})
-	if err != nil || len(first.Searches) > 1 {
-		t.Fatalf("export: %v, %d rows", err, len(first.Searches))
+	// The shared search and a second one make sure there are searches in the last 24 hours to export.
+	if _, err := c.Search(liveCtx(t), SearchParams{Query: "crm for startups", Country: "US"}); err != nil {
+		t.Fatal(err)
+	}
+	first, err := c.UsageExport(liveCtx(t), UsageParams{Since: "24h", Limit: 1})
+	if err != nil || len(first.Searches) != 1 || first.NextCursor == "" {
+		t.Fatalf("export: %v, %+v", err, first)
 	}
 	var rows []Search
-	for row, err := range c.IterUsage(liveCtx(t), UsageParams{Since: "1h", Limit: 2}) {
+	for row, err := range c.IterUsage(liveCtx(t), UsageParams{Since: "24h", Limit: 1}) {
 		if err != nil {
 			t.Fatal(err)
 		}
 		rows = append(rows, row)
-		if len(rows) == 3 { // crosses a page boundary
+		if len(rows) == 2 { // crosses a page boundary
 			break
 		}
 	}
-	if len(rows) != 3 {
-		t.Fatalf("want 3 rows, got %d", len(rows))
+	if len(rows) != 2 {
+		t.Fatalf("want 2 rows, got %d", len(rows))
 	}
 	for _, r := range rows {
 		if r.Query == "" || r.RequestedAt == "" {
@@ -117,7 +121,10 @@ func TestLiveSearchIsTypedAndItsLinksAreAddresses(t *testing.T) {
 		t.Fatalf("status %s, verdict %s", page.SearchMetadata.Status, page.SearchMetadata.Verdict)
 	}
 	for _, r := range page.OrganicResults {
-		if r.Position < 1 || !isWebAddress(r.Link) || isGoogleWrapper(r.Link) {
+		// Either the site's address, or Google's /goto wrapper that Resolve turns into it.
+		u, _ := url.Parse(r.Link)
+		google := u != nil && (u.Host == "www.google.com" || u.Host == "google.com")
+		if r.Position < 1 || !isWebAddress(r.Link) || (google && !isGoogleWrapper(r.Link)) {
 			t.Fatalf("result %d: %q", r.Position, r.Link)
 		}
 	}
@@ -192,6 +199,111 @@ func TestLiveResolve(t *testing.T) {
 	}
 	if resolved.ID != page.SearchMetadata.ID || resolved.Status == "" {
 		t.Fatalf("%+v", resolved)
+	}
+	again, err := c.Resolved(liveCtx(t), page.SearchMetadata.ID)
+	if err != nil || again.ID != page.SearchMetadata.ID {
+		t.Fatal(err, again)
+	}
+	switch again.Status {
+	case "complete", "pending", "not_requested":
+	default:
+		t.Fatalf("status %q", again.Status)
+	}
+}
+
+// LLM answers: about 4 credits (one ChatGPT answer, one Gemini task cancelled or answered)
+
+func TestLiveLLMEnginesAndLimits(t *testing.T) {
+	c, _ := live(t)
+	engines, err := c.LLM.Engines(liveCtx(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, e := range engines {
+		seen[e.Engine] = true
+	}
+	if !seen["chatgpt"] || !seen["gemini"] {
+		t.Fatalf("engines %+v", engines)
+	}
+	if l, err := c.LLM.Limits(liveCtx(t)); err != nil || l.BulkMaxItems < 1 {
+		t.Fatal(err, l)
+	}
+}
+
+func TestLiveLLMAskReturnsTheAnswerWithSources(t *testing.T) {
+	c, _ := live(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Minute)
+	defer cancel()
+	task, err := c.LLM.Ask(ctx, "chatgpt", "Name three popular CRM tools for small businesses.", LLMAskParams{Tag: "sdk-live"})
+	if err != nil || task.Status != "completed" || task.Answer == nil || task.Answer.Text == "" || task.CreditsCharged == 0 {
+		t.Fatalf("%v %+v", err, task)
+	}
+	if got, err := c.LLM.Get(liveCtx(t), task.ID, 0); err != nil || got.ID != task.ID {
+		t.Fatal(err, got)
+	}
+	found, err := c.LLM.Tasks(liveCtx(t), LLMTasksParams{Tag: "sdk-live", Limit: 5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range found.Tasks {
+		if f.ID == task.ID {
+			return
+		}
+	}
+	t.Fatal("the task is not in Tasks")
+}
+
+func TestLiveLLMCreateThenCancelChargesNothing(t *testing.T) {
+	c, _ := live(t)
+	key := uuid4()
+	task, err := c.LLM.Create(liveCtx(t), "gemini", "What is the capital of France?", LLMTaskParams{IdempotencyKey: key})
+	if err != nil {
+		t.Fatal(err)
+	}
+	same, err := c.LLM.Create(liveCtx(t), "gemini", "What is the capital of France?", LLMTaskParams{IdempotencyKey: key})
+	if err != nil || same.ID != task.ID {
+		t.Fatal(err, same)
+	}
+	cancelled, err := c.LLM.Cancel(liveCtx(t), task.ID)
+	if errors.Is(err, ErrConflict) {
+		return // it finished first
+	}
+	if err != nil || cancelled.Status != "cancelled" || cancelled.CreditsCharged != 0 {
+		t.Fatal(err, cancelled)
+	}
+}
+
+func TestLiveLLMUnknownEngineIsAnInvalidRequest(t *testing.T) {
+	c, _ := live(t)
+	_, err := c.LLM.Create(liveCtx(t), "no-such-engine", "hi", LLMTaskParams{})
+	var e *APIError
+	if !errors.Is(err, ErrInvalidRequest) || !errors.As(err, &e) || e.Code == "" {
+		t.Fatalf("want ErrInvalidRequest with a code, got %v", err)
+	}
+}
+
+func TestLiveLLMUsage(t *testing.T) {
+	c, _ := live(t)
+	if _, err := c.LLM.Usage(liveCtx(t), LLMUsageParams{Since: "7d"}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := c.LLM.UsageExport(liveCtx(t), LLMUsageParams{Since: "7d", Limit: 2})
+	if err != nil || len(page.Tasks) > 2 {
+		t.Fatal(err, page)
+	}
+}
+
+// Account: free
+
+func TestLiveAccountBalanceAndLedger(t *testing.T) {
+	c, _ := live(t)
+	if b, err := c.Account.Balance(liveCtx(t)); err != nil || b.MonthRenewsAt == "" && b.Available == 0 {
+		t.Fatal(err, b)
+	}
+	ledger, err := c.Account.Ledger(liveCtx(t), LedgerParams{Limit: 3})
+	if err != nil || len(ledger.Lines) > 3 {
+		t.Fatal(err, ledger)
 	}
 }
 

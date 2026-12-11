@@ -18,7 +18,7 @@ module ScrapeBeaver
     # The search's id.
     attr_accessor :id
 
-    # `complete`: every link has its address, or none to find. `partial`: some ran out of time; call again after `retry_after` and only those are asked. `pending`: Google does not let the search's links through yet; nothing was asked, call again after `retry_after`.
+    # `complete`: every link has its address, or none to find. `pending`: the links are queued and resolve in the background, one by one: the first in about a second, all of a page's in 40-75 s; read them with `GET /v1/resolve/{id}` after `retry_after`. `not_requested` (GET only): no `POST /v1/resolve` was made for these links.
     attr_accessor :status
 
     attr_accessor :retry_after
@@ -151,7 +151,7 @@ module ScrapeBeaver
       warn '[DEPRECATED] the `valid?` method is obsolete'
       return false if @id.nil?
       return false if @status.nil?
-      status_validator = EnumAttributeValidator.new('String', ["complete", "partial", "pending"])
+      status_validator = EnumAttributeValidator.new('String', ["complete", "pending", "not_requested"])
       return false unless status_validator.valid?(@status)
       return false if @links.nil?
       true
@@ -170,7 +170,7 @@ module ScrapeBeaver
     # Custom attribute writer method checking allowed values (enum).
     # @param [Object] status Object to be assigned
     def status=(status)
-      validator = EnumAttributeValidator.new('String', ["complete", "partial", "pending"])
+      validator = EnumAttributeValidator.new('String', ["complete", "pending", "not_requested"])
       unless validator.valid?(status)
         fail ArgumentError, "invalid value for \"status\", must be one of #{validator.allowable_values}."
       end

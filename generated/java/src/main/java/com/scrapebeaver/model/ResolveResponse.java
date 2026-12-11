@@ -49,14 +49,14 @@ public class ResolveResponse {
   private String id;
 
   /**
-   * &#x60;complete&#x60;: every link has its address, or none to find. &#x60;partial&#x60;: some ran out of time; call again after &#x60;retry_after&#x60; and only those are asked. &#x60;pending&#x60;: Google does not let the search&#39;s links through yet; nothing was asked, call again after &#x60;retry_after&#x60;.
+   * &#x60;complete&#x60;: every link has its address, or none to find. &#x60;pending&#x60;: the links are queued and resolve in the background, one by one: the first in about a second, all of a page&#39;s in 40-75 s; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. &#x60;not_requested&#x60; (GET only): no &#x60;POST /v1/resolve&#x60; was made for these links.
    */
   public enum StatusEnum {
     COMPLETE(String.valueOf("complete")),
     
-    PARTIAL(String.valueOf("partial")),
+    PENDING(String.valueOf("pending")),
     
-    PENDING(String.valueOf("pending"));
+    NOT_REQUESTED(String.valueOf("not_requested"));
 
     private String value;
 
@@ -130,7 +130,7 @@ public class ResolveResponse {
   }
 
   /**
-   * &#x60;complete&#x60;: every link has its address, or none to find. &#x60;partial&#x60;: some ran out of time; call again after &#x60;retry_after&#x60; and only those are asked. &#x60;pending&#x60;: Google does not let the search&#39;s links through yet; nothing was asked, call again after &#x60;retry_after&#x60;.
+   * &#x60;complete&#x60;: every link has its address, or none to find. &#x60;pending&#x60;: the links are queued and resolve in the background, one by one: the first in about a second, all of a page&#39;s in 40-75 s; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. &#x60;not_requested&#x60; (GET only): no &#x60;POST /v1/resolve&#x60; was made for these links.
    * @return status
    */
   @jakarta.annotation.Nonnull

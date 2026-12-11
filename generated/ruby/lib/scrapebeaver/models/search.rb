@@ -27,7 +27,7 @@ module ScrapeBeaver
 
     attr_accessor :key_label
 
-    # The tier it was served on, as `/v1/limits` names it.
+    # The tier it was served on, as `/v1/search/limits` names it.
     attr_accessor :tier
 
     # When it was received, UTC.

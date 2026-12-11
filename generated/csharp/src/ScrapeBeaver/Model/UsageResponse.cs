@@ -39,7 +39,7 @@ namespace ScrapeBeaver.Model
         /// <param name="attempts">Physical attempts behind those searches, retries included.</param>
         /// <param name="bandwidthBytes">Bytes received from Google for them.</param>
         /// <param name="period">The period the figures cover, as it was resolved. A day older than the journal is kept as one total: it counts whole in the period that holds its 00:00 UTC, so a period with its edges at midnight is exact.</param>
-        /// <param name="tiers">The same figures per tier, as &#x60;/v1/limits&#x60; names the tiers.</param>
+        /// <param name="tiers">The same figures per tier, as &#x60;/v1/search/limits&#x60; names the tiers.</param>
         /// <param name="keys">The same figures per key of the client; an idle key has zeros.</param>
         /// <param name="successRate">successRate</param>
         /// <param name="credits">Credits those searches cost: each one that succeeded, its endpoint&#39;s number. (default to 0)</param>
@@ -106,9 +106,9 @@ namespace ScrapeBeaver.Model
         public Object Period { get; set; }
 
         /// <summary>
-        /// The same figures per tier, as &#x60;/v1/limits&#x60; names the tiers.
+        /// The same figures per tier, as &#x60;/v1/search/limits&#x60; names the tiers.
         /// </summary>
-        /// <value>The same figures per tier, as &#x60;/v1/limits&#x60; names the tiers.</value>
+        /// <value>The same figures per tier, as &#x60;/v1/search/limits&#x60; names the tiers.</value>
         [JsonPropertyName("tiers")]
         public Dictionary<string, Figures> Tiers { get; set; }
 

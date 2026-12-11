@@ -19,65 +19,113 @@ module ScrapeBeaver
     def initialize(api_client = ApiClient.default)
       @api_client = api_client
     end
-    # Searches, one row each
-    # The caller's searches over a period within the last 24 hours, one row each.
+    # Credits available
+    # Paid credits left, credits held for running work, the month's allowance and use, what fits now.
     # @param [Hash] opts the optional parameters
-    # @option opts [String] :format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (default to 'json')
-    # @option opts [String] :cursor 
-    # @option opts [Integer] :limit Searches per page. (default to 200)
-    # @option opts [String] :order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (default to 'asc')
-    # @option opts [String] :since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;.
-    # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
-    # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
-    # @return [ExportResponse]
-    def export_usage(opts = {})
-      data, _status_code, _headers = export_usage_with_http_info(opts)
+    # @return [BalanceResponse]
+    def get_balance(opts = {})
+      data, _status_code, _headers = get_balance_with_http_info(opts)
       data
     end
 
-    # Searches, one row each
-    # The caller&#39;s searches over a period within the last 24 hours, one row each.
+    # Credits available
+    # Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
     # @param [Hash] opts the optional parameters
-    # @option opts [String] :format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (default to 'json')
-    # @option opts [String] :cursor 
-    # @option opts [Integer] :limit Searches per page. (default to 200)
-    # @option opts [String] :order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (default to 'asc')
-    # @option opts [String] :since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;.
-    # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
-    # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
-    # @return [Array<(ExportResponse, Integer, Hash)>] ExportResponse data, response status code and response headers
-    def export_usage_with_http_info(opts = {})
+    # @return [Array<(BalanceResponse, Integer, Hash)>] BalanceResponse data, response status code and response headers
+    def get_balance_with_http_info(opts = {})
       if @api_client.config.debugging
-        @api_client.config.logger.debug 'Calling API: AccountApi.export_usage ...'
+        @api_client.config.logger.debug 'Calling API: AccountApi.get_balance ...'
       end
-      allowable_values = ["json", "csv"]
-      if @api_client.config.client_side_validation && opts[:'format'] && !allowable_values.include?(opts[:'format'])
-        fail ArgumentError, "invalid value for \"format\", must be one of #{allowable_values}"
+      # resource path
+      local_var_path = '/v1/account/balance'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'BalanceResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['ApiKey', 'BearerKey']
+
+      new_options = opts.merge(
+        :operation => :"AccountApi.get_balance",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AccountApi#get_balance\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
-      if @api_client.config.client_side_validation && !opts[:'limit'].nil? && opts[:'limit'] > 1000
-        fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling AccountApi.export_usage, must be smaller than or equal to 1000.'
+      return data, status_code, headers
+    end
+
+    # Credit history
+    # The account's credit history, newest first: paid periods, refunds, operators' grants, charges.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :product 
+    # @option opts [Time] :since 
+    # @option opts [String] :cursor 
+    # @option opts [Integer] :limit  (default to 100)
+    # @return [LedgerResponse]
+    def get_ledger(opts = {})
+      data, _status_code, _headers = get_ledger_with_http_info(opts)
+      data
+    end
+
+    # Credit history
+    # The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :product 
+    # @option opts [Time] :since 
+    # @option opts [String] :cursor 
+    # @option opts [Integer] :limit  (default to 100)
+    # @return [Array<(LedgerResponse, Integer, Hash)>] LedgerResponse data, response status code and response headers
+    def get_ledger_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AccountApi.get_ledger ...'
+      end
+      if @api_client.config.client_side_validation && !opts[:'product'].nil? && opts[:'product'].to_s.length > 50
+        fail ArgumentError, 'invalid value for "opts[:"product"]" when calling AccountApi.get_ledger, the character length must be smaller than or equal to 50.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'cursor'].nil? && opts[:'cursor'].to_s.length > 20
+        fail ArgumentError, 'invalid value for "opts[:"cursor"]" when calling AccountApi.get_ledger, the character length must be smaller than or equal to 20.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'limit'].nil? && opts[:'limit'] > 500
+        fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling AccountApi.get_ledger, must be smaller than or equal to 500.'
       end
 
       if @api_client.config.client_side_validation && !opts[:'limit'].nil? && opts[:'limit'] < 1
-        fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling AccountApi.export_usage, must be greater than or equal to 1.'
+        fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling AccountApi.get_ledger, must be greater than or equal to 1.'
       end
 
-      allowable_values = ["asc", "desc"]
-      if @api_client.config.client_side_validation && opts[:'order'] && !allowable_values.include?(opts[:'order'])
-        fail ArgumentError, "invalid value for \"order\", must be one of #{allowable_values}"
-      end
       # resource path
-      local_var_path = '/v1/usage/export'
+      local_var_path = '/v1/account/ledger'
 
       # query parameters
       query_params = opts[:query_params] || {}
-      query_params[:'format'] = opts[:'format'] if !opts[:'format'].nil?
+      query_params[:'product'] = opts[:'product'] if !opts[:'product'].nil?
+      query_params[:'since'] = opts[:'since'] if !opts[:'since'].nil?
       query_params[:'cursor'] = opts[:'cursor'] if !opts[:'cursor'].nil?
       query_params[:'limit'] = opts[:'limit'] if !opts[:'limit'].nil?
-      query_params[:'order'] = opts[:'order'] if !opts[:'order'].nil?
-      query_params[:'since'] = opts[:'since'] if !opts[:'since'].nil?
-      query_params[:'from'] = opts[:'from'] if !opts[:'from'].nil?
-      query_params[:'to'] = opts[:'to'] if !opts[:'to'].nil?
 
       # header parameters
       header_params = opts[:header_params] || {}
@@ -91,13 +139,13 @@ module ScrapeBeaver
       post_body = opts[:debug_body]
 
       # return_type
-      return_type = opts[:debug_return_type] || 'ExportResponse'
+      return_type = opts[:debug_return_type] || 'LedgerResponse'
 
       # auth_names
       auth_names = opts[:debug_auth_names] || ['ApiKey', 'BearerKey']
 
       new_options = opts.merge(
-        :operation => :"AccountApi.export_usage",
+        :operation => :"AccountApi.get_ledger",
         :header_params => header_params,
         :query_params => query_params,
         :form_params => form_params,
@@ -108,130 +156,7 @@ module ScrapeBeaver
 
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: AccountApi#export_usage\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
-      end
-      return data, status_code, headers
-    end
-
-    # Limits and what is in use
-    # The caller's limits and, with limits enforced, what it has in use right now: the account's, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-    # @param [Hash] opts the optional parameters
-    # @return [ClientLimitsResponse]
-    def get_limits(opts = {})
-      data, _status_code, _headers = get_limits_with_http_info(opts)
-      data
-    end
-
-    # Limits and what is in use
-    # The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-    # @param [Hash] opts the optional parameters
-    # @return [Array<(ClientLimitsResponse, Integer, Hash)>] ClientLimitsResponse data, response status code and response headers
-    def get_limits_with_http_info(opts = {})
-      if @api_client.config.debugging
-        @api_client.config.logger.debug 'Calling API: AccountApi.get_limits ...'
-      end
-      # resource path
-      local_var_path = '/v1/limits'
-
-      # query parameters
-      query_params = opts[:query_params] || {}
-
-      # header parameters
-      header_params = opts[:header_params] || {}
-      # HTTP header 'Accept' (if needed)
-      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
-
-      # form parameters
-      form_params = opts[:form_params] || {}
-
-      # http body (model)
-      post_body = opts[:debug_body]
-
-      # return_type
-      return_type = opts[:debug_return_type] || 'ClientLimitsResponse'
-
-      # auth_names
-      auth_names = opts[:debug_auth_names] || ['ApiKey', 'BearerKey']
-
-      new_options = opts.merge(
-        :operation => :"AccountApi.get_limits",
-        :header_params => header_params,
-        :query_params => query_params,
-        :form_params => form_params,
-        :body => post_body,
-        :auth_names => auth_names,
-        :return_type => return_type
-      )
-
-      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
-      if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: AccountApi#get_limits\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
-      end
-      return data, status_code, headers
-    end
-
-    # Usage over a period
-    # How much the caller's client used over a period within the last 24 hours, per tier and per key.
-    # @param [Hash] opts the optional parameters
-    # @option opts [String] :since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;.
-    # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
-    # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
-    # @return [UsageResponse]
-    def get_usage(opts = {})
-      data, _status_code, _headers = get_usage_with_http_info(opts)
-      data
-    end
-
-    # Usage over a period
-    # How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-    # @param [Hash] opts the optional parameters
-    # @option opts [String] :since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;.
-    # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
-    # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
-    # @return [Array<(UsageResponse, Integer, Hash)>] UsageResponse data, response status code and response headers
-    def get_usage_with_http_info(opts = {})
-      if @api_client.config.debugging
-        @api_client.config.logger.debug 'Calling API: AccountApi.get_usage ...'
-      end
-      # resource path
-      local_var_path = '/v1/usage'
-
-      # query parameters
-      query_params = opts[:query_params] || {}
-      query_params[:'since'] = opts[:'since'] if !opts[:'since'].nil?
-      query_params[:'from'] = opts[:'from'] if !opts[:'from'].nil?
-      query_params[:'to'] = opts[:'to'] if !opts[:'to'].nil?
-
-      # header parameters
-      header_params = opts[:header_params] || {}
-      # HTTP header 'Accept' (if needed)
-      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
-
-      # form parameters
-      form_params = opts[:form_params] || {}
-
-      # http body (model)
-      post_body = opts[:debug_body]
-
-      # return_type
-      return_type = opts[:debug_return_type] || 'UsageResponse'
-
-      # auth_names
-      auth_names = opts[:debug_auth_names] || ['ApiKey', 'BearerKey']
-
-      new_options = opts.merge(
-        :operation => :"AccountApi.get_usage",
-        :header_params => header_params,
-        :query_params => query_params,
-        :form_params => form_params,
-        :body => post_body,
-        :auth_names => auth_names,
-        :return_type => return_type
-      )
-
-      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
-      if @api_client.config.debugging
-        @api_client.config.logger.debug "API called: AccountApi#get_usage\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+        @api_client.config.logger.debug "API called: AccountApi#get_ledger\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end

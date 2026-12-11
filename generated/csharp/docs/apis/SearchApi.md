@@ -4,6 +4,10 @@ All URIs are relative to *https://api.scrapebeaver.com*
 
 | Method | HTTP request | Description |
 |--------|--------------|-------------|
+| [**ExportSearchUsage**](SearchApi.md#exportsearchusage) | **GET** /v1/search/usage/export | Searches, one row each |
+| [**GetResolvedLinks**](SearchApi.md#getresolvedlinks) | **GET** /v1/resolve/{search_id} | Pending links resolved so far |
+| [**GetSearchLimits**](SearchApi.md#getsearchlimits) | **GET** /v1/search/limits | Search limits and what is in use |
+| [**GetSearchUsage**](SearchApi.md#getsearchusage) | **GET** /v1/search/usage | Search usage over a period |
 | [**ResolveLinks**](SearchApi.md#resolvelinks) | **POST** /v1/resolve | Resolve pending links |
 | [**Search**](SearchApi.md#search) | **POST** /v1/search/light | Google Search |
 | [**SearchAiOverview**](SearchApi.md#searchaioverview) | **POST** /v1/search/ai-overview | Google AI Overview |
@@ -11,13 +15,167 @@ All URIs are relative to *https://api.scrapebeaver.com*
 | [**SearchNews**](SearchApi.md#searchnews) | **POST** /v1/search/news | Google News |
 | [**SearchVideos**](SearchApi.md#searchvideos) | **POST** /v1/search/videos | Google Videos |
 
+<a id="exportsearchusage"></a>
+# **ExportSearchUsage**
+> ExportResponse ExportSearchUsage (string format = null, string cursor = null, int limit = null, string order = null, string since = null, DateTime from = null, DateTime to = null)
+
+Searches, one row each
+
+The caller's searches over a period within the last 24 hours, one row each.
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **format** | **string** | &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. | [optional] [default to json] |
+| **cursor** | **string** |  | [optional]  |
+| **limit** | **int** | Searches per page. | [optional] [default to 200] |
+| **order** | **string** | &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. | [optional] [default to asc] |
+| **since** | **string** | How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. | [optional]  |
+| **from** | **DateTime** | Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. | [optional]  |
+| **to** | **DateTime** | End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. | [optional]  |
+
+### Return type
+
+[**ExportResponse**](ExportResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+| **422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getresolvedlinks"></a>
+# **GetResolvedLinks**
+> ResolveResponse GetResolvedLinks (string searchId)
+
+Pending links resolved so far
+
+What a search's `/goto` links resolved to so far.  Reads what is there; Google is not asked. The links queued by `POST /v1/resolve`, each with its address or `null`: `pending` while some are still being resolved (read again after `retry_after`), `complete` once every one has its answer. Without a `POST /v1/resolve`, every `/goto` link of the search and `not_requested`. Free.
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **searchId** | **string** |  |  |
+
+### Return type
+
+[**ResolveResponse**](ResolveResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+| **404** | No search with this &#x60;id&#x60; for this key&#39;s client. |  -  |
+| **410** | The search ran too long ago (24 h by default): its links are no longer resolved. |  -  |
+| **503** | Links cannot be resolved on this service right now. |  -  |
+| **422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getsearchlimits"></a>
+# **GetSearchLimits**
+> ClientLimitsResponse GetSearchLimits ()
+
+Search limits and what is in use
+
+The caller's limits and, with limits enforced, what it has in use right now: the account's, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+
+
+### Parameters
+This endpoint does not need any parameter.
+### Return type
+
+[**ClientLimitsResponse**](ClientLimitsResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
+<a id="getsearchusage"></a>
+# **GetSearchUsage**
+> UsageResponse GetSearchUsage (string since = null, DateTime from = null, DateTime to = null)
+
+Search usage over a period
+
+How much the caller's client used over a period within the last 24 hours, per tier and per key.
+
+
+### Parameters
+
+| Name | Type | Description | Notes |
+|------|------|-------------|-------|
+| **since** | **string** | How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. | [optional]  |
+| **from** | **DateTime** | Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. | [optional]  |
+| **to** | **DateTime** | End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. | [optional]  |
+
+### Return type
+
+[**UsageResponse**](UsageResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Successful Response |  -  |
+| **422** | Validation Error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
+
 <a id="resolvelinks"></a>
 # **ResolveLinks**
 > ResolveResponse ResolveLinks (ResolveRequest resolveRequest)
 
 Resolve pending links
 
-The addresses behind a search's `/goto` links.  Google lets a results page's `/goto` links through about 150 s after the search (the search's `search_metadata.resolve_after`). Called before, the answer is `pending` with `retry_after`, and nothing is asked; with `wait: true` the call is held open until then. Called after, each link is asked once, and the answer is `complete`, or `partial` when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search's `request_id`, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+Resolve a search's `/goto` links: queued, answered at once.  Make it right after the search (`search_metadata.resolve_after` is 0): Google holds a results page's `/goto` links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page's in 40-75 s. This call queues them and answers at once: `202` with `pending` and `retry_after`; `GET /v1/resolve/{id}` shows each address as soon as it is found. A rare link Google still holds after that is answered once its page's hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is `200` `complete`. With `wait: true` the call is held until the links are resolved, 40 s at most: usually a page's first half, the rest read with `GET`. An address found is kept with the search: a repeat of the search's `request_id` returns it too. Only links the search returned can be asked. Free: not counted as a search.
 
 
 ### Parameters
@@ -44,11 +202,12 @@ The addresses behind a search's `/goto` links.  Google lets a results page's `/g
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Successful Response |  -  |
-| **404** | No search with this &#x60;id&#x60;. |  -  |
+| **202** | Queued: &#x60;pending&#x60;, the links resolve in the background. |  -  |
+| **404** | No search with this &#x60;id&#x60; for this key&#39;s client. |  -  |
 | **410** | The search ran too long ago (24 h by default): its links are no longer resolved. |  -  |
+| **503** | Links cannot be resolved on this service right now. |  -  |
 | **422** | A link the search did not return, more than 50 links, or a body that is not valid. |  -  |
 | **429** | Too many &#x60;/v1/resolve&#x60; calls at once or a minute. |  -  |
-| **503** | Links cannot be resolved on this service right now. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
 

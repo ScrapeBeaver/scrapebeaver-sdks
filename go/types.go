@@ -63,6 +63,21 @@ type AISourceResponse struct {
 	RedirectLink string `json:"redirect_link,omitempty"`
 }
 
+// Credits now (design §3, new): what is left, what is held, and what can be reserved.
+type BalanceResponse struct {
+	// Paid credits left, not counting reserved ones; below zero after a refund.
+	Paid int `json:"paid,omitempty"`
+	// Held for work that has not finished.
+	Reserved int `json:"reserved,omitempty"`
+	// Credits a UTC month on the free plan; null for none.
+	MonthlyAllowance int `json:"monthly_allowance,omitempty"`
+	// Credits reserved or spent this UTC month, paid ones included.
+	MonthUsed int `json:"month_used,omitempty"`
+	// The largest reservation that fits now; null for an account with no cap.
+	Available     int    `json:"available,omitempty"`
+	MonthRenewsAt string `json:"month_renews_at,omitempty"`
+}
+
 // A client's limits. With limits enforced, also what it has in use at this moment.
 type ClientLimitsResponse struct {
 	// False while the limits are not applied: nothing is refused for them.
@@ -217,6 +232,31 @@ type KnowledgeGraphResponse struct {
 	Description string  `json:"description,omitempty"`
 }
 
+// One change of the account's credits: a paid period, a refund, an operator's grant, a charge.
+type LedgerLineResponse struct {
+	ID   string `json:"id,omitempty"`
+	Kind string `json:"kind,omitempty"`
+	// Change of paid credits.
+	Delta int `json:"delta,omitempty"`
+	// A capture: what the work cost, free credits included.
+	CreditsUsed int    `json:"credits_used,omitempty"`
+	Plan        string `json:"plan,omitempty"`
+	// Money paid or returned, VAT included (plan_period, refund).
+	Amount   string `json:"amount,omitempty"`
+	Currency string `json:"currency,omitempty"`
+	Product  string `json:"product,omitempty"`
+	Sku      string `json:"sku,omitempty"`
+	// The product's id for the work, e.g. an LLM task id.
+	Ref       string `json:"ref,omitempty"`
+	CreatedAt string `json:"created_at,omitempty"`
+}
+
+// LedgerResponse
+type LedgerResponse struct {
+	Lines      []LedgerLineResponse `json:"lines,omitempty"`
+	NextCursor string               `json:"next_cursor,omitempty"`
+}
+
 // What `/v1/search/light` takes: the shared body, and several pages of a search in one call.
 type LightSearchRequest struct {
 	// What to search for. Or `url`.
@@ -314,6 +354,258 @@ type LimitRefused struct {
 	Allowed int `json:"allowed,omitempty"`
 	// Seconds to wait; the same number as the `Retry-After` header.
 	RetryAfter int `json:"retry_after,omitempty"`
+}
+
+// Answer
+type LlmAnswer struct {
+	Markdown  string `json:"markdown,omitempty"`
+	Text      string `json:"text,omitempty"`
+	Model     string `json:"model,omitempty"`
+	WebSearch bool   `json:"web_search,omitempty"`
+}
+
+// BulkItem
+type LlmBulkItem struct {
+	Prompt         string `json:"prompt,omitempty"`
+	Tag            string `json:"tag,omitempty"`
+	IdempotencyKey string `json:"idempotency_key,omitempty"`
+}
+
+// BulkRequest
+type LlmBulkRequest struct {
+	Items           []LlmBulkItem `json:"items,omitempty"`
+	DeadlineSeconds int           `json:"deadline_seconds,omitempty"`
+}
+
+// BulkResponse
+type LlmBulkResponse struct {
+	Tasks []LlmTask `json:"tasks,omitempty"`
+}
+
+// Concurrency
+type LlmConcurrency struct {
+	// Unfinished (queued or running) tasks the account may have.
+	Limit int `json:"limit,omitempty"`
+	// Unfinished tasks it has now.
+	InFlight int `json:"in_flight,omitempty"`
+}
+
+// EngineAvailability
+type LlmEngineAvailability struct {
+	Engine         string `json:"engine,omitempty"`
+	Country        string `json:"country,omitempty"`
+	Status         string `json:"status,omitempty"`
+	PriceCredits   int    `json:"price_credits,omitempty"`
+	TypicalSeconds int    `json:"typical_seconds,omitempty"`
+	Sources        bool   `json:"sources,omitempty"`
+}
+
+// EngineList
+type LlmEngineList struct {
+	Engines []LlmEngineAvailability `json:"engines,omitempty"`
+}
+
+// EngineUsage
+type LlmEngineUsage struct {
+	// Tasks created in the period.
+	Tasks int `json:"tasks,omitempty"`
+	// Completed with an answer.
+	Answers int `json:"answers,omitempty"`
+	// Failed or expired.
+	Failed    int `json:"failed,omitempty"`
+	Cancelled int `json:"cancelled,omitempty"`
+	// Queued or running.
+	InProgress int `json:"in_progress,omitempty"`
+	Queued     int `json:"queued,omitempty"`
+	Running    int `json:"running,omitempty"`
+	// Credits charged for them.
+	Credits int    `json:"credits,omitempty"`
+	Engine  string `json:"engine,omitempty"`
+}
+
+// KeyUsage
+type LlmKeyUsage struct {
+	// Tasks created in the period.
+	Tasks int `json:"tasks,omitempty"`
+	// Completed with an answer.
+	Answers int `json:"answers,omitempty"`
+	// Failed or expired.
+	Failed    int `json:"failed,omitempty"`
+	Cancelled int `json:"cancelled,omitempty"`
+	// Queued or running.
+	InProgress int `json:"in_progress,omitempty"`
+	Queued     int `json:"queued,omitempty"`
+	Running    int `json:"running,omitempty"`
+	// Credits charged for them.
+	Credits int    `json:"credits,omitempty"`
+	KeyID   string `json:"key_id,omitempty"`
+}
+
+// LimitsResponse
+type LlmLimitsResponse struct {
+	Concurrency *LlmConcurrency `json:"concurrency,omitempty"`
+	Rate        *LlmRate        `json:"rate,omitempty"`
+	Parallel    *LlmParallel    `json:"parallel,omitempty"`
+	// Tasks in one bulk call.
+	BulkMaxItems int `json:"bulk_max_items,omitempty"`
+	// Longest `wait_seconds` of a create.
+	WaitMaxSeconds int `json:"wait_max_seconds,omitempty"`
+}
+
+// Parallel
+type LlmParallel struct {
+	// Tasks of the account that run at once; the others wait in the queue.
+	Limit int `json:"limit,omitempty"`
+	// Tasks running now.
+	Running int `json:"running,omitempty"`
+}
+
+// Rate
+type LlmRate struct {
+	// Tasks the account may submit in any 60 s.
+	Limit int `json:"limit,omitempty"`
+	// Tasks it submitted in the last 60 s.
+	Used int `json:"used,omitempty"`
+}
+
+// Receipt
+type LlmReceipt struct {
+	CapturedAt        string   `json:"captured_at,omitempty"`
+	ExitCountry       string   `json:"exit_country,omitempty"`
+	ExitType          string   `json:"exit_type,omitempty"`
+	Attempts          int      `json:"attempts,omitempty"`
+	Retries           []string `json:"retries,omitempty"`
+	SessionQuestion   int      `json:"session_question,omitempty"`
+	Driver            string   `json:"driver,omitempty"`
+	EvidenceSha256    string   `json:"evidence_sha256,omitempty"`
+	EvidenceExpiresAt string   `json:"evidence_expires_at,omitempty"`
+}
+
+// Source
+type LlmSource struct {
+	Position int    `json:"position,omitempty"`
+	URL      string `json:"url,omitempty"`
+	Title    string `json:"title,omitempty"`
+	Domain   string `json:"domain,omitempty"`
+	Cited    bool   `json:"cited,omitempty"`
+}
+
+// Spread
+type LlmSpread struct {
+	Median float64 `json:"median,omitempty"`
+	P95    float64 `json:"p95,omitempty"`
+}
+
+// Task
+type LlmTask struct {
+	ID             string        `json:"id,omitempty"`
+	Engine         string        `json:"engine,omitempty"`
+	Country        string        `json:"country,omitempty"`
+	Prompt         string        `json:"prompt,omitempty"`
+	Tag            string        `json:"tag,omitempty"`
+	Status         string        `json:"status,omitempty"`
+	Outcome        string        `json:"outcome,omitempty"`
+	CreatedAt      string        `json:"created_at,omitempty"`
+	CompletedAt    string        `json:"completed_at,omitempty"`
+	Answer         *LlmAnswer    `json:"answer,omitempty"`
+	Sources        []LlmSource   `json:"sources,omitempty"`
+	CreditsCharged int           `json:"credits_charged,omitempty"`
+	Receipt        *LlmReceipt   `json:"receipt,omitempty"`
+	Error          *LlmTaskError `json:"error,omitempty"`
+}
+
+// TaskError
+type LlmTaskError struct {
+	Code      string `json:"code,omitempty"`
+	Message   string `json:"message,omitempty"`
+	Retryable bool   `json:"retryable,omitempty"`
+}
+
+// TaskPage
+type LlmTaskPage struct {
+	Tasks      []LlmTask `json:"tasks,omitempty"`
+	NextCursor string    `json:"next_cursor,omitempty"`
+}
+
+// No `country` yet: every task is asked from the engine's one country (EnginePolicy.country). An
+// optional
+// field can be added later without breaking anyone; sending one now is refused (extra fields are).
+type LlmTaskRequest struct {
+	Prompt          string `json:"prompt,omitempty"`
+	Tag             string `json:"tag,omitempty"`
+	WaitSeconds     int    `json:"wait_seconds,omitempty"`
+	DeadlineSeconds int    `json:"deadline_seconds,omitempty"`
+}
+
+// Timing
+type LlmTiming struct {
+	// Creation to answer, over the completed tasks.
+	AnswerSeconds *LlmSpread `json:"answer_seconds,omitempty"`
+	// Creation to a worker's first claim, over the tasks claimed.
+	QueueSeconds *LlmSpread `json:"queue_seconds,omitempty"`
+}
+
+// UsageExport
+type LlmUsageExport struct {
+	Period     *LlmUsagePeriod `json:"period,omitempty"`
+	Tasks      []LlmUsageTask  `json:"tasks,omitempty"`
+	NextCursor string          `json:"next_cursor,omitempty"`
+}
+
+// UsagePeriod
+type LlmUsagePeriod struct {
+	From    string `json:"from,omitempty"`
+	To      string `json:"to,omitempty"`
+	Seconds int    `json:"seconds,omitempty"`
+}
+
+// UsageResponse
+type LlmUsageResponse struct {
+	// Tasks created in the period.
+	Tasks int `json:"tasks,omitempty"`
+	// Completed with an answer.
+	Answers int `json:"answers,omitempty"`
+	// Failed or expired.
+	Failed    int `json:"failed,omitempty"`
+	Cancelled int `json:"cancelled,omitempty"`
+	// Queued or running.
+	InProgress int `json:"in_progress,omitempty"`
+	Queued     int `json:"queued,omitempty"`
+	Running    int `json:"running,omitempty"`
+	// Credits charged for them.
+	Credits int             `json:"credits,omitempty"`
+	Period  *LlmUsagePeriod `json:"period,omitempty"`
+	// answers / (answers + failed); null with neither.
+	SuccessRate float64          `json:"success_rate,omitempty"`
+	Timing      *LlmTiming       `json:"timing,omitempty"`
+	Engines     []LlmEngineUsage `json:"engines,omitempty"`
+	Keys        []LlmKeyUsage    `json:"keys,omitempty"`
+}
+
+// UsageTask
+type LlmUsageTask struct {
+	ID             string `json:"id,omitempty"`
+	Engine         string `json:"engine,omitempty"`
+	Country        string `json:"country,omitempty"`
+	Tag            string `json:"tag,omitempty"`
+	KeyID          string `json:"key_id,omitempty"`
+	Prompt         string `json:"prompt,omitempty"`
+	Status         string `json:"status,omitempty"`
+	Outcome        string `json:"outcome,omitempty"`
+	ErrorCode      string `json:"error_code,omitempty"`
+	CreditsCharged int    `json:"credits_charged,omitempty"`
+	CreatedAt      string `json:"created_at,omitempty"`
+	// A worker's first claim.
+	StartedAt   string `json:"started_at,omitempty"`
+	CompletedAt string `json:"completed_at,omitempty"`
+	DeadlineAt  string `json:"deadline_at,omitempty"`
+	Attempts    int    `json:"attempts,omitempty"`
+	// Creation to the first claim; to now while queued.
+	QueueSeconds float64 `json:"queue_seconds,omitempty"`
+	// First claim to the end; to now while not finished.
+	RunSeconds float64 `json:"run_seconds,omitempty"`
+	// Creation to the end; null until finished.
+	TotalSeconds float64 `json:"total_seconds,omitempty"`
 }
 
 // LocalResultResponse
@@ -514,9 +806,9 @@ type ResolveRequest struct {
 	// At most 50 of the search's `/goto` links, each exactly as the search returned it in `link`. Without
 	// it, every link of the search that came as a `/goto`, up to 50, in the search's order.
 	Links []string `json:"links,omitempty"`
-	// Asked before Google lets the page's links through (about 150 s after the search): false answers
-	// `pending` at once, with `retry_after`; true holds the call open until then and resolves, so the call
-	// may take up to about 160 s.
+	// False (the default): the call answers at once, with the links found so far, and the rest resolve in
+	// the background; read them with `GET /v1/resolve/{id}` after `retry_after`. True: the call is held
+	// until they are resolved, for 40 s at most, and then answers what is there.
 	Wait bool `json:"wait,omitempty"`
 }
 
@@ -524,11 +816,12 @@ type ResolveRequest struct {
 type ResolveResponse struct {
 	// The search's id.
 	ID string `json:"id,omitempty"`
-	// `complete`: every link has its address, or none to find. `partial`: some ran out of time; call again
-	// after `retry_after` and only those are asked. `pending`: Google does not let the search's links
-	// through yet; nothing was asked, call again after `retry_after`.
+	// `complete`: every link has its address, or none to find. `pending`: the links are queued and resolve
+	// in the background, one by one: the first in about a second, all of a page's in 40-75 s; read them
+	// with `GET /v1/resolve/{id}` after `retry_after`. `not_requested` (GET only): no `POST /v1/resolve`
+	// was made for these links.
 	Status string `json:"status,omitempty"`
-	// Seconds to wait before calling again.
+	// Seconds to wait before reading again.
 	RetryAfter int            `json:"retry_after,omitempty"`
 	Links      []ResolvedLink `json:"links,omitempty"`
 }
@@ -540,7 +833,7 @@ type ResolvedLink struct {
 	// The `/goto` link as the search returned it.
 	Link string `json:"link,omitempty"`
 	// Where it leads. Null when not found: for good in a `complete` answer (Google answered with something
-	// other than a site), for now in a `partial` or `pending` one.
+	// other than a site, or the link ran out of tries), for now in a `pending` one.
 	URL string `json:"url,omitempty"`
 }
 
@@ -556,7 +849,7 @@ type Search struct {
 	Key string `json:"key,omitempty"`
 	// Label of the key that sent it.
 	KeyLabel string `json:"key_label,omitempty"`
-	// The tier it was served on, as `/v1/limits` names it.
+	// The tier it was served on, as `/v1/search/limits` names it.
 	Tier string `json:"tier,omitempty"`
 	// When it was received, UTC.
 	RequestedAt string `json:"requested_at,omitempty"`
@@ -596,14 +889,12 @@ type SearchMetadata struct {
 	Status         string  `json:"status,omitempty"`
 	Verdict        string  `json:"verdict,omitempty"`
 	TotalTimeTaken float64 `json:"total_time_taken,omitempty"`
-	// True when the answer is a search with the same parameters answered moments before, served again
-	// rather than asked of Google once more. `id` and `total_time_taken` are that search's.
-	Cached bool `json:"cached,omitempty"`
 	// How many results still lead through Google's `/goto` link: pass the search's `id` to `POST
 	// /v1/resolve` for their addresses. Absent when every result has its address.
 	LinksPending int `json:"links_pending,omitempty"`
-	// Seconds after the search from which `POST /v1/resolve` answers with the addresses rather than
-	// `pending`. Present with `links_pending`.
+	// Seconds after the search from which to call `POST /v1/resolve`: 0, call it at once. It asks Google
+	// for the addresses from then on and has them all in 40-75 s; `GET /v1/resolve/{id}` shows each
+	// address as it comes. Present with `links_pending`.
 	ResolveAfter int `json:"resolve_after,omitempty"`
 }
 
@@ -694,7 +985,7 @@ type UsageResponse struct {
 	// Requests, successes and credits per product, for the days the journal still holds: an older day is
 	// kept per tier only.
 	Products []ProductFigures `json:"products,omitempty"`
-	// The same figures per tier, as `/v1/limits` names the tiers.
+	// The same figures per tier, as `/v1/search/limits` names the tiers.
 	Tiers map[string]Figures `json:"tiers,omitempty"`
 	// The same figures per key of the client; an idle key has zeros.
 	Keys []KeyFigures `json:"keys,omitempty"`

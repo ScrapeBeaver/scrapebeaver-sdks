@@ -37,17 +37,15 @@ namespace ScrapeBeaver.Model
         /// <param name="status">status</param>
         /// <param name="verdict">verdict</param>
         /// <param name="totalTimeTaken">totalTimeTaken</param>
-        /// <param name="cached">cached</param>
         /// <param name="linksPending">linksPending</param>
         /// <param name="resolveAfter">resolveAfter</param>
         [JsonConstructor]
-        public SearchMetadata(string id, string status, string verdict, decimal totalTimeTaken, Option<bool?> cached = default, Option<int?> linksPending = default, Option<int?> resolveAfter = default)
+        public SearchMetadata(string id, string status, string verdict, decimal totalTimeTaken, Option<int?> linksPending = default, Option<int?> resolveAfter = default)
         {
             Id = id;
             Status = status;
             Verdict = verdict;
             TotalTimeTaken = totalTimeTaken;
-            CachedOption = cached;
             LinksPendingOption = linksPending;
             ResolveAfterOption = resolveAfter;
             OnCreated();
@@ -78,19 +76,6 @@ namespace ScrapeBeaver.Model
         /// </summary>
         [JsonPropertyName("total_time_taken")]
         public decimal TotalTimeTaken { get; set; }
-
-        /// <summary>
-        /// Used to track the state of Cached
-        /// </summary>
-        [JsonIgnore]
-        [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        public Option<bool?> CachedOption { get; private set; }
-
-        /// <summary>
-        /// Gets or Sets Cached
-        /// </summary>
-        [JsonPropertyName("cached")]
-        public bool? Cached { get { return this.CachedOption; } set { this.CachedOption = new(value); } }
 
         /// <summary>
         /// Used to track the state of LinksPending
@@ -130,7 +115,6 @@ namespace ScrapeBeaver.Model
             sb.Append("  Status: ").Append(Status).Append("\n");
             sb.Append("  Verdict: ").Append(Verdict).Append("\n");
             sb.Append("  TotalTimeTaken: ").Append(TotalTimeTaken).Append("\n");
-            sb.Append("  Cached: ").Append(Cached).Append("\n");
             sb.Append("  LinksPending: ").Append(LinksPending).Append("\n");
             sb.Append("  ResolveAfter: ").Append(ResolveAfter).Append("\n");
             sb.Append("}\n");
@@ -174,7 +158,6 @@ namespace ScrapeBeaver.Model
             Option<string?> status = default;
             Option<string?> verdict = default;
             Option<decimal?> totalTimeTaken = default;
-            Option<bool?> cached = default;
             Option<int?> linksPending = default;
             Option<int?> resolveAfter = default;
 
@@ -204,9 +187,6 @@ namespace ScrapeBeaver.Model
                             break;
                         case "total_time_taken":
                             totalTimeTaken = new Option<decimal?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (decimal?)null : utf8JsonReader.GetDecimal());
-                            break;
-                        case "cached":
-                            cached = new Option<bool?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (bool?)null : utf8JsonReader.GetBoolean());
                             break;
                         case "links_pending":
                             linksPending = new Option<int?>(utf8JsonReader.TokenType == JsonTokenType.Null ? (int?)null : utf8JsonReader.GetInt32());
@@ -244,7 +224,7 @@ namespace ScrapeBeaver.Model
             if (totalTimeTaken.IsSet && totalTimeTaken.Value == null)
                 throw new ArgumentNullException(nameof(totalTimeTaken), "Property is not nullable for class SearchMetadata.");
 
-            return new SearchMetadata(id.Value!, status.Value!, verdict.Value!, totalTimeTaken.Value!.Value!, cached, linksPending, resolveAfter);
+            return new SearchMetadata(id.Value!, status.Value!, verdict.Value!, totalTimeTaken.Value!.Value!, linksPending, resolveAfter);
         }
 
         /// <summary>
@@ -287,12 +267,6 @@ namespace ScrapeBeaver.Model
             writer.WriteString("verdict", searchMetadata.Verdict);
 
             writer.WriteNumber("total_time_taken", searchMetadata.TotalTimeTaken);
-
-            if (searchMetadata.CachedOption.IsSet)
-                if (searchMetadata.CachedOption.Value != null)
-                    writer.WriteBoolean("cached", searchMetadata.CachedOption.Value!.Value);
-                else
-                    writer.WriteNull("cached");
 
             if (searchMetadata.LinksPendingOption.IsSet)
                 if (searchMetadata.LinksPendingOption.Value != null)

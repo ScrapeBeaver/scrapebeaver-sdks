@@ -71,14 +71,6 @@ class SearchMetadataTest {
     }
 
     /**
-     * Test the property 'cached'
-     */
-    @Test
-    void cachedTest() {
-        // TODO: test cached
-    }
-
-    /**
      * Test the property 'linksPending'
      */
     @Test

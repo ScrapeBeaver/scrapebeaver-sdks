@@ -1,7 +1,8 @@
 # ScrapeBeaver TypeScript / JavaScript SDK
 
 The official client for the [ScrapeBeaver API](https://scrapebeaver.com): Google Search, News,
-Images, Videos and AI Overview results as typed JSON. No dependencies; runs on Node 20+, Bun,
+Images, Videos and AI Overview results as typed JSON, and ChatGPT, Gemini and Meta AI answers with
+their sources. No dependencies; runs on Node 20+, Bun,
 Deno, Cloudflare Workers and other edge runtimes. ESM and CommonJS.
 
 ```bash
@@ -44,8 +45,12 @@ Blocks Google did not show (`knowledge_graph`, `ai_overview`, ...) are absent.
 | `videos(query, params?)` | Videos with platform, channel, age and length | yes |
 | `aiOverview(query, params?)` | Google's AI Overview and the pages it cites | yes |
 | `searchHtml`, `newsHtml`, `imagesHtml`, `videosHtml` | Google's page itself as HTML | yes |
-| `resolve(search, { wait: true })` | The addresses behind links a search returned as pending | free |
-| `usage()`, `iterUsage()`, `limits()` | Your usage, every search one by one, your limits | free |
+| `resolve(search, { wait: true })`, `resolved(search)` | The addresses behind links a search returned as `/goto` | free |
+| `usage()`, `iterUsage()`, `limits()` | Your search usage, every search one by one, your limits | free |
+| `llm.ask(engine, prompt)` | A ChatGPT, Gemini or Meta AI answer with its sources, waited for | 2 an answer |
+| `llm.create`, `llm.bulk`, `llm.get`, `llm.cancel`, `llm.tasks` | The same as tasks you create now and read later, up to 500 at once | 2 an answer |
+| `llm.engines()`, `llm.usage()`, `llm.iterUsage()`, `llm.limits()` | Engines and prices, your LLM usage, your LLM limits | free |
+| `account.balance()`, `account.iterLedger()` | Credits you can spend, and your credit history | free |
 
 ```ts
 // Page 2, or pages 1..3 in one call
@@ -65,6 +70,25 @@ if (page.search_metadata.links_pending) {
   const resolved = await client.resolve(page, { wait: true });
 }
 ```
+
+## LLM answers
+
+```ts
+const task = await client.llm.ask('chatgpt', 'Best CRM for a 10-person sales team?');
+if (task.status === 'completed') {
+  console.log(task.answer?.markdown);
+  for (const s of task.sources) console.log(s.position, s.url, s.cited);
+}
+
+// Many prompts: create now, read later
+const tasks = await client.llm.bulk('gemini', ['best crm', 'best helpdesk']);
+const done = await Promise.all(tasks.map((t) => client.llm.get(t, { waitSeconds: 30 })));
+
+console.log((await client.account.balance()).available); // credits you can spend now
+```
+
+Only an answer is charged; a task that fails, expires or is cancelled costs nothing. Every
+create sends an `Idempotency-Key`, so a retried call never creates or charges a task twice.
 
 ## Errors and retries
 

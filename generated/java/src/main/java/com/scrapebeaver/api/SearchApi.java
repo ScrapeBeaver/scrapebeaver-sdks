@@ -20,6 +20,8 @@ import com.scrapebeaver.Pair;
 
 import com.scrapebeaver.model.AiOverviewRequest;
 import com.scrapebeaver.model.AiOverviewSearchResponse;
+import com.scrapebeaver.model.ClientLimitsResponse;
+import com.scrapebeaver.model.ExportResponse;
 import com.scrapebeaver.model.HTTPValidationError;
 import com.scrapebeaver.model.ImagesSearchRequest;
 import com.scrapebeaver.model.ImagesSearchResponse;
@@ -28,10 +30,12 @@ import com.scrapebeaver.model.LightSearchResponse;
 import com.scrapebeaver.model.LimitRefused;
 import com.scrapebeaver.model.NewsSearchRequest;
 import com.scrapebeaver.model.NewsSearchResponse;
+import java.time.OffsetDateTime;
 import com.scrapebeaver.model.PaymentRequired;
 import com.scrapebeaver.model.ResolveRequest;
 import com.scrapebeaver.model.ResolveResponse;
 import com.scrapebeaver.model.ServiceUnavailable;
+import com.scrapebeaver.model.UsageResponse;
 import com.scrapebeaver.model.VideosSearchRequest;
 import com.scrapebeaver.model.VideosSearchResponse;
 
@@ -168,8 +172,523 @@ public class SearchApi {
   }
 
   /**
+   * Searches, one row each
+   * The caller&#39;s searches over a period within the last 24 hours, one row each.
+   * @param format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)
+   * @param cursor  (optional)
+   * @param limit Searches per page. (optional, default to 200)
+   * @param order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)
+   * @param since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)
+   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
+   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * @return ExportResponse
+   * @throws ApiException if fails to make API call
+   */
+  public ExportResponse exportSearchUsage(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to) throws ApiException {
+    return exportSearchUsage(format, cursor, limit, order, since, from, to, null);
+  }
+
+  /**
+   * Searches, one row each
+   * The caller&#39;s searches over a period within the last 24 hours, one row each.
+   * @param format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)
+   * @param cursor  (optional)
+   * @param limit Searches per page. (optional, default to 200)
+   * @param order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)
+   * @param since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)
+   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
+   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * @param headers Optional headers to include in the request
+   * @return ExportResponse
+   * @throws ApiException if fails to make API call
+   */
+  public ExportResponse exportSearchUsage(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
+    ApiResponse<ExportResponse> localVarResponse = exportSearchUsageWithHttpInfo(format, cursor, limit, order, since, from, to, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Searches, one row each
+   * The caller&#39;s searches over a period within the last 24 hours, one row each.
+   * @param format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)
+   * @param cursor  (optional)
+   * @param limit Searches per page. (optional, default to 200)
+   * @param order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)
+   * @param since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)
+   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
+   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * @return ApiResponse&lt;ExportResponse&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ExportResponse> exportSearchUsageWithHttpInfo(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to) throws ApiException {
+    return exportSearchUsageWithHttpInfo(format, cursor, limit, order, since, from, to, null);
+  }
+
+  /**
+   * Searches, one row each
+   * The caller&#39;s searches over a period within the last 24 hours, one row each.
+   * @param format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)
+   * @param cursor  (optional)
+   * @param limit Searches per page. (optional, default to 200)
+   * @param order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)
+   * @param since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)
+   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
+   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;ExportResponse&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ExportResponse> exportSearchUsageWithHttpInfo(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = exportSearchUsageRequestBuilder(format, cursor, limit, order, since, from, to, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("exportSearchUsage", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<ExportResponse>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponse.body().readAllBytes());
+        ExportResponse responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ExportResponse>() {});
+        
+        localVarResponse.body().close();
+
+        return new ApiResponse<ExportResponse>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder exportSearchUsageRequestBuilder(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/search/usage/export";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "format";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("format", format));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
+    localVarQueryParameterBaseName = "order";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("order", order));
+    localVarQueryParameterBaseName = "since";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("since", since));
+    localVarQueryParameterBaseName = "from";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("from", from));
+    localVarQueryParameterBaseName = "to";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("to", to));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Pending links resolved so far
+   * What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+   * @param searchId  (required)
+   * @return ResolveResponse
+   * @throws ApiException if fails to make API call
+   */
+  public ResolveResponse getResolvedLinks(@jakarta.annotation.Nonnull String searchId) throws ApiException {
+    return getResolvedLinks(searchId, null);
+  }
+
+  /**
+   * Pending links resolved so far
+   * What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+   * @param searchId  (required)
+   * @param headers Optional headers to include in the request
+   * @return ResolveResponse
+   * @throws ApiException if fails to make API call
+   */
+  public ResolveResponse getResolvedLinks(@jakarta.annotation.Nonnull String searchId, Map<String, String> headers) throws ApiException {
+    ApiResponse<ResolveResponse> localVarResponse = getResolvedLinksWithHttpInfo(searchId, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Pending links resolved so far
+   * What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+   * @param searchId  (required)
+   * @return ApiResponse&lt;ResolveResponse&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ResolveResponse> getResolvedLinksWithHttpInfo(@jakarta.annotation.Nonnull String searchId) throws ApiException {
+    return getResolvedLinksWithHttpInfo(searchId, null);
+  }
+
+  /**
+   * Pending links resolved so far
+   * What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+   * @param searchId  (required)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;ResolveResponse&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ResolveResponse> getResolvedLinksWithHttpInfo(@jakarta.annotation.Nonnull String searchId, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getResolvedLinksRequestBuilder(searchId, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getResolvedLinks", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<ResolveResponse>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponse.body().readAllBytes());
+        ResolveResponse responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ResolveResponse>() {});
+        
+        localVarResponse.body().close();
+
+        return new ApiResponse<ResolveResponse>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getResolvedLinksRequestBuilder(@jakarta.annotation.Nonnull String searchId, Map<String, String> headers) throws ApiException {
+    // verify the required parameter 'searchId' is set
+    if (searchId == null) {
+      throw new ApiException(400, "Missing the required parameter 'searchId' when calling getResolvedLinks");
+    }
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/resolve/{search_id}"
+        .replace("{search_id}", ApiClient.urlEncode(searchId.toString()));
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Search limits and what is in use
+   * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+   * @return ClientLimitsResponse
+   * @throws ApiException if fails to make API call
+   */
+  public ClientLimitsResponse getSearchLimits() throws ApiException {
+    return getSearchLimits(null);
+  }
+
+  /**
+   * Search limits and what is in use
+   * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+   * @param headers Optional headers to include in the request
+   * @return ClientLimitsResponse
+   * @throws ApiException if fails to make API call
+   */
+  public ClientLimitsResponse getSearchLimits(Map<String, String> headers) throws ApiException {
+    ApiResponse<ClientLimitsResponse> localVarResponse = getSearchLimitsWithHttpInfo(headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Search limits and what is in use
+   * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+   * @return ApiResponse&lt;ClientLimitsResponse&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ClientLimitsResponse> getSearchLimitsWithHttpInfo() throws ApiException {
+    return getSearchLimitsWithHttpInfo(null);
+  }
+
+  /**
+   * Search limits and what is in use
+   * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;ClientLimitsResponse&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<ClientLimitsResponse> getSearchLimitsWithHttpInfo(Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getSearchLimitsRequestBuilder(headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getSearchLimits", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<ClientLimitsResponse>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponse.body().readAllBytes());
+        ClientLimitsResponse responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ClientLimitsResponse>() {});
+        
+        localVarResponse.body().close();
+
+        return new ApiResponse<ClientLimitsResponse>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getSearchLimitsRequestBuilder(Map<String, String> headers) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/search/limits";
+
+    localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
+   * Search usage over a period
+   * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+   * @param since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)
+   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
+   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * @return UsageResponse
+   * @throws ApiException if fails to make API call
+   */
+  public UsageResponse getSearchUsage(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to) throws ApiException {
+    return getSearchUsage(since, from, to, null);
+  }
+
+  /**
+   * Search usage over a period
+   * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+   * @param since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)
+   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
+   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * @param headers Optional headers to include in the request
+   * @return UsageResponse
+   * @throws ApiException if fails to make API call
+   */
+  public UsageResponse getSearchUsage(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
+    ApiResponse<UsageResponse> localVarResponse = getSearchUsageWithHttpInfo(since, from, to, headers);
+    return localVarResponse.getData();
+  }
+
+  /**
+   * Search usage over a period
+   * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+   * @param since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)
+   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
+   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * @return ApiResponse&lt;UsageResponse&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<UsageResponse> getSearchUsageWithHttpInfo(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to) throws ApiException {
+    return getSearchUsageWithHttpInfo(since, from, to, null);
+  }
+
+  /**
+   * Search usage over a period
+   * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+   * @param since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)
+   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
+   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * @param headers Optional headers to include in the request
+   * @return ApiResponse&lt;UsageResponse&gt;
+   * @throws ApiException if fails to make API call
+   */
+  public ApiResponse<UsageResponse> getSearchUsageWithHttpInfo(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getSearchUsageRequestBuilder(since, from, to, headers);
+    try {
+      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
+          localVarRequestBuilder.build(),
+          HttpResponse.BodyHandlers.ofInputStream());
+      if (memberVarResponseInterceptor != null) {
+        memberVarResponseInterceptor.accept(localVarResponse);
+      }
+      try {
+        if (localVarResponse.statusCode()/ 100 != 2) {
+          throw getApiException("getSearchUsage", localVarResponse);
+        }
+        if (localVarResponse.body() == null) {
+          return new ApiResponse<UsageResponse>(
+              localVarResponse.statusCode(),
+              localVarResponse.headers().map(),
+              null
+          );
+        }
+
+        
+        
+        String responseBody = new String(localVarResponse.body().readAllBytes());
+        UsageResponse responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UsageResponse>() {});
+        
+        localVarResponse.body().close();
+
+        return new ApiResponse<UsageResponse>(
+            localVarResponse.statusCode(),
+            localVarResponse.headers().map(),
+            responseValue
+        );
+      } finally {
+      }
+    } catch (IOException e) {
+      throw new ApiException(e);
+    }
+    catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ApiException(e);
+    }
+  }
+
+  private HttpRequest.Builder getSearchUsageRequestBuilder(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
+
+    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
+
+    String localVarPath = "/v1/search/usage";
+
+    List<Pair> localVarQueryParams = new ArrayList<>();
+    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
+    String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "since";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("since", since));
+    localVarQueryParameterBaseName = "from";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("from", from));
+    localVarQueryParameterBaseName = "to";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("to", to));
+
+    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
+      StringJoiner queryJoiner = new StringJoiner("&");
+      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
+      if (localVarQueryStringJoiner.length() != 0) {
+        queryJoiner.add(localVarQueryStringJoiner.toString());
+      }
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
+    } else {
+      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
+    }
+
+    localVarRequestBuilder.header("Accept", "application/json");
+
+    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
+    if (memberVarReadTimeout != null) {
+      localVarRequestBuilder.timeout(memberVarReadTimeout);
+    }
+    // Add custom headers if provided
+    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
+    if (memberVarInterceptor != null) {
+      memberVarInterceptor.accept(localVarRequestBuilder);
+    }
+    return localVarRequestBuilder;
+  }
+
+  /**
    * Resolve pending links
-   * The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+   * Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
    * @param resolveRequest  (required)
    * @return ResolveResponse
    * @throws ApiException if fails to make API call
@@ -180,7 +699,7 @@ public class SearchApi {
 
   /**
    * Resolve pending links
-   * The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+   * Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
    * @param resolveRequest  (required)
    * @param headers Optional headers to include in the request
    * @return ResolveResponse
@@ -193,7 +712,7 @@ public class SearchApi {
 
   /**
    * Resolve pending links
-   * The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+   * Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
    * @param resolveRequest  (required)
    * @return ApiResponse&lt;ResolveResponse&gt;
    * @throws ApiException if fails to make API call
@@ -204,7 +723,7 @@ public class SearchApi {
 
   /**
    * Resolve pending links
-   * The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+   * Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
    * @param resolveRequest  (required)
    * @param headers Optional headers to include in the request
    * @return ApiResponse&lt;ResolveResponse&gt;

@@ -32,44 +32,27 @@ describe 'AccountApi' do
     end
   end
 
-  # unit tests for export_usage
-  # Searches, one row each
-  # The caller&#39;s searches over a period within the last 24 hours, one row each.
+  # unit tests for get_balance
+  # Credits available
+  # Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
   # @param [Hash] opts the optional parameters
-  # @option opts [String] :format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;.
+  # @return [BalanceResponse]
+  describe 'get_balance test' do
+    it 'should work' do
+      # assertion here. ref: https://rspec.info/features/3-12/rspec-expectations/built-in-matchers/
+    end
+  end
+
+  # unit tests for get_ledger
+  # Credit history
+  # The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+  # @param [Hash] opts the optional parameters
+  # @option opts [String] :product 
+  # @option opts [Time] :since 
   # @option opts [String] :cursor 
-  # @option opts [Integer] :limit Searches per page.
-  # @option opts [String] :order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first.
-  # @option opts [String] :since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;.
-  # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
-  # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
-  # @return [ExportResponse]
-  describe 'export_usage test' do
-    it 'should work' do
-      # assertion here. ref: https://rspec.info/features/3-12/rspec-expectations/built-in-matchers/
-    end
-  end
-
-  # unit tests for get_limits
-  # Limits and what is in use
-  # The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-  # @param [Hash] opts the optional parameters
-  # @return [ClientLimitsResponse]
-  describe 'get_limits test' do
-    it 'should work' do
-      # assertion here. ref: https://rspec.info/features/3-12/rspec-expectations/built-in-matchers/
-    end
-  end
-
-  # unit tests for get_usage
-  # Usage over a period
-  # How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-  # @param [Hash] opts the optional parameters
-  # @option opts [String] :since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;.
-  # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
-  # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
-  # @return [UsageResponse]
-  describe 'get_usage test' do
+  # @option opts [Integer] :limit 
+  # @return [LedgerResponse]
+  describe 'get_ledger test' do
     it 'should work' do
       # assertion here. ref: https://rspec.info/features/3-12/rspec-expectations/built-in-matchers/
     end

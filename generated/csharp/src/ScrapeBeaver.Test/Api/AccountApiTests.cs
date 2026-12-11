@@ -51,46 +51,29 @@ namespace ScrapeBeaver.Test.Api
         }
 
         /// <summary>
-        /// Test ExportUsage
+        /// Test GetBalance
         /// </summary>
         [Fact (Skip = "not implemented")]
-        public async Task ExportUsageAsyncTest()
+        public async Task GetBalanceAsyncTest()
         {
-            Client.Option<string> format = default!;
+            var response = await _instance.GetBalanceAsync();
+            var model = response.Ok();
+            Assert.IsType<BalanceResponse>(model);
+        }
+
+        /// <summary>
+        /// Test GetLedger
+        /// </summary>
+        [Fact (Skip = "not implemented")]
+        public async Task GetLedgerAsyncTest()
+        {
+            Client.Option<string?> product = default!;
+            Client.Option<DateTime?> since = default!;
             Client.Option<string?> cursor = default!;
             Client.Option<int> limit = default!;
-            Client.Option<string> order = default!;
-            Client.Option<string?> since = default!;
-            Client.Option<DateTime?> from = default!;
-            Client.Option<DateTime?> to = default!;
-            var response = await _instance.ExportUsageAsync(format, cursor, limit, order, since, from, to);
+            var response = await _instance.GetLedgerAsync(product, since, cursor, limit);
             var model = response.Ok();
-            Assert.IsType<ExportResponse>(model);
-        }
-
-        /// <summary>
-        /// Test GetLimits
-        /// </summary>
-        [Fact (Skip = "not implemented")]
-        public async Task GetLimitsAsyncTest()
-        {
-            var response = await _instance.GetLimitsAsync();
-            var model = response.Ok();
-            Assert.IsType<ClientLimitsResponse>(model);
-        }
-
-        /// <summary>
-        /// Test GetUsage
-        /// </summary>
-        [Fact (Skip = "not implemented")]
-        public async Task GetUsageAsyncTest()
-        {
-            Client.Option<string?> since = default!;
-            Client.Option<DateTime?> from = default!;
-            Client.Option<DateTime?> to = default!;
-            var response = await _instance.GetUsageAsync(since, from, to);
-            var model = response.Ok();
-            Assert.IsType<UsageResponse>(model);
+            Assert.IsType<LedgerResponse>(model);
         }
     }
 }

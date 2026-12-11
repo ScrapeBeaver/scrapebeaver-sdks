@@ -6,6 +6,7 @@ import {
   APIConnectionError,
   APITimeoutError,
   AuthenticationError,
+  ConflictError,
   InvalidRequestError,
   ScrapeBeaver,
   type LightSearchResponse,
@@ -41,14 +42,17 @@ live('live API', { timeout: 120_000 }, () => {
   });
 
   it('usage export pages and iterates', async () => {
-    const first = await client.usageExport({ since: '1h', limit: 1 });
-    expect(first.searches.length).toBeLessThanOrEqual(1);
+    // `page` and a second search make sure there are searches in the last 24 hours to export.
+    await client.search('crm for startups', { country: 'US' });
+    const first = await client.usageExport({ since: '24h', limit: 1 });
+    expect(first.searches).toHaveLength(1);
+    expect(first.next_cursor).toBeTruthy();
     const rows = [];
-    for await (const row of client.iterUsage({ since: '1h', limit: 2 })) {
+    for await (const row of client.iterUsage({ since: '24h', limit: 1 })) {
       rows.push(row);
-      if (rows.length === 3) break; // crosses a page boundary
+      if (rows.length === 2) break; // crosses a page boundary
     }
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(2);
     expect(rows.every((r) => r.query && r.requested_at)).toBe(true);
   });
 
@@ -58,7 +62,9 @@ live('live API', { timeout: 120_000 }, () => {
     for (const result of page.organic_results) {
       expect(result.position).toBeGreaterThanOrEqual(1);
       expect(isWebAddress(result.link)).toBe(true);
-      expect(isGoogleWrapper(result.link)).toBe(false);
+      // Either the site's address, or Google's /goto wrapper that `resolve` turns into it.
+      const host = new URL(result.link).host;
+      if (host === 'www.google.com' || host === 'google.com') expect(isGoogleWrapper(result.link)).toBe(true);
     }
   });
 
@@ -95,6 +101,62 @@ live('live API', { timeout: 120_000 }, () => {
     const resolved = await client.resolve(page);
     expect(resolved.id).toBe(page.search_metadata.id);
     expect(resolved.status).toBeTruthy();
+    const again = await client.resolved(page);
+    expect(again.id).toBe(page.search_metadata.id);
+    expect(['complete', 'pending', 'not_requested']).toContain(again.status);
+  });
+
+  // LLM answers: about 4 credits (one ChatGPT answer, one Gemini task cancelled or answered)
+
+  it('llm engines and limits', async () => {
+    const engines = new Set((await client.llm.engines()).map((e) => e.engine));
+    expect(engines.has('chatgpt') && engines.has('gemini')).toBe(true);
+    const limits = await client.llm.limits();
+    expect(limits.bulk_max_items).toBeGreaterThanOrEqual(1);
+  });
+
+  it('llm ask returns the answer with sources', { timeout: 320_000 }, async () => {
+    const task = await client.llm.ask('chatgpt', 'Name three popular CRM tools for small businesses.', { tag: 'sdk-live' });
+    expect(task.status, JSON.stringify([task.outcome, task.error])).toBe('completed');
+    expect(task.answer?.text).toBeTruthy();
+    expect(task.credits_charged).toBeGreaterThan(0);
+    expect((await client.llm.get(task)).id).toBe(task.id);
+    const found = await client.llm.tasks({ tag: 'sdk-live', limit: 5 });
+    expect(found.tasks.some((t) => t.id === task.id)).toBe(true);
+  });
+
+  it('llm create then cancel charges nothing', async () => {
+    const idempotencyKey = randomUUID();
+    const task = await client.llm.create('gemini', 'What is the capital of France?', { idempotencyKey });
+    const same = await client.llm.create('gemini', 'What is the capital of France?', { idempotencyKey });
+    expect(same.id).toBe(task.id);
+    try {
+      const cancelled = await client.llm.cancel(task);
+      expect([cancelled.status, cancelled.credits_charged]).toEqual(['cancelled', 0]);
+    } catch (e) {
+      expect(e).toBeInstanceOf(ConflictError); // it finished first
+    }
+  });
+
+  it('llm unknown engine is an invalid request', async () => {
+    const e = await client.llm.create('no-such-engine', 'hi').catch((x) => x);
+    expect(e).toBeInstanceOf(InvalidRequestError);
+    expect(e.code).toBeTruthy();
+  });
+
+  it('llm usage', async () => {
+    expect(await client.llm.usage({ since: '7d' })).toBeTruthy();
+    const page = await client.llm.usageExport({ since: '7d', limit: 2 });
+    expect(page.tasks.length).toBeLessThanOrEqual(2);
+  });
+
+  // Account: free
+
+  it('account balance and ledger', async () => {
+    const balance = await client.account.balance();
+    expect(balance.available).toBeGreaterThanOrEqual(0);
+    const ledger = await client.account.ledger({ limit: 3 });
+    expect(ledger.lines.length).toBeLessThanOrEqual(3);
   });
 
   it('news', async () => {

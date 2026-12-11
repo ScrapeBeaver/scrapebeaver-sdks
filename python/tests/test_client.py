@@ -170,7 +170,7 @@ def test_422_lists_what_is_wrong() -> None:
 
 @respx.mock
 def test_401() -> None:
-    respx.get(f"{BASE}/v1/limits").respond(401, json={"detail": "Invalid API key"})
+    respx.get(f"{BASE}/v1/search/limits").respond(401, json={"detail": "Invalid API key"})
     with pytest.raises(scrapebeaver.AuthenticationError, match="Invalid API key"):
         client().limits()
 
@@ -202,16 +202,29 @@ def test_retries_stop_at_max_retries() -> None:
 
 
 @respx.mock
-def test_resolve_takes_the_search_itself_and_waits_long_enough() -> None:
-    route = respx.post(f"{BASE}/v1/resolve").respond(200, json={
-        "id": "s-1", "status": "complete", "retry_after": None,
-        "links": [{"position": 4, "link": "https://www.google.com/goto?url=x", "url": "https://example.com"}],
+def test_resolve_takes_the_search_itself_and_waiting_reads_it_again_after_retry_after(
+    no_sleep: list[float],
+) -> None:
+    link = {"position": 4, "link": "https://www.google.com/goto?url=x", "url": None}
+    queued = respx.post(f"{BASE}/v1/resolve").respond(202, json={
+        "id": "s-1", "status": "pending", "retry_after": 40, "links": [link],
     })
+    read = respx.get(f"{BASE}/v1/resolve/s-1").mock(side_effect=[
+        httpx.Response(200, json={"id": "s-1", "status": "pending", "retry_after": 15, "links": [link]}),
+        httpx.Response(200, json={"id": "s-1", "status": "complete", "retry_after": None,
+                                  "links": [{**link, "url": "https://example.com"}]}),
+    ])
     page = scrapebeaver.models.LightSearchResponse.model_validate(PAGE)
     answer = client().resolve(page, wait=True)
-    assert answer.links[0].url == "https://example.com"
-    assert body(route.calls[0]) == {"id": "s-1", "wait": True}
-    assert route.calls[0].request.extensions["timeout"]["read"] == 200.0
+    assert answer.status == "complete" and answer.links[0].url == "https://example.com"
+    assert body(queued.calls[0]) == {"id": "s-1"}
+    assert len(read.calls) == 2 and no_sleep == [40.0, 15.0]
+
+
+@respx.mock
+def test_resolve_without_waiting_answers_at_once() -> None:
+    respx.post(f"{BASE}/v1/resolve").respond(202, json={"id": "s-1", "status": "pending", "retry_after": 40, "links": []})
+    assert client().resolve("s-1").status == "pending"
 
 
 @respx.mock
@@ -222,14 +235,14 @@ def test_iter_usage_follows_the_cursor() -> None:
         "results": 10, "verdict": "ok", "attempts": 1, "duration_ms": 900, "bandwidth_bytes": 1,
         "page": 1, "gl": "us", "hl": "en",
     }
-    route = respx.get(f"{BASE}/v1/usage/export").mock(side_effect=[
+    route = respx.get(f"{BASE}/v1/search/usage/export").mock(side_effect=[
         httpx.Response(200, json={"period": {}, "searches": [row, row], "next_cursor": "c2"}),
         httpx.Response(200, json={"period": {}, "searches": [row], "next_cursor": None}),
     ])
-    rows = list(client().iter_usage(since="7d"))
+    rows = list(client().iter_usage(since="6h"))
     assert len(rows) == 3
     assert route.calls[1].request.url.params["cursor"] == "c2"
-    assert route.calls[0].request.url.params["since"] == "7d"
+    assert route.calls[0].request.url.params["since"] == "6h"
 
 
 def test_no_key_fails_at_once_and_says_where_to_get_one() -> None:
@@ -261,3 +274,121 @@ def test_an_answer_the_sdk_does_not_fully_know_is_returned_with_a_warning() -> N
     with pytest.warns(UserWarning, match="Upgrading the SDK"):
         page = client().search("coffee")
     assert page.organic_success == "maybe"
+
+
+TASK = {
+    "id": "t-1", "engine": "chatgpt", "country": "us", "prompt": "best crm", "tag": None,
+    "status": "queued", "outcome": None, "created_at": "2026-12-10T10:00:00Z", "completed_at": None,
+    "answer": None, "sources": [], "credits_charged": 0, "receipt": None, "error": None,
+}
+DONE = {
+    **TASK, "status": "completed", "outcome": "answer", "completed_at": "2026-12-10T10:00:30Z",
+    "answer": {"markdown": "**HubSpot**", "text": "HubSpot", "model": "gpt", "web_search": True},
+    "sources": [{"position": 1, "url": "https://example.com", "title": "CRM", "domain": "example.com", "cited": True}],
+    "credits_charged": 2,
+}
+
+
+@respx.mock
+def test_llm_ask_creates_with_a_wait_and_reads_until_it_finishes() -> None:
+    create = respx.post(f"{BASE}/v1/llm/chatgpt/tasks").respond(202, json=TASK)
+    read = respx.get(f"{BASE}/v1/llm/tasks/t-1").mock(side_effect=[
+        httpx.Response(200, json={**TASK, "status": "running"}), httpx.Response(200, json=DONE),
+    ])
+    task = client().llm.ask("chatgpt", "best crm", tag="crm")
+    assert task.status == "completed" and task.answer.text == "HubSpot" and task.sources[0].cited
+    sent = create.calls[0].request
+    assert body(create.calls[0]) == {"prompt": "best crm", "tag": "crm", "wait_seconds": 90}
+    assert len(sent.headers["Idempotency-Key"]) == 36
+    assert sent.extensions["timeout"]["read"] == 120.0
+    assert read.calls[0].request.url.params["wait_seconds"] == "30"
+    assert len(read.calls) == 2
+
+
+@respx.mock
+def test_llm_create_retries_with_the_same_idempotency_key(no_sleep: list[float]) -> None:
+    route = respx.post(f"{BASE}/v1/llm/gemini/tasks").mock(side_effect=[
+        httpx.ConnectError("reset"),
+        httpx.Response(409, json={"error": {"code": "idempotency_in_progress", "message": "still running",
+                                            "retryable": True, "request_id": "r"}}),
+        httpx.Response(202, json={**TASK, "engine": "gemini"}),
+    ])
+    client().llm.create("gemini", "best crm")
+    keys = {c.request.headers["Idempotency-Key"] for c in route.calls}
+    assert len(route.calls) == 3 and len(keys) == 1
+
+
+@respx.mock
+def test_llm_errors_in_their_own_format() -> None:
+    respx.post(f"{BASE}/v1/llm/chatgpt/tasks").respond(402, json={
+        "error": {"code": "insufficient_credits", "message": "Not enough credits", "retryable": False,
+                  "request_id": "req-9"},
+    })
+    with pytest.raises(scrapebeaver.InsufficientCreditsError, match="Not enough credits") as e:
+        client().llm.create("chatgpt", "x")
+    assert e.value.code == "insufficient_credits" and e.value.detail == "Not enough credits"
+
+
+@respx.mock
+def test_llm_rate_limit_is_waited_out(no_sleep: list[float]) -> None:
+    route = respx.get(f"{BASE}/v1/llm/limits").mock(side_effect=[
+        httpx.Response(429, headers={"Retry-After": "3"},
+                       json={"error": {"code": "rate_limited", "message": "slow down", "retryable": True}}),
+        httpx.Response(200, json={"concurrency": {"limit": 5, "in_flight": 0}, "rate": {"limit": 5, "used": 1},
+                                  "parallel": {"limit": 1, "running": 0}, "bulk_max_items": 500,
+                                  "wait_max_seconds": 90}),
+    ])
+    assert client().llm.limits().bulk_max_items == 500
+    assert len(route.calls) == 2 and no_sleep == [3.0]
+
+
+@respx.mock
+def test_llm_bulk_gives_every_prompt_its_own_key() -> None:
+    route = respx.post(f"{BASE}/v1/llm/meta_ai/tasks/bulk").respond(202, json={"tasks": [TASK, TASK]})
+    tasks = client().llm.bulk("meta_ai", ["a", {"prompt": "b", "tag": "t", "idempotency_key": "mine"}])
+    items = body(route.calls[0])["items"]
+    assert len(tasks) == 2 and items[0]["prompt"] == "a" and len(items[0]["idempotency_key"]) == 36
+    assert items[1] == {"prompt": "b", "tag": "t", "idempotency_key": "mine"}
+
+
+@respx.mock
+def test_llm_tasks_cancel_and_engines() -> None:
+    pages = respx.get(f"{BASE}/v1/llm/tasks").mock(side_effect=[
+        httpx.Response(200, json={"tasks": [TASK], "next_cursor": "c2"}),
+        httpx.Response(200, json={"tasks": [DONE], "next_cursor": None}),
+    ])
+    assert [t.status for t in client().llm.iter_tasks(tag="crm")] == ["queued", "completed"]
+    assert pages.calls[1].request.url.params["cursor"] == "c2"
+    respx.post(f"{BASE}/v1/llm/tasks/t-1/cancel").respond(200, json={**TASK, "status": "cancelled"})
+    assert client().llm.cancel("t-1").status == "cancelled"
+    respx.get(f"{BASE}/v1/llm/engines").respond(200, json={"engines": [
+        {"engine": "chatgpt", "country": "us", "status": "available", "price_credits": 2,
+         "typical_seconds": 25, "sources": True},
+    ]})
+    assert client().llm.engines()[0].price_credits == 2
+
+
+@respx.mock
+def test_account_balance_and_ledger() -> None:
+    respx.get(f"{BASE}/v1/account/balance").respond(200, json={
+        "paid": 0, "reserved": 4, "monthly_allowance": 100000, "month_used": 1148, "available": 98852,
+        "month_renews_at": "2027-01-01T00:00:00Z",
+    })
+    assert client().account.balance().available == 98852
+    line = {"id": "l-1", "kind": "capture", "delta": -2, "credits_used": 2, "plan": None, "amount": None,
+            "currency": None, "product": "llm", "sku": "chatgpt", "ref": "t-1", "created_at": "2026-12-10T10:00:00Z"}
+    route = respx.get(f"{BASE}/v1/account/ledger").respond(200, json={"lines": [line], "next_cursor": None})
+    assert [x.product for x in client().account.iter_ledger(product="llm")] == ["llm"]
+    assert route.calls[0].request.url.params["product"] == "llm"
+
+
+@respx.mock
+async def test_async_llm_ask_and_balance() -> None:
+    respx.post(f"{BASE}/v1/llm/chatgpt/tasks").respond(200, json=DONE)
+    respx.get(f"{BASE}/v1/account/balance").respond(200, json={
+        "paid": 0, "reserved": 0, "monthly_allowance": 10, "month_used": 0, "available": 10,
+        "month_renews_at": "2027-01-01T00:00:00Z",
+    })
+    async with AsyncScrapeBeaver("test-key") as c:
+        assert (await c.llm.ask("chatgpt", "best crm")).credits_charged == 2
+        assert (await c.account.balance()).available == 10

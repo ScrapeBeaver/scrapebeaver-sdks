@@ -35,7 +35,7 @@ namespace ScrapeBeaver.Model
         /// </summary>
         /// <param name="query">What was searched for.</param>
         /// <param name="country">The country it was searched from.</param>
-        /// <param name="tier">The tier it was served on, as &#x60;/v1/limits&#x60; names it.</param>
+        /// <param name="tier">The tier it was served on, as &#x60;/v1/search/limits&#x60; names it.</param>
         /// <param name="requestedAt">When it was received, UTC.</param>
         /// <param name="status">&#x60;succeeded&#x60;, &#x60;failed&#x60;, or &#x60;running&#x60; while it is still being served.</param>
         /// <param name="success">Whether it returned a page of results.</param>
@@ -90,9 +90,9 @@ namespace ScrapeBeaver.Model
         public string Country { get; set; }
 
         /// <summary>
-        /// The tier it was served on, as &#x60;/v1/limits&#x60; names it.
+        /// The tier it was served on, as &#x60;/v1/search/limits&#x60; names it.
         /// </summary>
-        /// <value>The tier it was served on, as &#x60;/v1/limits&#x60; names it.</value>
+        /// <value>The tier it was served on, as &#x60;/v1/search/limits&#x60; names it.</value>
         [JsonPropertyName("tier")]
         public string Tier { get; set; }
 

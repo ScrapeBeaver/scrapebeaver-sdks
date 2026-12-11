@@ -11,7 +11,7 @@ outputDir: out
 
 # https://openapi-generator.tech/docs/generators/csharp
 additionalProperties:
-  packageGuid: '{75BA0B25-5200-4186-8AE2-5062E99654C7}'
+  packageGuid: '{4AAE5360-7218-431C-8DBE-A31247F492BA}'
 
 # https://openapi-generator.tech/docs/integrations/#github-integration
 # gitHost:
@@ -55,8 +55,8 @@ namespace YourProject
         {
             var host = CreateHostBuilder(args).Build();
             var api = host.Services.GetRequiredService<IAccountApi>();
-            IExportUsageApiResponse apiResponse = await api.ExportUsageAsync("todo");
-            ExportResponse? model = apiResponse.Ok();
+            IGetBalanceApiResponse apiResponse = await api.GetBalanceAsync("todo");
+            BalanceResponse? model = apiResponse.Ok();
         }
 
         public static IHostBuilder CreateHostBuilder(string[] args) => Host.CreateDefaultBuilder(args)

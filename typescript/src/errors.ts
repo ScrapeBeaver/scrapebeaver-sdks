@@ -12,10 +12,16 @@ export class ScrapeBeaverError extends Error {
     this.requestId = options.requestId;
   }
 
-  /** The API's `detail` message, when it sent one. */
+  /** What the API said went wrong. */
   get detail(): string | undefined {
-    const detail = field(this.body, 'detail');
+    const detail = field(this.body, 'detail') ?? field(field(this.body, 'error'), 'message');
     return typeof detail === 'string' ? detail : undefined;
+  }
+
+  /** The error's code where the API gives one (the LLM API: `insufficient_credits`, `rate_limited` …). */
+  get code(): string | undefined {
+    const code = field(field(this.body, 'error'), 'code');
+    return typeof code === 'string' ? code : undefined;
   }
 }
 
@@ -37,25 +43,41 @@ export class InsufficientCreditsError extends ScrapeBeaverError {
 
 /** 429: one of the account's limits. `limit` is `concurrency`, `rate` or `monthly`. */
 export class RateLimitError extends ScrapeBeaverError {
+  readonly #retryAfterHeader: number | undefined;
+
+  constructor(message: string, options: { status?: number; body?: unknown; requestId?: string; retryAfter?: number }) {
+    super(message, options);
+    this.#retryAfterHeader = options.retryAfter;
+  }
   get limit(): 'concurrency' | 'rate' | 'monthly' | undefined {
-    return field(this.body, 'limit') as 'concurrency' | 'rate' | 'monthly' | undefined;
+    const limit = field(this.body, 'limit');
+    if (typeof limit === 'string') return limit as 'concurrency' | 'rate' | 'monthly';
+    return ({ rate_limited: 'rate', concurrency_limited: 'concurrency' } as const)[
+      this.code as 'rate_limited' | 'concurrency_limited'
+    ];
   }
   get allowed(): number | undefined {
     return field(this.body, 'allowed') as number | undefined;
   }
+  /** Seconds until the same request can be sent again. */
   get retryAfter(): number | undefined {
-    return field(this.body, 'retry_after') as number | undefined;
+    return (field(this.body, 'retry_after') as number | undefined) ?? this.#retryAfterHeader;
   }
 }
 
-/** 409: the `request_id` was used for another request, or its first request is still running. */
+/**
+ * 409: the `request_id` or `Idempotency-Key` was used for another request, its first request is
+ * still running, or an LLM task that has finished was asked to cancel.
+ */
 export class ConflictError extends ScrapeBeaverError {}
 
 /** 400, 404 or 422: the request itself is wrong. `errors` lists what, for a 422. */
 export class InvalidRequestError extends ScrapeBeaverError {
   get errors(): unknown[] {
     const detail = field(this.body, 'detail');
-    return Array.isArray(detail) ? detail : [];
+    if (Array.isArray(detail)) return detail;
+    const details = field(field(this.body, 'error'), 'details');
+    return Array.isArray(details) ? details : [];
   }
 }
 

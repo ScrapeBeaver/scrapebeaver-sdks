@@ -136,14 +136,17 @@ export interface paths {
         put?: never;
         /**
          * Resolve pending links
-         * @description The addresses behind a search's `/goto` links.
+         * @description Resolve a search's `/goto` links: queued, answered at once.
          *
-         *     Google lets a results page's `/goto` links through about 150 s after the search (the search's
-         *     `search_metadata.resolve_after`). Called before, the answer is `pending` with `retry_after`, and nothing is
-         *     asked; with `wait: true` the call is held open until then. Called after, each link is asked once, and the answer
-         *     is `complete`, or `partial` when some ran out of time. An address found is kept with the search: a later call,
-         *     and a repeat of the search's `request_id`, return it without asking Google again. Only links the search returned
-         *     can be asked. Free: not counted as a search.
+         *     Make it right after the search (`search_metadata.resolve_after` is 0): Google holds a results page's `/goto`
+         *     links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of
+         *     a page's in 40-75 s. This call queues them and answers at once: `202` with `pending` and `retry_after`;
+         *     `GET /v1/resolve/{id}` shows each address as soon as it is found. A rare link Google still holds after that is
+         *     answered once its page's hold is over, ~150 s after the search. Links already resolved are answered with their
+         *     address, and a call for only those is `200` `complete`. With `wait: true` the call is held until the links are
+         *     resolved, 40 s at most: usually a page's first half, the rest read with `GET`. An
+         *     address found is kept with the search: a repeat of the search's `request_id` returns it too. Only links the
+         *     search returned can be asked. Free: not counted as a search.
          */
         post: operations["resolveLinks"];
         delete?: never;
@@ -152,7 +155,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/usage": {
+    "/v1/resolve/{search_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -160,10 +163,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Usage over a period
-         * @description How much the caller's client used over a period within the last 24 hours, per tier and per key.
+         * Pending links resolved so far
+         * @description What a search's `/goto` links resolved to so far.
+         *
+         *     Reads what is there; Google is not asked. The links queued by `POST /v1/resolve`, each with its address or
+         *     `null`: `pending` while some are still being resolved (read again after `retry_after`), `complete` once every
+         *     one has its answer. Without a `POST /v1/resolve`, every `/goto` link of the search and `not_requested`. Free.
          */
-        get: operations["getUsage"];
+        get: operations["getResolvedLinks"];
         put?: never;
         post?: never;
         delete?: never;
@@ -172,7 +179,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/usage/export": {
+    "/v1/search/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search usage over a period
+         * @description How much the caller's client used over a period within the last 24 hours, per tier and per key.
+         */
+        get: operations["getSearchUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/search/usage/export": {
         parameters: {
             query?: never;
             header?: never;
@@ -183,7 +210,7 @@ export interface paths {
          * Searches, one row each
          * @description The caller's searches over a period within the last 24 hours, one row each.
          */
-        get: operations["exportUsage"];
+        get: operations["exportSearchUsage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -192,7 +219,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/limits": {
+    "/v1/search/limits": {
         parameters: {
             query?: never;
             header?: never;
@@ -200,14 +227,216 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Limits and what is in use
+         * Search limits and what is in use
          * @description The caller's limits and, with limits enforced, what it has in use right now: the account's, which every
          *     request counts on, and the caps of the two endpoints that have one.
          *
          *     Not a search: it is not counted and changes nothing. While limits are not enforced the live
          *     numbers are null, as they are when the limit store does not answer.
          */
-        get: operations["getLimits"];
+        get: operations["getSearchLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm/{engine}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask one prompt to one engine */
+        post: operations["createLlmTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm/{engine}/tasks/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit up to 500 prompts to one engine */
+        post: operations["createLlmTasks"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tasks, newest first */
+        get: operations["listLlmTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One task, finished or not */
+        get: operations["getLlmTask"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm/tasks/{task_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a task that has not finished */
+        post: operations["cancelLlmTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm/engines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Engines available now, with price and typical time */
+        get: operations["listLlmEngines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * LLM usage over a period
+         * @description Tasks created in the period, in total, per engine and per key.
+         */
+        get: operations["getLlmUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm/usage/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tasks, one row each
+         * @description The tasks created in the period, one row each, a page at a time.
+         */
+        get: operations["exportLlmUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/llm/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * LLM limits and what is in use
+         * @description The account's limits, and what it has in use now.
+         */
+        get: operations["getLlmLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Credits available
+         * @description Paid credits left, credits held for running work, the month's allowance and use, what fits now.
+         */
+        get: operations["getBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Credit history
+         * @description The account's credit history, newest first: paid periods, refunds, operators' grants, charges.
+         */
+        get: operations["getLedger"];
         put?: never;
         post?: never;
         delete?: never;
@@ -326,6 +555,42 @@ export interface components {
              * @description Google's own wrapper, present when `link` was resolved past it.
              */
             redirect_link?: string | null;
+        };
+        /**
+         * BalanceResponse
+         * @description Credits now (design §3, new): what is left, what is held, and what can be reserved.
+         */
+        BalanceResponse: {
+            /**
+             * Paid
+             * @description Paid credits left, not counting reserved ones; below zero after a refund.
+             */
+            paid: number;
+            /**
+             * Reserved
+             * @description Held for work that has not finished.
+             */
+            reserved: number;
+            /**
+             * Monthly Allowance
+             * @description Credits a UTC month on the free plan; null for none.
+             */
+            monthly_allowance: number | null;
+            /**
+             * Month Used
+             * @description Credits reserved or spent this UTC month, paid ones included.
+             */
+            month_used: number;
+            /**
+             * Available
+             * @description The largest reservation that fits now; null for an account with no cap.
+             */
+            available: number | null;
+            /**
+             * Month Renews At
+             * Format: date-time
+             */
+            month_renews_at: string;
         };
         /**
          * ClientLimitsResponse
@@ -615,6 +880,59 @@ export interface components {
             description?: string | null;
         };
         /**
+         * LedgerLineResponse
+         * @description One change of the account's credits: a paid period, a refund, an operator's grant, a charge.
+         */
+        LedgerLineResponse: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "plan_period" | "refund" | "manual" | "opening" | "capture" | "capture_reversed";
+            /**
+             * Delta
+             * @description Change of paid credits.
+             */
+            delta: number;
+            /**
+             * Credits Used
+             * @description A capture: what the work cost, free credits included.
+             */
+            credits_used: number | null;
+            /** Plan */
+            plan: string | null;
+            /**
+             * Amount
+             * @description Money paid or returned, VAT included (plan_period, refund).
+             */
+            amount: string | null;
+            /** Currency */
+            currency: string | null;
+            /** Product */
+            product: string | null;
+            /** Sku */
+            sku: string | null;
+            /**
+             * Ref
+             * @description The product's id for the work, e.g. an LLM task id.
+             */
+            ref: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** LedgerResponse */
+        LedgerResponse: {
+            /** Lines */
+            lines: components["schemas"]["LedgerLineResponse"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /**
          * LightSearchRequest
          * @description What `/v1/search/light` takes: the shared body, and several pages of a search in one call.
          */
@@ -761,6 +1079,444 @@ export interface components {
              * @description Seconds to wait; the same number as the `Retry-After` header.
              */
             retry_after: number;
+        };
+        /** Answer */
+        LlmAnswer: {
+            /** Markdown */
+            markdown: string;
+            /** Text */
+            text: string;
+            /** Model */
+            model: string | null;
+            /** Web Search */
+            web_search: boolean | null;
+        };
+        /** BulkItem */
+        LlmBulkItem: {
+            /** Prompt */
+            prompt: string;
+            /** Tag */
+            tag?: string | null;
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+        };
+        /** BulkRequest */
+        LlmBulkRequest: {
+            /** Items */
+            items: components["schemas"]["LlmBulkItem"][];
+            /**
+             * Deadline Seconds
+             * @default 86400
+             */
+            deadline_seconds: number;
+        };
+        /** BulkResponse */
+        LlmBulkResponse: {
+            /** Tasks */
+            tasks: components["schemas"]["LlmTask"][];
+        };
+        /** Concurrency */
+        LlmConcurrency: {
+            /**
+             * Limit
+             * @description Unfinished (queued or running) tasks the account may have.
+             */
+            limit: number;
+            /**
+             * In Flight
+             * @description Unfinished tasks it has now.
+             */
+            in_flight: number;
+        };
+        /** EngineAvailability */
+        LlmEngineAvailability: {
+            /** Engine */
+            engine: string;
+            /** Country */
+            country: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "degraded" | "unavailable";
+            /** Price Credits */
+            price_credits: number;
+            /** Typical Seconds */
+            typical_seconds: number;
+            /** Sources */
+            sources: boolean;
+        };
+        /** EngineList */
+        LlmEngineList: {
+            /** Engines */
+            engines: components["schemas"]["LlmEngineAvailability"][];
+        };
+        /** EngineUsage */
+        LlmEngineUsage: {
+            /**
+             * Tasks
+             * @description Tasks created in the period.
+             */
+            tasks: number;
+            /**
+             * Answers
+             * @description Completed with an answer.
+             */
+            answers: number;
+            /**
+             * Failed
+             * @description Failed or expired.
+             */
+            failed: number;
+            /** Cancelled */
+            cancelled: number;
+            /**
+             * In Progress
+             * @description Queued or running.
+             */
+            in_progress: number;
+            /** Queued */
+            queued: number;
+            /** Running */
+            running: number;
+            /**
+             * Credits
+             * @description Credits charged for them.
+             */
+            credits: number;
+            /** Engine */
+            engine: string;
+        };
+        /** KeyUsage */
+        LlmKeyUsage: {
+            /**
+             * Tasks
+             * @description Tasks created in the period.
+             */
+            tasks: number;
+            /**
+             * Answers
+             * @description Completed with an answer.
+             */
+            answers: number;
+            /**
+             * Failed
+             * @description Failed or expired.
+             */
+            failed: number;
+            /** Cancelled */
+            cancelled: number;
+            /**
+             * In Progress
+             * @description Queued or running.
+             */
+            in_progress: number;
+            /** Queued */
+            queued: number;
+            /** Running */
+            running: number;
+            /**
+             * Credits
+             * @description Credits charged for them.
+             */
+            credits: number;
+            /** Key Id */
+            key_id: string;
+        };
+        /** LimitsResponse */
+        LlmLimitsResponse: {
+            concurrency: components["schemas"]["LlmConcurrency"];
+            rate: components["schemas"]["LlmRate"];
+            parallel: components["schemas"]["LlmParallel"];
+            /**
+             * Bulk Max Items
+             * @description Tasks in one bulk call.
+             */
+            bulk_max_items: number;
+            /**
+             * Wait Max Seconds
+             * @description Longest `wait_seconds` of a create.
+             */
+            wait_max_seconds: number;
+        };
+        /** Parallel */
+        LlmParallel: {
+            /**
+             * Limit
+             * @description Tasks of the account that run at once; the others wait in the queue.
+             */
+            limit: number;
+            /**
+             * Running
+             * @description Tasks running now.
+             */
+            running: number;
+        };
+        /** Rate */
+        LlmRate: {
+            /**
+             * Limit
+             * @description Tasks the account may submit in any 60 s.
+             */
+            limit: number;
+            /**
+             * Used
+             * @description Tasks it submitted in the last 60 s.
+             */
+            used: number;
+        };
+        /** Receipt */
+        LlmReceipt: {
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /** Exit Country */
+            exit_country: string;
+            /**
+             * Exit Type
+             * @enum {string}
+             */
+            exit_type: "isp" | "residential" | "mobile";
+            /** Attempts */
+            attempts: number;
+            /** Retries */
+            retries: ("in_chat" | "new_session")[];
+            /** Session Question */
+            session_question: number;
+            /** Driver */
+            driver: string;
+            /** Evidence Sha256 */
+            evidence_sha256: string | null;
+            /** Evidence Expires At */
+            evidence_expires_at: string | null;
+        };
+        /** Source */
+        LlmSource: {
+            /** Position */
+            position: number;
+            /** Url */
+            url: string;
+            /** Title */
+            title: string | null;
+            /** Domain */
+            domain: string;
+            /** Cited */
+            cited: boolean;
+        };
+        /** Spread */
+        LlmSpread: {
+            /** Median */
+            median: number | null;
+            /** P95 */
+            p95: number | null;
+        };
+        /** Task */
+        LlmTask: {
+            /** Id */
+            id: string;
+            /** Engine */
+            engine: string;
+            /** Country */
+            country: string;
+            /** Prompt */
+            prompt: string;
+            /** Tag */
+            tag: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "completed" | "failed" | "expired" | "cancelled";
+            /** Outcome */
+            outcome: ("answer" | "refused" | "empty" | "blocked" | "unavailable" | "timeout" | "error") | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Completed At */
+            completed_at: string | null;
+            answer: components["schemas"]["LlmAnswer"] | null;
+            /** Sources */
+            sources: components["schemas"]["LlmSource"][];
+            /** Credits Charged */
+            credits_charged: number;
+            receipt: components["schemas"]["LlmReceipt"] | null;
+            error: components["schemas"]["LlmTaskError"] | null;
+        };
+        /** TaskError */
+        LlmTaskError: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Retryable */
+            retryable: boolean;
+        };
+        /** TaskPage */
+        LlmTaskPage: {
+            /** Tasks */
+            tasks: components["schemas"]["LlmTask"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /**
+         * TaskRequest
+         * @description No `country` yet: every task is asked from the engine's one country (EnginePolicy.country). An optional
+         *     field can be added later without breaking anyone; sending one now is refused (extra fields are).
+         */
+        LlmTaskRequest: {
+            /** Prompt */
+            prompt: string;
+            /** Tag */
+            tag?: string | null;
+            /**
+             * Wait Seconds
+             * @default 0
+             */
+            wait_seconds: number;
+            /**
+             * Deadline Seconds
+             * @default 86400
+             */
+            deadline_seconds: number;
+        };
+        /** Timing */
+        LlmTiming: {
+            /** @description Creation to answer, over the completed tasks. */
+            answer_seconds: components["schemas"]["LlmSpread"];
+            /** @description Creation to a worker's first claim, over the tasks claimed. */
+            queue_seconds: components["schemas"]["LlmSpread"];
+        };
+        /** UsageExport */
+        LlmUsageExport: {
+            period: components["schemas"]["LlmUsagePeriod"];
+            /** Tasks */
+            tasks: components["schemas"]["LlmUsageTask"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** UsagePeriod */
+        LlmUsagePeriod: {
+            /**
+             * From
+             * Format: date-time
+             */
+            from: string;
+            /**
+             * To
+             * Format: date-time
+             */
+            to: string;
+            /** Seconds */
+            seconds: number;
+        };
+        /** UsageResponse */
+        LlmUsageResponse: {
+            /**
+             * Tasks
+             * @description Tasks created in the period.
+             */
+            tasks: number;
+            /**
+             * Answers
+             * @description Completed with an answer.
+             */
+            answers: number;
+            /**
+             * Failed
+             * @description Failed or expired.
+             */
+            failed: number;
+            /** Cancelled */
+            cancelled: number;
+            /**
+             * In Progress
+             * @description Queued or running.
+             */
+            in_progress: number;
+            /** Queued */
+            queued: number;
+            /** Running */
+            running: number;
+            /**
+             * Credits
+             * @description Credits charged for them.
+             */
+            credits: number;
+            period: components["schemas"]["LlmUsagePeriod"];
+            /**
+             * Success Rate
+             * @description answers / (answers + failed); null with neither.
+             */
+            success_rate: number | null;
+            timing: components["schemas"]["LlmTiming"];
+            /** Engines */
+            engines: components["schemas"]["LlmEngineUsage"][];
+            /** Keys */
+            keys: components["schemas"]["LlmKeyUsage"][];
+        };
+        /** UsageTask */
+        LlmUsageTask: {
+            /** Id */
+            id: string;
+            /** Engine */
+            engine: string;
+            /** Country */
+            country: string;
+            /** Tag */
+            tag: string | null;
+            /** Key Id */
+            key_id: string;
+            /** Prompt */
+            prompt: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "completed" | "failed" | "expired" | "cancelled";
+            /** Outcome */
+            outcome: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Credits Charged */
+            credits_charged: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Started At
+             * @description A worker's first claim.
+             */
+            started_at: string | null;
+            /** Completed At */
+            completed_at: string | null;
+            /**
+             * Deadline At
+             * Format: date-time
+             */
+            deadline_at: string;
+            /** Attempts */
+            attempts: number;
+            /**
+             * Queue Seconds
+             * @description Creation to the first claim; to now while queued.
+             */
+            queue_seconds: number | null;
+            /**
+             * Run Seconds
+             * @description First claim to the end; to now while not finished.
+             */
+            run_seconds: number | null;
+            /**
+             * Total Seconds
+             * @description Creation to the end; null until finished.
+             */
+            total_seconds: number | null;
         };
         /** LocalResultResponse */
         LocalResultResponse: {
@@ -1125,7 +1881,7 @@ export interface components {
             links?: string[] | null;
             /**
              * Wait
-             * @description Asked before Google lets the page's links through (about 150 s after the search): false answers `pending` at once, with `retry_after`; true holds the call open until then and resolves, so the call may take up to about 160 s.
+             * @description False (the default): the call answers at once, with the links found so far, and the rest resolve in the background; read them with `GET /v1/resolve/{id}` after `retry_after`. True: the call is held until they are resolved, for 40 s at most, and then answers what is there.
              * @default false
              */
             wait: boolean;
@@ -1139,13 +1895,13 @@ export interface components {
             id: string;
             /**
              * Status
-             * @description `complete`: every link has its address, or none to find. `partial`: some ran out of time; call again after `retry_after` and only those are asked. `pending`: Google does not let the search's links through yet; nothing was asked, call again after `retry_after`.
+             * @description `complete`: every link has its address, or none to find. `pending`: the links are queued and resolve in the background, one by one: the first in about a second, all of a page's in 40-75 s; read them with `GET /v1/resolve/{id}` after `retry_after`. `not_requested` (GET only): no `POST /v1/resolve` was made for these links.
              * @enum {string}
              */
-            status: "complete" | "partial" | "pending";
+            status: "complete" | "pending" | "not_requested";
             /**
              * Retry After
-             * @description Seconds to wait before calling again.
+             * @description Seconds to wait before reading again.
              */
             retry_after?: number | null;
             /** Links */
@@ -1165,7 +1921,7 @@ export interface components {
             link: string;
             /**
              * Url
-             * @description Where it leads. Null when not found: for good in a `complete` answer (Google answered with something other than a site), for now in a `partial` or `pending` one.
+             * @description Where it leads. Null when not found: for good in a `complete` answer (Google answered with something other than a site, or the link ran out of tries), for now in a `pending` one.
              */
             url: string | null;
         };
@@ -1198,7 +1954,7 @@ export interface components {
             key_label: string | null;
             /**
              * Tier
-             * @description The tier it was served on, as `/v1/limits` names it.
+             * @description The tier it was served on, as `/v1/search/limits` names it.
              */
             tier: string;
             /**
@@ -1280,18 +2036,13 @@ export interface components {
             /** Total Time Taken */
             total_time_taken: number;
             /**
-             * Cached
-             * @description True when the answer is a search with the same parameters answered moments before, served again rather than asked of Google once more. `id` and `total_time_taken` are that search's.
-             */
-            cached?: boolean | null;
-            /**
              * Links Pending
              * @description How many results still lead through Google's `/goto` link: pass the search's `id` to `POST /v1/resolve` for their addresses. Absent when every result has its address.
              */
             links_pending?: number | null;
             /**
              * Resolve After
-             * @description Seconds after the search from which `POST /v1/resolve` answers with the addresses rather than `pending`. Present with `links_pending`.
+             * @description Seconds after the search from which to call `POST /v1/resolve`: 0, call it at once. It asks Google for the addresses from then on and has them all in 40-75 s; `GET /v1/resolve/{id}` shows each address as it comes. Present with `links_pending`.
              */
             resolve_after?: number | null;
         };
@@ -1454,7 +2205,7 @@ export interface components {
             products?: components["schemas"]["ProductFigures"][];
             /**
              * Tiers
-             * @description The same figures per tier, as `/v1/limits` names the tiers.
+             * @description The same figures per tier, as `/v1/search/limits` names the tiers.
              */
             tiers: {
                 [key: string]: components["schemas"]["Figures"];
@@ -1631,6 +2382,7 @@ export type AiOverviewRequest = components['schemas']['AiOverviewRequest'];
 export type AiOverviewResponse = components['schemas']['AiOverviewResponse'];
 export type AiOverviewSearchResponse = components['schemas']['AiOverviewSearchResponse'];
 export type AiSourceResponse = components['schemas']['AiSourceResponse'];
+export type BalanceResponse = components['schemas']['BalanceResponse'];
 export type ClientLimitsResponse = components['schemas']['ClientLimitsResponse'];
 export type ConcurrencyNow = components['schemas']['ConcurrencyNow'];
 export type ExportResponse = components['schemas']['ExportResponse'];
@@ -1642,9 +2394,35 @@ export type ImagesSearchRequest = components['schemas']['ImagesSearchRequest'];
 export type ImagesSearchResponse = components['schemas']['ImagesSearchResponse'];
 export type KeyFigures = components['schemas']['KeyFigures'];
 export type KnowledgeGraphResponse = components['schemas']['KnowledgeGraphResponse'];
+export type LedgerLineResponse = components['schemas']['LedgerLineResponse'];
+export type LedgerResponse = components['schemas']['LedgerResponse'];
 export type LightSearchRequest = components['schemas']['LightSearchRequest'];
 export type LightSearchResponse = components['schemas']['LightSearchResponse'];
 export type LimitRefused = components['schemas']['LimitRefused'];
+export type LlmAnswer = components['schemas']['LlmAnswer'];
+export type LlmBulkItem = components['schemas']['LlmBulkItem'];
+export type LlmBulkRequest = components['schemas']['LlmBulkRequest'];
+export type LlmBulkResponse = components['schemas']['LlmBulkResponse'];
+export type LlmConcurrency = components['schemas']['LlmConcurrency'];
+export type LlmEngineAvailability = components['schemas']['LlmEngineAvailability'];
+export type LlmEngineList = components['schemas']['LlmEngineList'];
+export type LlmEngineUsage = components['schemas']['LlmEngineUsage'];
+export type LlmKeyUsage = components['schemas']['LlmKeyUsage'];
+export type LlmLimitsResponse = components['schemas']['LlmLimitsResponse'];
+export type LlmParallel = components['schemas']['LlmParallel'];
+export type LlmRate = components['schemas']['LlmRate'];
+export type LlmReceipt = components['schemas']['LlmReceipt'];
+export type LlmSource = components['schemas']['LlmSource'];
+export type LlmSpread = components['schemas']['LlmSpread'];
+export type LlmTask = components['schemas']['LlmTask'];
+export type LlmTaskError = components['schemas']['LlmTaskError'];
+export type LlmTaskPage = components['schemas']['LlmTaskPage'];
+export type LlmTaskRequest = components['schemas']['LlmTaskRequest'];
+export type LlmTiming = components['schemas']['LlmTiming'];
+export type LlmUsageExport = components['schemas']['LlmUsageExport'];
+export type LlmUsagePeriod = components['schemas']['LlmUsagePeriod'];
+export type LlmUsageResponse = components['schemas']['LlmUsageResponse'];
+export type LlmUsageTask = components['schemas']['LlmUsageTask'];
 export type LocalResultResponse = components['schemas']['LocalResultResponse'];
 export type NewsMetadata = components['schemas']['NewsMetadata'];
 export type NewsPagination = components['schemas']['NewsPagination'];
@@ -2076,7 +2854,16 @@ export interface operations {
                     "application/json": components["schemas"]["ResolveResponse"];
                 };
             };
-            /** @description No search with this `id`. */
+            /** @description Queued: `pending`, the links resolve in the background. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolveResponse"];
+                };
+            };
+            /** @description No search with this `id` for this key's client. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -2115,7 +2902,59 @@ export interface operations {
             };
         };
     };
-    getUsage: {
+    getResolvedLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                search_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResolveResponse"];
+                };
+            };
+            /** @description No search with this `id` for this key's client. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The search ran too long ago (24 h by default): its links are no longer resolved. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Links cannot be resolved on this service right now. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getSearchUsage: {
         parameters: {
             query?: {
                 /** @description How far back from now, within the last 24 hours: a number and `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`. */
@@ -2151,7 +2990,7 @@ export interface operations {
             };
         };
     };
-    exportUsage: {
+    exportSearchUsage: {
         parameters: {
             query?: {
                 /** @description `csv` gives a file; the next cursor is in `X-Next-Cursor`. */
@@ -2194,7 +3033,7 @@ export interface operations {
             };
         };
     };
-    getLimits: {
+    getSearchLimits: {
         parameters: {
             query?: never;
             header?: never;
@@ -2210,6 +3049,371 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClientLimitsResponse"];
+                };
+            };
+        };
+    };
+    createLlmTask: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                engine: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LlmTaskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmTask"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createLlmTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                engine: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LlmBulkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmBulkResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listLlmTasks: {
+        parameters: {
+            query?: {
+                engine?: string | null;
+                status?: string | null;
+                tag?: string | null;
+                since?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmTaskPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLlmTask: {
+        parameters: {
+            query?: {
+                wait_seconds?: number;
+            };
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmTask"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelLlmTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmTask"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listLlmEngines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmEngineList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLlmUsage: {
+        parameters: {
+            query?: {
+                /** @description How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default 24h. */
+                since?: string | null;
+                /** @description Start of the period, UTC. Instead of `since`. */
+                from?: string | null;
+                /** @description End of the period, UTC, not included. Needs `from`; default now. */
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmUsageResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    exportLlmUsage: {
+        parameters: {
+            query?: {
+                /** @description `csv`: a file, the next cursor in `X-Next-Cursor`. */
+                format?: "json" | "csv";
+                cursor?: string | null;
+                /** @description Tasks per page. */
+                limit?: number;
+                /** @description `asc`: oldest first. `desc`: newest first. */
+                order?: "asc" | "desc";
+                /** @description Only these statuses; `in_progress`: queued and running. */
+                status?: string[] | null;
+                /** @description How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default 24h. */
+                since?: string | null;
+                /** @description Start of the period, UTC. Instead of `since`. */
+                from?: string | null;
+                /** @description End of the period, UTC, not included. Needs `from`; default now. */
+                to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmUsageExport"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getLlmLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LlmLimitsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getBalance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BalanceResponse"];
+                };
+            };
+        };
+    };
+    getLedger: {
+        parameters: {
+            query?: {
+                product?: string | null;
+                since?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

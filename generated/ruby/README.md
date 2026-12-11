@@ -71,22 +71,13 @@ ScrapeBeaver.configure do |config|
 end
 
 api_instance = ScrapeBeaver::AccountApi.new
-opts = {
-  format: 'json', # String | `csv` gives a file; the next cursor is in `X-Next-Cursor`.
-  cursor: 'cursor_example', # String | 
-  limit: 56, # Integer | Searches per page.
-  order: 'asc', # String | `asc`: oldest first. `desc`: newest first.
-  since: 'since_example', # String | How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default `24h`.
-  from: Time.parse('2013-10-20T19:20:30+01:00'), # Time | Start of the period, UTC, ISO 8601. Instead of `since`.
-  to: Time.parse('2013-10-20T19:20:30+01:00') # Time | End of the period, UTC, not included. Needs `from`; now when left out.
-}
 
 begin
-  #Searches, one row each
-  result = api_instance.export_usage(opts)
+  #Credits available
+  result = api_instance.get_balance
   p result
 rescue ScrapeBeaver::ApiError => e
-  puts "Exception when calling AccountApi->export_usage: #{e}"
+  puts "Exception when calling AccountApi->get_balance: #{e}"
 end
 
 ```
@@ -97,9 +88,21 @@ All URIs are relative to *https://api.scrapebeaver.com*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-*ScrapeBeaver::AccountApi* | [**export_usage**](docs/AccountApi.md#export_usage) | **GET** /v1/usage/export | Searches, one row each
-*ScrapeBeaver::AccountApi* | [**get_limits**](docs/AccountApi.md#get_limits) | **GET** /v1/limits | Limits and what is in use
-*ScrapeBeaver::AccountApi* | [**get_usage**](docs/AccountApi.md#get_usage) | **GET** /v1/usage | Usage over a period
+*ScrapeBeaver::AccountApi* | [**get_balance**](docs/AccountApi.md#get_balance) | **GET** /v1/account/balance | Credits available
+*ScrapeBeaver::AccountApi* | [**get_ledger**](docs/AccountApi.md#get_ledger) | **GET** /v1/account/ledger | Credit history
+*ScrapeBeaver::LLMApi* | [**cancel_llm_task**](docs/LLMApi.md#cancel_llm_task) | **POST** /v1/llm/tasks/{task_id}/cancel | Cancel a task that has not finished
+*ScrapeBeaver::LLMApi* | [**create_llm_task**](docs/LLMApi.md#create_llm_task) | **POST** /v1/llm/{engine}/tasks | Ask one prompt to one engine
+*ScrapeBeaver::LLMApi* | [**create_llm_tasks**](docs/LLMApi.md#create_llm_tasks) | **POST** /v1/llm/{engine}/tasks/bulk | Submit up to 500 prompts to one engine
+*ScrapeBeaver::LLMApi* | [**export_llm_usage**](docs/LLMApi.md#export_llm_usage) | **GET** /v1/llm/usage/export | Tasks, one row each
+*ScrapeBeaver::LLMApi* | [**get_llm_limits**](docs/LLMApi.md#get_llm_limits) | **GET** /v1/llm/limits | LLM limits and what is in use
+*ScrapeBeaver::LLMApi* | [**get_llm_task**](docs/LLMApi.md#get_llm_task) | **GET** /v1/llm/tasks/{task_id} | One task, finished or not
+*ScrapeBeaver::LLMApi* | [**get_llm_usage**](docs/LLMApi.md#get_llm_usage) | **GET** /v1/llm/usage | LLM usage over a period
+*ScrapeBeaver::LLMApi* | [**list_llm_engines**](docs/LLMApi.md#list_llm_engines) | **GET** /v1/llm/engines | Engines available now, with price and typical time
+*ScrapeBeaver::LLMApi* | [**list_llm_tasks**](docs/LLMApi.md#list_llm_tasks) | **GET** /v1/llm/tasks | Tasks, newest first
+*ScrapeBeaver::SearchApi* | [**export_search_usage**](docs/SearchApi.md#export_search_usage) | **GET** /v1/search/usage/export | Searches, one row each
+*ScrapeBeaver::SearchApi* | [**get_resolved_links**](docs/SearchApi.md#get_resolved_links) | **GET** /v1/resolve/{search_id} | Pending links resolved so far
+*ScrapeBeaver::SearchApi* | [**get_search_limits**](docs/SearchApi.md#get_search_limits) | **GET** /v1/search/limits | Search limits and what is in use
+*ScrapeBeaver::SearchApi* | [**get_search_usage**](docs/SearchApi.md#get_search_usage) | **GET** /v1/search/usage | Search usage over a period
 *ScrapeBeaver::SearchApi* | [**resolve_links**](docs/SearchApi.md#resolve_links) | **POST** /v1/resolve | Resolve pending links
 *ScrapeBeaver::SearchApi* | [**search**](docs/SearchApi.md#search) | **POST** /v1/search/light | Google Search
 *ScrapeBeaver::SearchApi* | [**search_ai_overview**](docs/SearchApi.md#search_ai_overview) | **POST** /v1/search/ai-overview | Google AI Overview
@@ -115,6 +118,7 @@ Class | Method | HTTP request | Description
  - [ScrapeBeaver::AiOverviewResponse](docs/AiOverviewResponse.md)
  - [ScrapeBeaver::AiOverviewSearchResponse](docs/AiOverviewSearchResponse.md)
  - [ScrapeBeaver::AiSourceResponse](docs/AiSourceResponse.md)
+ - [ScrapeBeaver::BalanceResponse](docs/BalanceResponse.md)
  - [ScrapeBeaver::ClientLimitsResponse](docs/ClientLimitsResponse.md)
  - [ScrapeBeaver::ConcurrencyNow](docs/ConcurrencyNow.md)
  - [ScrapeBeaver::ExportResponse](docs/ExportResponse.md)
@@ -126,9 +130,35 @@ Class | Method | HTTP request | Description
  - [ScrapeBeaver::ImagesSearchResponse](docs/ImagesSearchResponse.md)
  - [ScrapeBeaver::KeyFigures](docs/KeyFigures.md)
  - [ScrapeBeaver::KnowledgeGraphResponse](docs/KnowledgeGraphResponse.md)
+ - [ScrapeBeaver::LedgerLineResponse](docs/LedgerLineResponse.md)
+ - [ScrapeBeaver::LedgerResponse](docs/LedgerResponse.md)
  - [ScrapeBeaver::LightSearchRequest](docs/LightSearchRequest.md)
  - [ScrapeBeaver::LightSearchResponse](docs/LightSearchResponse.md)
  - [ScrapeBeaver::LimitRefused](docs/LimitRefused.md)
+ - [ScrapeBeaver::LlmAnswer](docs/LlmAnswer.md)
+ - [ScrapeBeaver::LlmBulkItem](docs/LlmBulkItem.md)
+ - [ScrapeBeaver::LlmBulkRequest](docs/LlmBulkRequest.md)
+ - [ScrapeBeaver::LlmBulkResponse](docs/LlmBulkResponse.md)
+ - [ScrapeBeaver::LlmConcurrency](docs/LlmConcurrency.md)
+ - [ScrapeBeaver::LlmEngineAvailability](docs/LlmEngineAvailability.md)
+ - [ScrapeBeaver::LlmEngineList](docs/LlmEngineList.md)
+ - [ScrapeBeaver::LlmEngineUsage](docs/LlmEngineUsage.md)
+ - [ScrapeBeaver::LlmKeyUsage](docs/LlmKeyUsage.md)
+ - [ScrapeBeaver::LlmLimitsResponse](docs/LlmLimitsResponse.md)
+ - [ScrapeBeaver::LlmParallel](docs/LlmParallel.md)
+ - [ScrapeBeaver::LlmRate](docs/LlmRate.md)
+ - [ScrapeBeaver::LlmReceipt](docs/LlmReceipt.md)
+ - [ScrapeBeaver::LlmSource](docs/LlmSource.md)
+ - [ScrapeBeaver::LlmSpread](docs/LlmSpread.md)
+ - [ScrapeBeaver::LlmTask](docs/LlmTask.md)
+ - [ScrapeBeaver::LlmTaskError](docs/LlmTaskError.md)
+ - [ScrapeBeaver::LlmTaskPage](docs/LlmTaskPage.md)
+ - [ScrapeBeaver::LlmTaskRequest](docs/LlmTaskRequest.md)
+ - [ScrapeBeaver::LlmTiming](docs/LlmTiming.md)
+ - [ScrapeBeaver::LlmUsageExport](docs/LlmUsageExport.md)
+ - [ScrapeBeaver::LlmUsagePeriod](docs/LlmUsagePeriod.md)
+ - [ScrapeBeaver::LlmUsageResponse](docs/LlmUsageResponse.md)
+ - [ScrapeBeaver::LlmUsageTask](docs/LlmUsageTask.md)
  - [ScrapeBeaver::LocalResultResponse](docs/LocalResultResponse.md)
  - [ScrapeBeaver::NewsMetadata](docs/NewsMetadata.md)
  - [ScrapeBeaver::NewsPagination](docs/NewsPagination.md)

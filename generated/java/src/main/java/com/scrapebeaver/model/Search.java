@@ -252,7 +252,7 @@ public class Search {
   }
 
   /**
-   * The tier it was served on, as &#x60;/v1/limits&#x60; names it.
+   * The tier it was served on, as &#x60;/v1/search/limits&#x60; names it.
    * @return tier
    */
   @jakarta.annotation.Nonnull

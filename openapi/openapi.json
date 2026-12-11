@@ -491,7 +491,7 @@
           "Search"
         ],
         "summary": "Resolve pending links",
-        "description": "The addresses behind a search's `/goto` links.\n\nGoogle lets a results page's `/goto` links through about 150 s after the search (the search's\n`search_metadata.resolve_after`). Called before, the answer is `pending` with `retry_after`, and nothing is\nasked; with `wait: true` the call is held open until then. Called after, each link is asked once, and the answer\nis `complete`, or `partial` when some ran out of time. An address found is kept with the search: a later call,\nand a repeat of the search's `request_id`, return it without asking Google again. Only links the search returned\ncan be asked. Free: not counted as a search.",
+        "description": "Resolve a search's `/goto` links: queued, answered at once.\n\nMake it right after the search (`search_metadata.resolve_after` is 0): Google holds a results page's `/goto`\nlinks for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of\na page's in 40-75 s. This call queues them and answers at once: `202` with `pending` and `retry_after`;\n`GET /v1/resolve/{id}` shows each address as soon as it is found. A rare link Google still holds after that is\nanswered once its page's hold is over, ~150 s after the search. Links already resolved are answered with their\naddress, and a call for only those is `200` `complete`. With `wait: true` the call is held until the links are\nresolved, 40 s at most: usually a page's first half, the rest read with `GET`. An\naddress found is kept with the search: a repeat of the search's `request_id` returns it too. Only links the\nsearch returned can be asked. Free: not counted as a search.",
         "operationId": "resolveLinks",
         "requestBody": {
           "content": {
@@ -514,11 +514,24 @@
               }
             }
           },
+          "202": {
+            "description": "Queued: `pending`, the links resolve in the background.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveResponse"
+                }
+              }
+            }
+          },
           "404": {
-            "description": "No search with this `id`."
+            "description": "No search with this `id` for this key's client."
           },
           "410": {
             "description": "The search ran too long ago (24 h by default): its links are no longer resolved."
+          },
+          "503": {
+            "description": "Links cannot be resolved on this service right now."
           },
           "422": {
             "description": "A link the search did not return, more than 50 links, or a body that is not valid."
@@ -532,9 +545,6 @@
                 }
               }
             }
-          },
-          "503": {
-            "description": "Links cannot be resolved on this service right now."
           }
         },
         "security": [
@@ -547,14 +557,74 @@
         ]
       }
     },
-    "/v1/usage": {
+    "/v1/resolve/{search_id}": {
       "get": {
         "tags": [
-          "Account"
+          "Search"
         ],
-        "summary": "Usage over a period",
+        "summary": "Pending links resolved so far",
+        "description": "What a search's `/goto` links resolved to so far.\n\nReads what is there; Google is not asked. The links queued by `POST /v1/resolve`, each with its address or\n`null`: `pending` while some are still being resolved (read again after `retry_after`), `complete` once every\none has its answer. Without a `POST /v1/resolve`, every `/goto` link of the search and `not_requested`. Free.",
+        "operationId": "getResolvedLinks",
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "search_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Search Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No search with this `id` for this key's client."
+          },
+          "410": {
+            "description": "The search ran too long ago (24 h by default): its links are no longer resolved."
+          },
+          "503": {
+            "description": "Links cannot be resolved on this service right now."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/search/usage": {
+      "get": {
+        "tags": [
+          "Search"
+        ],
+        "summary": "Search usage over a period",
         "description": "How much the caller's client used over a period within the last 24 hours, per tier and per key.",
-        "operationId": "getUsage",
+        "operationId": "getSearchUsage",
         "security": [
           {
             "ApiKey": []
@@ -648,14 +718,14 @@
         }
       }
     },
-    "/v1/usage/export": {
+    "/v1/search/usage/export": {
       "get": {
         "tags": [
-          "Account"
+          "Search"
         ],
         "summary": "Searches, one row each",
         "description": "The caller's searches over a period within the last 24 hours, one row each.",
-        "operationId": "exportUsage",
+        "operationId": "exportSearchUsage",
         "security": [
           {
             "ApiKey": []
@@ -811,14 +881,14 @@
         }
       }
     },
-    "/v1/limits": {
+    "/v1/search/limits": {
       "get": {
         "tags": [
-          "Account"
+          "Search"
         ],
-        "summary": "Limits and what is in use",
+        "summary": "Search limits and what is in use",
         "description": "The caller's limits and, with limits enforced, what it has in use right now: the account's, which every\nrequest counts on, and the caps of the two endpoints that have one.\n\nNot a search: it is not counted and changes nothing. While limits are not enforced the live\nnumbers are null, as they are when the limit store does not answer.",
-        "operationId": "getLimits",
+        "operationId": "getSearchLimits",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -839,6 +909,883 @@
             "BearerKey": []
           }
         ]
+      }
+    },
+    "/v1/llm/{engine}/tasks": {
+      "post": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "Ask one prompt to one engine",
+        "operationId": "createLlmTask",
+        "parameters": [
+          {
+            "name": "engine",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Engine"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LlmTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmTask"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/llm/{engine}/tasks/bulk": {
+      "post": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "Submit up to 500 prompts to one engine",
+        "operationId": "createLlmTasks",
+        "parameters": [
+          {
+            "name": "engine",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Engine"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LlmBulkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmBulkResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/llm/tasks": {
+      "get": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "Tasks, newest first",
+        "operationId": "listLlmTasks",
+        "parameters": [
+          {
+            "name": "engine",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Engine"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmTaskPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/llm/tasks/{task_id}": {
+      "get": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "One task, finished or not",
+        "operationId": "getLlmTask",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          },
+          {
+            "name": "wait_seconds",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 30,
+              "minimum": 0,
+              "default": 0,
+              "title": "Wait Seconds"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmTask"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/llm/tasks/{task_id}/cancel": {
+      "post": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "Cancel a task that has not finished",
+        "operationId": "cancelLlmTask",
+        "parameters": [
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Task Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmTask"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/llm/engines": {
+      "get": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "Engines available now, with price and typical time",
+        "operationId": "listLlmEngines",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmEngineList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/llm/usage": {
+      "get": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "LLM usage over a period",
+        "description": "Tasks created in the period, in total, per engine and per key.",
+        "operationId": "getLlmUsage",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default 24h.",
+              "title": "Since"
+            },
+            "description": "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default 24h."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of the period, UTC. Instead of `since`.",
+              "title": "From"
+            },
+            "description": "Start of the period, UTC. Instead of `since`."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the period, UTC, not included. Needs `from`; default now.",
+              "title": "To"
+            },
+            "description": "End of the period, UTC, not included. Needs `from`; default now."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmUsageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/llm/usage/export": {
+      "get": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "Tasks, one row each",
+        "description": "The tasks created in the period, one row each, a page at a time.",
+        "operationId": "exportLlmUsage",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "csv"
+              ],
+              "type": "string",
+              "description": "`csv`: a file, the next cursor in `X-Next-Cursor`.",
+              "default": "json",
+              "title": "Format"
+            },
+            "description": "`csv`: a file, the next cursor in `X-Next-Cursor`."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "description": "Tasks per page.",
+              "default": 200,
+              "title": "Limit"
+            },
+            "description": "Tasks per page."
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string",
+              "description": "`asc`: oldest first. `desc`: newest first.",
+              "default": "asc",
+              "title": "Order"
+            },
+            "description": "`asc`: oldest first. `desc`: newest first."
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only these statuses; `in_progress`: queued and running.",
+              "title": "Status"
+            },
+            "description": "Only these statuses; `in_progress`: queued and running."
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default 24h.",
+              "title": "Since"
+            },
+            "description": "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default 24h."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Start of the period, UTC. Instead of `since`.",
+              "title": "From"
+            },
+            "description": "Start of the period, UTC. Instead of `since`."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "End of the period, UTC, not included. Needs `from`; default now.",
+              "title": "To"
+            },
+            "description": "End of the period, UTC, not included. Needs `from`; default now."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmUsageExport"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/llm/limits": {
+      "get": {
+        "tags": [
+          "LLM"
+        ],
+        "summary": "LLM limits and what is in use",
+        "description": "The account's limits, and what it has in use now.",
+        "operationId": "getLlmLimits",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LlmLimitsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/account/balance": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Credits available",
+        "description": "Paid credits left, credits held for running work, the month's allowance and use, what fits now.",
+        "operationId": "getBalance",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ]
+      }
+    },
+    "/v1/account/ledger": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Credit history",
+        "description": "The account's credit history, newest first: paid periods, refunds, operators' grants, charges.",
+        "operationId": "getLedger",
+        "security": [
+          {
+            "ApiKey": []
+          },
+          {
+            "BearerKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "product",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Product"
+            }
+          },
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -1136,6 +2083,65 @@
           "link"
         ],
         "title": "AiSourceResponse"
+      },
+      "BalanceResponse": {
+        "properties": {
+          "paid": {
+            "type": "integer",
+            "title": "Paid",
+            "description": "Paid credits left, not counting reserved ones; below zero after a refund."
+          },
+          "reserved": {
+            "type": "integer",
+            "title": "Reserved",
+            "description": "Held for work that has not finished."
+          },
+          "monthly_allowance": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Allowance",
+            "description": "Credits a UTC month on the free plan; null for none."
+          },
+          "month_used": {
+            "type": "integer",
+            "title": "Month Used",
+            "description": "Credits reserved or spent this UTC month, paid ones included."
+          },
+          "available": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available",
+            "description": "The largest reservation that fits now; null for an account with no cap."
+          },
+          "month_renews_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Month Renews At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paid",
+          "reserved",
+          "monthly_allowance",
+          "month_used",
+          "available",
+          "month_renews_at"
+        ],
+        "title": "BalanceResponse",
+        "description": "Credits now (design §3, new): what is left, what is held, and what can be reserved."
       },
       "ClientLimitsResponse": {
         "properties": {
@@ -1756,6 +2762,160 @@
         "type": "object",
         "title": "KnowledgeGraphResponse"
       },
+      "LedgerLineResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "plan_period",
+              "refund",
+              "manual",
+              "opening",
+              "capture",
+              "capture_reversed"
+            ],
+            "title": "Kind"
+          },
+          "delta": {
+            "type": "integer",
+            "title": "Delta",
+            "description": "Change of paid credits."
+          },
+          "credits_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Credits Used",
+            "description": "A capture: what the work cost, free credits included."
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount",
+            "description": "Money paid or returned, VAT included (plan_period, refund)."
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "sku": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sku"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref",
+            "description": "The product's id for the work, e.g. an LLM task id."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "delta",
+          "credits_used",
+          "plan",
+          "amount",
+          "currency",
+          "product",
+          "sku",
+          "ref",
+          "created_at"
+        ],
+        "title": "LedgerLineResponse",
+        "description": "One change of the account's credits: a paid period, a refund, an operator's grant, a charge."
+      },
+      "LedgerResponse": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerLineResponse"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lines",
+          "next_cursor"
+        ],
+        "title": "LedgerResponse"
+      },
       "LightSearchRequest": {
         "properties": {
           "query": {
@@ -2174,6 +3334,1119 @@
         ],
         "title": "LimitRefused",
         "description": "A `429`: which of the client's limits the request met, and when to send it again."
+      },
+      "LlmAnswer": {
+        "properties": {
+          "markdown": {
+            "type": "string",
+            "title": "Markdown"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "web_search": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Web Search"
+          }
+        },
+        "type": "object",
+        "required": [
+          "markdown",
+          "text",
+          "model",
+          "web_search"
+        ],
+        "title": "Answer"
+      },
+      "LlmBulkItem": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Prompt"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "title": "BulkItem"
+      },
+      "LlmBulkRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LlmBulkItem"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Items"
+          },
+          "deadline_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 60.0,
+            "title": "Deadline Seconds",
+            "default": 86400
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "BulkRequest"
+      },
+      "LlmBulkResponse": {
+        "properties": {
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/LlmTask"
+            },
+            "type": "array",
+            "title": "Tasks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tasks"
+        ],
+        "title": "BulkResponse"
+      },
+      "LlmConcurrency": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Unfinished (queued or running) tasks the account may have."
+          },
+          "in_flight": {
+            "type": "integer",
+            "title": "In Flight",
+            "description": "Unfinished tasks it has now."
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "in_flight"
+        ],
+        "title": "Concurrency"
+      },
+      "LlmEngineAvailability": {
+        "properties": {
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "degraded",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "price_credits": {
+            "type": "integer",
+            "title": "Price Credits"
+          },
+          "typical_seconds": {
+            "type": "integer",
+            "title": "Typical Seconds"
+          },
+          "sources": {
+            "type": "boolean",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engine",
+          "country",
+          "status",
+          "price_credits",
+          "typical_seconds",
+          "sources"
+        ],
+        "title": "EngineAvailability"
+      },
+      "LlmEngineList": {
+        "properties": {
+          "engines": {
+            "items": {
+              "$ref": "#/components/schemas/LlmEngineAvailability"
+            },
+            "type": "array",
+            "title": "Engines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "engines"
+        ],
+        "title": "EngineList"
+      },
+      "LlmEngineUsage": {
+        "properties": {
+          "tasks": {
+            "type": "integer",
+            "title": "Tasks",
+            "description": "Tasks created in the period."
+          },
+          "answers": {
+            "type": "integer",
+            "title": "Answers",
+            "description": "Completed with an answer."
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "description": "Failed or expired."
+          },
+          "cancelled": {
+            "type": "integer",
+            "title": "Cancelled"
+          },
+          "in_progress": {
+            "type": "integer",
+            "title": "In Progress",
+            "description": "Queued or running."
+          },
+          "queued": {
+            "type": "integer",
+            "title": "Queued"
+          },
+          "running": {
+            "type": "integer",
+            "title": "Running"
+          },
+          "credits": {
+            "type": "integer",
+            "title": "Credits",
+            "description": "Credits charged for them."
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tasks",
+          "answers",
+          "failed",
+          "cancelled",
+          "in_progress",
+          "queued",
+          "running",
+          "credits",
+          "engine"
+        ],
+        "title": "EngineUsage"
+      },
+      "LlmKeyUsage": {
+        "properties": {
+          "tasks": {
+            "type": "integer",
+            "title": "Tasks",
+            "description": "Tasks created in the period."
+          },
+          "answers": {
+            "type": "integer",
+            "title": "Answers",
+            "description": "Completed with an answer."
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "description": "Failed or expired."
+          },
+          "cancelled": {
+            "type": "integer",
+            "title": "Cancelled"
+          },
+          "in_progress": {
+            "type": "integer",
+            "title": "In Progress",
+            "description": "Queued or running."
+          },
+          "queued": {
+            "type": "integer",
+            "title": "Queued"
+          },
+          "running": {
+            "type": "integer",
+            "title": "Running"
+          },
+          "credits": {
+            "type": "integer",
+            "title": "Credits",
+            "description": "Credits charged for them."
+          },
+          "key_id": {
+            "type": "string",
+            "title": "Key Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tasks",
+          "answers",
+          "failed",
+          "cancelled",
+          "in_progress",
+          "queued",
+          "running",
+          "credits",
+          "key_id"
+        ],
+        "title": "KeyUsage"
+      },
+      "LlmLimitsResponse": {
+        "properties": {
+          "concurrency": {
+            "$ref": "#/components/schemas/LlmConcurrency"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/LlmRate"
+          },
+          "parallel": {
+            "$ref": "#/components/schemas/LlmParallel"
+          },
+          "bulk_max_items": {
+            "type": "integer",
+            "title": "Bulk Max Items",
+            "description": "Tasks in one bulk call."
+          },
+          "wait_max_seconds": {
+            "type": "integer",
+            "title": "Wait Max Seconds",
+            "description": "Longest `wait_seconds` of a create."
+          }
+        },
+        "type": "object",
+        "required": [
+          "concurrency",
+          "rate",
+          "parallel",
+          "bulk_max_items",
+          "wait_max_seconds"
+        ],
+        "title": "LimitsResponse"
+      },
+      "LlmParallel": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Tasks of the account that run at once; the others wait in the queue."
+          },
+          "running": {
+            "type": "integer",
+            "title": "Running",
+            "description": "Tasks running now."
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "running"
+        ],
+        "title": "Parallel"
+      },
+      "LlmRate": {
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "title": "Limit",
+            "description": "Tasks the account may submit in any 60 s."
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used",
+            "description": "Tasks it submitted in the last 60 s."
+          }
+        },
+        "type": "object",
+        "required": [
+          "limit",
+          "used"
+        ],
+        "title": "Rate"
+      },
+      "LlmReceipt": {
+        "properties": {
+          "captured_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Captured At"
+          },
+          "exit_country": {
+            "type": "string",
+            "title": "Exit Country"
+          },
+          "exit_type": {
+            "type": "string",
+            "enum": [
+              "isp",
+              "residential",
+              "mobile"
+            ],
+            "title": "Exit Type"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "retries": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "in_chat",
+                "new_session"
+              ]
+            },
+            "type": "array",
+            "title": "Retries"
+          },
+          "session_question": {
+            "type": "integer",
+            "title": "Session Question"
+          },
+          "driver": {
+            "type": "string",
+            "title": "Driver"
+          },
+          "evidence_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Sha256"
+          },
+          "evidence_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "captured_at",
+          "exit_country",
+          "exit_type",
+          "attempts",
+          "retries",
+          "session_question",
+          "driver",
+          "evidence_sha256",
+          "evidence_expires_at"
+        ],
+        "title": "Receipt"
+      },
+      "LlmSource": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "cited": {
+            "type": "boolean",
+            "title": "Cited"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "url",
+          "title",
+          "domain",
+          "cited"
+        ],
+        "title": "Source"
+      },
+      "LlmSpread": {
+        "properties": {
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          },
+          "p95": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95"
+          }
+        },
+        "type": "object",
+        "required": [
+          "median",
+          "p95"
+        ],
+        "title": "Spread"
+      },
+      "LlmTask": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "expired",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "answer",
+                  "refused",
+                  "empty",
+                  "blocked",
+                  "unavailable",
+                  "timeout",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmAnswer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/LlmSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "credits_charged": {
+            "type": "integer",
+            "title": "Credits Charged"
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmReceipt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmTaskError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "engine",
+          "country",
+          "prompt",
+          "tag",
+          "status",
+          "outcome",
+          "created_at",
+          "completed_at",
+          "answer",
+          "sources",
+          "credits_charged",
+          "receipt",
+          "error"
+        ],
+        "title": "Task"
+      },
+      "LlmTaskError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "retryable": {
+            "type": "boolean",
+            "title": "Retryable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "title": "TaskError"
+      },
+      "LlmTaskPage": {
+        "properties": {
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/LlmTask"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tasks",
+          "next_cursor"
+        ],
+        "title": "TaskPage"
+      },
+      "LlmTaskRequest": {
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Prompt"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "wait_seconds": {
+            "type": "integer",
+            "maximum": 90.0,
+            "minimum": 0.0,
+            "title": "Wait Seconds",
+            "default": 0
+          },
+          "deadline_seconds": {
+            "type": "integer",
+            "maximum": 86400.0,
+            "minimum": 60.0,
+            "title": "Deadline Seconds",
+            "default": 86400
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "prompt"
+        ],
+        "title": "TaskRequest",
+        "description": "No `country` yet: every task is asked from the engine's one country (EnginePolicy.country). An optional\nfield can be added later without breaking anyone; sending one now is refused (extra fields are)."
+      },
+      "LlmTiming": {
+        "properties": {
+          "answer_seconds": {
+            "$ref": "#/components/schemas/LlmSpread",
+            "description": "Creation to answer, over the completed tasks."
+          },
+          "queue_seconds": {
+            "$ref": "#/components/schemas/LlmSpread",
+            "description": "Creation to a worker's first claim, over the tasks claimed."
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer_seconds",
+          "queue_seconds"
+        ],
+        "title": "Timing"
+      },
+      "LlmUsageExport": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/LlmUsagePeriod"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/LlmUsageTask"
+            },
+            "type": "array",
+            "title": "Tasks"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "tasks",
+          "next_cursor"
+        ],
+        "title": "UsageExport"
+      },
+      "LlmUsagePeriod": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "title": "To"
+          },
+          "seconds": {
+            "type": "integer",
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "seconds"
+        ],
+        "title": "UsagePeriod"
+      },
+      "LlmUsageResponse": {
+        "properties": {
+          "tasks": {
+            "type": "integer",
+            "title": "Tasks",
+            "description": "Tasks created in the period."
+          },
+          "answers": {
+            "type": "integer",
+            "title": "Answers",
+            "description": "Completed with an answer."
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed",
+            "description": "Failed or expired."
+          },
+          "cancelled": {
+            "type": "integer",
+            "title": "Cancelled"
+          },
+          "in_progress": {
+            "type": "integer",
+            "title": "In Progress",
+            "description": "Queued or running."
+          },
+          "queued": {
+            "type": "integer",
+            "title": "Queued"
+          },
+          "running": {
+            "type": "integer",
+            "title": "Running"
+          },
+          "credits": {
+            "type": "integer",
+            "title": "Credits",
+            "description": "Credits charged for them."
+          },
+          "period": {
+            "$ref": "#/components/schemas/LlmUsagePeriod"
+          },
+          "success_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Success Rate",
+            "description": "answers / (answers + failed); null with neither."
+          },
+          "timing": {
+            "$ref": "#/components/schemas/LlmTiming"
+          },
+          "engines": {
+            "items": {
+              "$ref": "#/components/schemas/LlmEngineUsage"
+            },
+            "type": "array",
+            "title": "Engines"
+          },
+          "keys": {
+            "items": {
+              "$ref": "#/components/schemas/LlmKeyUsage"
+            },
+            "type": "array",
+            "title": "Keys"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tasks",
+          "answers",
+          "failed",
+          "cancelled",
+          "in_progress",
+          "queued",
+          "running",
+          "credits",
+          "period",
+          "success_rate",
+          "timing",
+          "engines",
+          "keys"
+        ],
+        "title": "UsageResponse"
+      },
+      "LlmUsageTask": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "engine": {
+            "type": "string",
+            "title": "Engine"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "key_id": {
+            "type": "string",
+            "title": "Key Id"
+          },
+          "prompt": {
+            "type": "string",
+            "title": "Prompt"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "completed",
+              "failed",
+              "expired",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Code"
+          },
+          "credits_charged": {
+            "type": "integer",
+            "title": "Credits Charged"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At",
+            "description": "A worker's first claim."
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "deadline_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Deadline At"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "queue_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Seconds",
+            "description": "Creation to the first claim; to now while queued."
+          },
+          "run_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Seconds",
+            "description": "First claim to the end; to now while not finished."
+          },
+          "total_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Seconds",
+            "description": "Creation to the end; null until finished."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "engine",
+          "country",
+          "tag",
+          "key_id",
+          "prompt",
+          "status",
+          "outcome",
+          "error_code",
+          "credits_charged",
+          "created_at",
+          "started_at",
+          "completed_at",
+          "deadline_at",
+          "attempts",
+          "queue_seconds",
+          "run_seconds",
+          "total_seconds"
+        ],
+        "title": "UsageTask"
       },
       "LocalResultResponse": {
         "properties": {
@@ -3007,7 +5280,7 @@
           "wait": {
             "type": "boolean",
             "title": "Wait",
-            "description": "Asked before Google lets the page's links through (about 150 s after the search): false answers `pending` at once, with `retry_after`; true holds the call open until then and resolves, so the call may take up to about 160 s.",
+            "description": "False (the default): the call answers at once, with the links found so far, and the rest resolve in the background; read them with `GET /v1/resolve/{id}` after `retry_after`. True: the call is held until they are resolved, for 40 s at most, and then answers what is there.",
             "default": false
           }
         },
@@ -3030,11 +5303,11 @@
             "type": "string",
             "enum": [
               "complete",
-              "partial",
-              "pending"
+              "pending",
+              "not_requested"
             ],
             "title": "Status",
-            "description": "`complete`: every link has its address, or none to find. `partial`: some ran out of time; call again after `retry_after` and only those are asked. `pending`: Google does not let the search's links through yet; nothing was asked, call again after `retry_after`."
+            "description": "`complete`: every link has its address, or none to find. `pending`: the links are queued and resolve in the background, one by one: the first in about a second, all of a page's in 40-75 s; read them with `GET /v1/resolve/{id}` after `retry_after`. `not_requested` (GET only): no `POST /v1/resolve` was made for these links."
           },
           "retry_after": {
             "anyOf": [
@@ -3046,7 +5319,7 @@
               }
             ],
             "title": "Retry After",
-            "description": "Seconds to wait before calling again."
+            "description": "Seconds to wait before reading again."
           },
           "links": {
             "items": {
@@ -3086,7 +5359,7 @@
               }
             ],
             "title": "Url",
-            "description": "Where it leads. Null when not found: for good in a `complete` answer (Google answered with something other than a site), for now in a `partial` or `pending` one."
+            "description": "Where it leads. Null when not found: for good in a `complete` answer (Google answered with something other than a site, or the link ran out of tries), for now in a `pending` one."
           }
         },
         "type": "object",
@@ -3148,7 +5421,7 @@
           "tier": {
             "type": "string",
             "title": "Tier",
-            "description": "The tier it was served on, as `/v1/limits` names it."
+            "description": "The tier it was served on, as `/v1/search/limits` names it."
           },
           "requested_at": {
             "type": "string",
@@ -3325,18 +5598,6 @@
             "type": "number",
             "title": "Total Time Taken"
           },
-          "cached": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Cached",
-            "description": "True when the answer is a search with the same parameters answered moments before, served again rather than asked of Google once more. `id` and `total_time_taken` are that search's."
-          },
           "links_pending": {
             "anyOf": [
               {
@@ -3359,7 +5620,7 @@
               }
             ],
             "title": "Resolve After",
-            "description": "Seconds after the search from which `POST /v1/resolve` answers with the addresses rather than `pending`. Present with `links_pending`."
+            "description": "Seconds after the search from which to call `POST /v1/resolve`: 0, call it at once. It asks Google for the addresses from then on and has them all in 40-75 s; `GET /v1/resolve/{id}` shows each address as it comes. Present with `links_pending`."
           }
         },
         "type": "object",
@@ -3747,7 +6008,7 @@
             },
             "type": "object",
             "title": "Tiers",
-            "description": "The same figures per tier, as `/v1/limits` names the tiers."
+            "description": "The same figures per tier, as `/v1/search/limits` names the tiers."
           },
           "keys": {
             "items": {

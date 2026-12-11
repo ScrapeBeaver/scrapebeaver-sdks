@@ -59,15 +59,16 @@ def test_usage_reaches_back_24_hours_only(client: ScrapeBeaver) -> None:
 
 
 def test_usage_export_pages_and_iterates(client: ScrapeBeaver, page: LightSearchResponse) -> None:
-    # `page` makes sure there is a search in the last hour to export.
-    first = client.usage_export(since="1h", limit=1)
-    assert len(first.searches) <= 1
+    # `page` and a second search make sure there are searches in the last 24 hours to export.
+    client.search("crm for startups", country="US")
+    first = client.usage_export(since="24h", limit=1)
+    assert len(first.searches) == 1 and first.next_cursor
     rows = []
-    for row in client.iter_usage(since="1h", page_size=2):
+    for row in client.iter_usage(since="24h", page_size=1):
         rows.append(row)
-        if len(rows) == 3:  # crosses a page boundary
+        if len(rows) == 2:  # crosses a page boundary
             break
-    assert len(rows) == 3 and all(r.query and r.requested_at for r in rows)
+    assert len(rows) == 2 and all(r.query and r.requested_at for r in rows)
 
 
 # --- Google Search ----------------------------------------------------------------------------
@@ -79,7 +80,9 @@ def test_search_is_typed_and_its_links_are_addresses(page: LightSearchResponse) 
     for result in page.organic_results:
         assert result.position >= 1 and result.title
         assert is_web_address(result.link)
-        assert urlsplit(result.link).netloc not in ("www.google.com", "google.com"), result.link
+        # Either the site's address, or Google's /goto wrapper that `resolve` turns into it.
+        host, path = urlsplit(result.link).netloc, urlsplit(result.link).path
+        assert host not in ("www.google.com", "google.com") or path == "/goto", result.link
 
 
 def test_next_page(client: ScrapeBeaver, page: LightSearchResponse) -> None:
@@ -179,3 +182,64 @@ async def test_async_client_runs_calls_at_once() -> None:
         news = await c.news("technology", country="US")
     assert isinstance(limits.enforced, bool) and usage.searches >= 0
     assert news.news_results
+
+
+def test_resolve_reads_the_links_again(client: ScrapeBeaver, page: LightSearchResponse) -> None:
+    queued = client.resolve(page)
+    again = client.resolved(page)
+    assert again.id == queued.id == page.search_metadata.id
+    assert again.status in ("complete", "pending", "not_requested")
+
+
+# LLM answers: about 4 credits (one ChatGPT answer, one Gemini task cancelled or answered)
+
+
+def test_llm_engines_and_limits(client: ScrapeBeaver) -> None:
+    engines = {e.engine for e in client.llm.engines()}
+    assert {"chatgpt", "gemini"} <= engines
+    limits = client.llm.limits()
+    assert limits.bulk_max_items >= 1 and limits.wait_max_seconds >= 30
+
+
+def test_llm_ask_returns_the_answer_with_sources(client: ScrapeBeaver) -> None:
+    task = client.llm.ask("chatgpt", "Name three popular CRM tools for small businesses.", tag="sdk-live")
+    assert task.status == "completed", (task.status, task.outcome, task.error)
+    assert task.answer and task.answer.text and task.credits_charged > 0
+    assert client.llm.get(task).id == task.id
+    found = client.llm.tasks(tag="sdk-live", limit=5)
+    assert any(t.id == task.id for t in found.tasks)
+
+
+def test_llm_create_then_cancel_charges_nothing(client: ScrapeBeaver) -> None:
+    key = str(uuid.uuid4())
+    task = client.llm.create("gemini", "What is the capital of France?", idempotency_key=key)
+    same = client.llm.create("gemini", "What is the capital of France?", idempotency_key=key)
+    assert same.id == task.id
+    try:
+        cancelled = client.llm.cancel(task)
+        assert cancelled.status == "cancelled" and cancelled.credits_charged == 0
+    except scrapebeaver.ConflictError:
+        assert client.llm.get(task).status not in ("queued", "running")  # it finished first
+
+
+def test_llm_unknown_engine_is_an_invalid_request(client: ScrapeBeaver) -> None:
+    with pytest.raises(scrapebeaver.InvalidRequestError) as e:
+        client.llm.create("no-such-engine", "hi")
+    assert e.value.code
+
+
+def test_llm_usage(client: ScrapeBeaver) -> None:
+    usage = client.llm.usage(since="7d")
+    assert usage is not None
+    export = client.llm.usage_export(since="7d", limit=2)
+    assert len(export.tasks) <= 2
+
+
+# Account: free
+
+
+def test_account_balance_and_ledger(client: ScrapeBeaver) -> None:
+    balance = client.account.balance()
+    assert balance.available >= 0 and balance.monthly_allowance >= 0
+    ledger = client.account.ledger(limit=3)
+    assert len(ledger.lines) <= 3

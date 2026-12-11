@@ -23,8 +23,6 @@ module ScrapeBeaver
 
     attr_accessor :total_time_taken
 
-    attr_accessor :cached
-
     attr_accessor :links_pending
 
     attr_accessor :resolve_after
@@ -36,7 +34,6 @@ module ScrapeBeaver
         :'status' => :'status',
         :'verdict' => :'verdict',
         :'total_time_taken' => :'total_time_taken',
-        :'cached' => :'cached',
         :'links_pending' => :'links_pending',
         :'resolve_after' => :'resolve_after'
       }
@@ -59,7 +56,6 @@ module ScrapeBeaver
         :'status' => :'String',
         :'verdict' => :'String',
         :'total_time_taken' => :'Float',
-        :'cached' => :'Boolean',
         :'links_pending' => :'Integer',
         :'resolve_after' => :'Integer'
       }
@@ -68,7 +64,6 @@ module ScrapeBeaver
     # List of attributes with nullable: true
     def self.openapi_nullable
       Set.new([
-        :'cached',
         :'links_pending',
         :'resolve_after'
       ])
@@ -112,10 +107,6 @@ module ScrapeBeaver
         self.total_time_taken = attributes[:'total_time_taken']
       else
         self.total_time_taken = nil
-      end
-
-      if attributes.key?(:'cached')
-        self.cached = attributes[:'cached']
       end
 
       if attributes.key?(:'links_pending')
@@ -211,7 +202,6 @@ module ScrapeBeaver
           status == o.status &&
           verdict == o.verdict &&
           total_time_taken == o.total_time_taken &&
-          cached == o.cached &&
           links_pending == o.links_pending &&
           resolve_after == o.resolve_after
     end
@@ -225,7 +215,7 @@ module ScrapeBeaver
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [id, status, verdict, total_time_taken, cached, links_pending, resolve_after].hash
+      [id, status, verdict, total_time_taken, links_pending, resolve_after].hash
     end
 
     # Builds the object from hash

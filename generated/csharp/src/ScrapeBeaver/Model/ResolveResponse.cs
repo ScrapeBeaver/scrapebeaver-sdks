@@ -34,7 +34,7 @@ namespace ScrapeBeaver.Model
         /// Initializes a new instance of the <see cref="ResolveResponse" /> class.
         /// </summary>
         /// <param name="id">The search&#39;s id.</param>
-        /// <param name="status">&#x60;complete&#x60;: every link has its address, or none to find. &#x60;partial&#x60;: some ran out of time; call again after &#x60;retry_after&#x60; and only those are asked. &#x60;pending&#x60;: Google does not let the search&#39;s links through yet; nothing was asked, call again after &#x60;retry_after&#x60;.</param>
+        /// <param name="status">&#x60;complete&#x60;: every link has its address, or none to find. &#x60;pending&#x60;: the links are queued and resolve in the background, one by one: the first in about a second, all of a page&#39;s in 40-75 s; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. &#x60;not_requested&#x60; (GET only): no &#x60;POST /v1/resolve&#x60; was made for these links.</param>
         /// <param name="links">links</param>
         /// <param name="retryAfter">retryAfter</param>
         [JsonConstructor]
@@ -50,9 +50,9 @@ namespace ScrapeBeaver.Model
         partial void OnCreated();
 
         /// <summary>
-        /// &#x60;complete&#x60;: every link has its address, or none to find. &#x60;partial&#x60;: some ran out of time; call again after &#x60;retry_after&#x60; and only those are asked. &#x60;pending&#x60;: Google does not let the search&#39;s links through yet; nothing was asked, call again after &#x60;retry_after&#x60;.
+        /// &#x60;complete&#x60;: every link has its address, or none to find. &#x60;pending&#x60;: the links are queued and resolve in the background, one by one: the first in about a second, all of a page&#39;s in 40-75 s; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. &#x60;not_requested&#x60; (GET only): no &#x60;POST /v1/resolve&#x60; was made for these links.
         /// </summary>
-        /// <value>&#x60;complete&#x60;: every link has its address, or none to find. &#x60;partial&#x60;: some ran out of time; call again after &#x60;retry_after&#x60; and only those are asked. &#x60;pending&#x60;: Google does not let the search&#39;s links through yet; nothing was asked, call again after &#x60;retry_after&#x60;.</value>
+        /// <value>&#x60;complete&#x60;: every link has its address, or none to find. &#x60;pending&#x60;: the links are queued and resolve in the background, one by one: the first in about a second, all of a page&#39;s in 40-75 s; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. &#x60;not_requested&#x60; (GET only): no &#x60;POST /v1/resolve&#x60; was made for these links.</value>
         public enum StatusEnum
         {
             /// <summary>
@@ -61,14 +61,14 @@ namespace ScrapeBeaver.Model
             Complete = 1,
 
             /// <summary>
-            /// Enum Partial for value: partial
-            /// </summary>
-            Partial = 2,
-
-            /// <summary>
             /// Enum Pending for value: pending
             /// </summary>
-            Pending = 3
+            Pending = 2,
+
+            /// <summary>
+            /// Enum NotRequested for value: not_requested
+            /// </summary>
+            NotRequested = 3
         }
 
         /// <summary>
@@ -82,11 +82,11 @@ namespace ScrapeBeaver.Model
             if (value.Equals("complete"))
                 return StatusEnum.Complete;
 
-            if (value.Equals("partial"))
-                return StatusEnum.Partial;
-
             if (value.Equals("pending"))
                 return StatusEnum.Pending;
+
+            if (value.Equals("not_requested"))
+                return StatusEnum.NotRequested;
 
             throw new NotImplementedException($"Could not convert value to type StatusEnum: '{value}'");
         }
@@ -101,11 +101,11 @@ namespace ScrapeBeaver.Model
             if (value.Equals("complete"))
                 return StatusEnum.Complete;
 
-            if (value.Equals("partial"))
-                return StatusEnum.Partial;
-
             if (value.Equals("pending"))
                 return StatusEnum.Pending;
+
+            if (value.Equals("not_requested"))
+                return StatusEnum.NotRequested;
 
             return null;
         }
@@ -121,19 +121,19 @@ namespace ScrapeBeaver.Model
             if (value == StatusEnum.Complete)
                 return "complete";
 
-            if (value == StatusEnum.Partial)
-                return "partial";
-
             if (value == StatusEnum.Pending)
                 return "pending";
+
+            if (value == StatusEnum.NotRequested)
+                return "not_requested";
 
             throw new NotImplementedException($"Value could not be handled: '{value}'");
         }
 
         /// <summary>
-        /// &#x60;complete&#x60;: every link has its address, or none to find. &#x60;partial&#x60;: some ran out of time; call again after &#x60;retry_after&#x60; and only those are asked. &#x60;pending&#x60;: Google does not let the search&#39;s links through yet; nothing was asked, call again after &#x60;retry_after&#x60;.
+        /// &#x60;complete&#x60;: every link has its address, or none to find. &#x60;pending&#x60;: the links are queued and resolve in the background, one by one: the first in about a second, all of a page&#39;s in 40-75 s; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. &#x60;not_requested&#x60; (GET only): no &#x60;POST /v1/resolve&#x60; was made for these links.
         /// </summary>
-        /// <value>&#x60;complete&#x60;: every link has its address, or none to find. &#x60;partial&#x60;: some ran out of time; call again after &#x60;retry_after&#x60; and only those are asked. &#x60;pending&#x60;: Google does not let the search&#39;s links through yet; nothing was asked, call again after &#x60;retry_after&#x60;.</value>
+        /// <value>&#x60;complete&#x60;: every link has its address, or none to find. &#x60;pending&#x60;: the links are queued and resolve in the background, one by one: the first in about a second, all of a page&#39;s in 40-75 s; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. &#x60;not_requested&#x60; (GET only): no &#x60;POST /v1/resolve&#x60; was made for these links.</value>
         [JsonPropertyName("status")]
         public StatusEnum Status { get; set; }
 

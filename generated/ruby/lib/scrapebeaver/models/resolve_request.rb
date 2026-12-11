@@ -21,7 +21,7 @@ module ScrapeBeaver
 
     attr_accessor :links
 
-    # Asked before Google lets the page's links through (about 150 s after the search): false answers `pending` at once, with `retry_after`; true holds the call open until then and resolves, so the call may take up to about 160 s.
+    # False (the default): the call answers at once, with the links found so far, and the rest resolve in the background; read them with `GET /v1/resolve/{id}` after `retry_after`. True: the call is held until they are resolved, for 40 s at most, and then answers what is there.
     attr_accessor :wait
 
     # Attribute mapping from ruby-style variable name to JSON key.

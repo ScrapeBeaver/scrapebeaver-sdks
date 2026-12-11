@@ -51,6 +51,61 @@ namespace ScrapeBeaver.Test.Api
         }
 
         /// <summary>
+        /// Test ExportSearchUsage
+        /// </summary>
+        [Fact (Skip = "not implemented")]
+        public async Task ExportSearchUsageAsyncTest()
+        {
+            Client.Option<string> format = default!;
+            Client.Option<string?> cursor = default!;
+            Client.Option<int> limit = default!;
+            Client.Option<string> order = default!;
+            Client.Option<string?> since = default!;
+            Client.Option<DateTime?> from = default!;
+            Client.Option<DateTime?> to = default!;
+            var response = await _instance.ExportSearchUsageAsync(format, cursor, limit, order, since, from, to);
+            var model = response.Ok();
+            Assert.IsType<ExportResponse>(model);
+        }
+
+        /// <summary>
+        /// Test GetResolvedLinks
+        /// </summary>
+        [Fact (Skip = "not implemented")]
+        public async Task GetResolvedLinksAsyncTest()
+        {
+            string searchId = default!;
+            var response = await _instance.GetResolvedLinksAsync(searchId);
+            var model = response.Ok();
+            Assert.IsType<ResolveResponse>(model);
+        }
+
+        /// <summary>
+        /// Test GetSearchLimits
+        /// </summary>
+        [Fact (Skip = "not implemented")]
+        public async Task GetSearchLimitsAsyncTest()
+        {
+            var response = await _instance.GetSearchLimitsAsync();
+            var model = response.Ok();
+            Assert.IsType<ClientLimitsResponse>(model);
+        }
+
+        /// <summary>
+        /// Test GetSearchUsage
+        /// </summary>
+        [Fact (Skip = "not implemented")]
+        public async Task GetSearchUsageAsyncTest()
+        {
+            Client.Option<string?> since = default!;
+            Client.Option<DateTime?> from = default!;
+            Client.Option<DateTime?> to = default!;
+            var response = await _instance.GetSearchUsageAsync(since, from, to);
+            var model = response.Ok();
+            Assert.IsType<UsageResponse>(model);
+        }
+
+        /// <summary>
         /// Test ResolveLinks
         /// </summary>
         [Fact (Skip = "not implemented")]

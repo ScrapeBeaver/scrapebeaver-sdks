@@ -4,6 +4,10 @@ All URIs are relative to *https://api.scrapebeaver.com*
 
 | Method | HTTP request | Description |
 | ------ | ------------ | ----------- |
+| [**export_search_usage**](SearchApi.md#export_search_usage) | **GET** /v1/search/usage/export | Searches, one row each |
+| [**get_resolved_links**](SearchApi.md#get_resolved_links) | **GET** /v1/resolve/{search_id} | Pending links resolved so far |
+| [**get_search_limits**](SearchApi.md#get_search_limits) | **GET** /v1/search/limits | Search limits and what is in use |
+| [**get_search_usage**](SearchApi.md#get_search_usage) | **GET** /v1/search/usage | Search usage over a period |
 | [**resolve_links**](SearchApi.md#resolve_links) | **POST** /v1/resolve | Resolve pending links |
 | [**search**](SearchApi.md#search) | **POST** /v1/search/light | Google Search |
 | [**search_ai_overview**](SearchApi.md#search_ai_overview) | **POST** /v1/search/ai-overview | Google AI Overview |
@@ -12,13 +16,326 @@ All URIs are relative to *https://api.scrapebeaver.com*
 | [**search_videos**](SearchApi.md#search_videos) | **POST** /v1/search/videos | Google Videos |
 
 
+## export_search_usage
+
+> <ExportResponse> export_search_usage(opts)
+
+Searches, one row each
+
+The caller's searches over a period within the last 24 hours, one row each.
+
+### Examples
+
+```ruby
+require 'time'
+require 'scrapebeaver'
+# setup authorization
+ScrapeBeaver.configure do |config|
+  # Configure API key authorization: ApiKey
+  config.api_key['X-API-Key'] = 'YOUR API KEY'
+  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
+  # config.api_key_prefix['X-API-Key'] = 'Bearer'
+
+  # Configure Bearer authorization: BearerKey
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = ScrapeBeaver::SearchApi.new
+opts = {
+  format: 'json', # String | `csv` gives a file; the next cursor is in `X-Next-Cursor`.
+  cursor: 'cursor_example', # String | 
+  limit: 56, # Integer | Searches per page.
+  order: 'asc', # String | `asc`: oldest first. `desc`: newest first.
+  since: 'since_example', # String | How far back from now, within the last 24 hours: a number and `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`.
+  from: Time.parse('2013-10-20T19:20:30+01:00'), # Time | Start of the period, UTC, ISO 8601. Instead of `since`.
+  to: Time.parse('2013-10-20T19:20:30+01:00') # Time | End of the period, UTC, not included. Needs `from`; now when left out.
+}
+
+begin
+  # Searches, one row each
+  result = api_instance.export_search_usage(opts)
+  p result
+rescue ScrapeBeaver::ApiError => e
+  puts "Error when calling SearchApi->export_search_usage: #{e}"
+end
+```
+
+#### Using the export_search_usage_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ExportResponse>, Integer, Hash)> export_search_usage_with_http_info(opts)
+
+```ruby
+begin
+  # Searches, one row each
+  data, status_code, headers = api_instance.export_search_usage_with_http_info(opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ExportResponse>
+rescue ScrapeBeaver::ApiError => e
+  puts "Error when calling SearchApi->export_search_usage_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **format** | **String** | &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. | [optional][default to &#39;json&#39;] |
+| **cursor** | **String** |  | [optional] |
+| **limit** | **Integer** | Searches per page. | [optional][default to 200] |
+| **order** | **String** | &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. | [optional][default to &#39;asc&#39;] |
+| **since** | **String** | How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. | [optional] |
+| **from** | **Time** | Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. | [optional] |
+| **to** | **Time** | End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. | [optional] |
+
+### Return type
+
+[**ExportResponse**](ExportResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_resolved_links
+
+> <ResolveResponse> get_resolved_links(search_id)
+
+Pending links resolved so far
+
+What a search's `/goto` links resolved to so far.  Reads what is there; Google is not asked. The links queued by `POST /v1/resolve`, each with its address or `null`: `pending` while some are still being resolved (read again after `retry_after`), `complete` once every one has its answer. Without a `POST /v1/resolve`, every `/goto` link of the search and `not_requested`. Free.
+
+### Examples
+
+```ruby
+require 'time'
+require 'scrapebeaver'
+# setup authorization
+ScrapeBeaver.configure do |config|
+  # Configure API key authorization: ApiKey
+  config.api_key['X-API-Key'] = 'YOUR API KEY'
+  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
+  # config.api_key_prefix['X-API-Key'] = 'Bearer'
+
+  # Configure Bearer authorization: BearerKey
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = ScrapeBeaver::SearchApi.new
+search_id = 'search_id_example' # String | 
+
+begin
+  # Pending links resolved so far
+  result = api_instance.get_resolved_links(search_id)
+  p result
+rescue ScrapeBeaver::ApiError => e
+  puts "Error when calling SearchApi->get_resolved_links: #{e}"
+end
+```
+
+#### Using the get_resolved_links_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ResolveResponse>, Integer, Hash)> get_resolved_links_with_http_info(search_id)
+
+```ruby
+begin
+  # Pending links resolved so far
+  data, status_code, headers = api_instance.get_resolved_links_with_http_info(search_id)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ResolveResponse>
+rescue ScrapeBeaver::ApiError => e
+  puts "Error when calling SearchApi->get_resolved_links_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **search_id** | **String** |  |  |
+
+### Return type
+
+[**ResolveResponse**](ResolveResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_search_limits
+
+> <ClientLimitsResponse> get_search_limits
+
+Search limits and what is in use
+
+The caller's limits and, with limits enforced, what it has in use right now: the account's, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+
+### Examples
+
+```ruby
+require 'time'
+require 'scrapebeaver'
+# setup authorization
+ScrapeBeaver.configure do |config|
+  # Configure API key authorization: ApiKey
+  config.api_key['X-API-Key'] = 'YOUR API KEY'
+  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
+  # config.api_key_prefix['X-API-Key'] = 'Bearer'
+
+  # Configure Bearer authorization: BearerKey
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = ScrapeBeaver::SearchApi.new
+
+begin
+  # Search limits and what is in use
+  result = api_instance.get_search_limits
+  p result
+rescue ScrapeBeaver::ApiError => e
+  puts "Error when calling SearchApi->get_search_limits: #{e}"
+end
+```
+
+#### Using the get_search_limits_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<ClientLimitsResponse>, Integer, Hash)> get_search_limits_with_http_info
+
+```ruby
+begin
+  # Search limits and what is in use
+  data, status_code, headers = api_instance.get_search_limits_with_http_info
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <ClientLimitsResponse>
+rescue ScrapeBeaver::ApiError => e
+  puts "Error when calling SearchApi->get_search_limits_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ClientLimitsResponse**](ClientLimitsResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
+## get_search_usage
+
+> <UsageResponse> get_search_usage(opts)
+
+Search usage over a period
+
+How much the caller's client used over a period within the last 24 hours, per tier and per key.
+
+### Examples
+
+```ruby
+require 'time'
+require 'scrapebeaver'
+# setup authorization
+ScrapeBeaver.configure do |config|
+  # Configure API key authorization: ApiKey
+  config.api_key['X-API-Key'] = 'YOUR API KEY'
+  # Uncomment the following line to set a prefix for the API key, e.g. 'Bearer' (defaults to nil)
+  # config.api_key_prefix['X-API-Key'] = 'Bearer'
+
+  # Configure Bearer authorization: BearerKey
+  config.access_token = 'YOUR_BEARER_TOKEN'
+end
+
+api_instance = ScrapeBeaver::SearchApi.new
+opts = {
+  since: 'since_example', # String | How far back from now, within the last 24 hours: a number and `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`.
+  from: Time.parse('2013-10-20T19:20:30+01:00'), # Time | Start of the period, UTC, ISO 8601. Instead of `since`.
+  to: Time.parse('2013-10-20T19:20:30+01:00') # Time | End of the period, UTC, not included. Needs `from`; now when left out.
+}
+
+begin
+  # Search usage over a period
+  result = api_instance.get_search_usage(opts)
+  p result
+rescue ScrapeBeaver::ApiError => e
+  puts "Error when calling SearchApi->get_search_usage: #{e}"
+end
+```
+
+#### Using the get_search_usage_with_http_info variant
+
+This returns an Array which contains the response data, status code and headers.
+
+> <Array(<UsageResponse>, Integer, Hash)> get_search_usage_with_http_info(opts)
+
+```ruby
+begin
+  # Search usage over a period
+  data, status_code, headers = api_instance.get_search_usage_with_http_info(opts)
+  p status_code # => 2xx
+  p headers # => { ... }
+  p data # => <UsageResponse>
+rescue ScrapeBeaver::ApiError => e
+  puts "Error when calling SearchApi->get_search_usage_with_http_info: #{e}"
+end
+```
+
+### Parameters
+
+| Name | Type | Description | Notes |
+| ---- | ---- | ----------- | ----- |
+| **since** | **String** | How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. | [optional] |
+| **from** | **Time** | Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. | [optional] |
+| **to** | **Time** | End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. | [optional] |
+
+### Return type
+
+[**UsageResponse**](UsageResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [BearerKey](../README.md#BearerKey)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+
 ## resolve_links
 
 > <ResolveResponse> resolve_links(resolve_request)
 
 Resolve pending links
 
-The addresses behind a search's `/goto` links.  Google lets a results page's `/goto` links through about 150 s after the search (the search's `search_metadata.resolve_after`). Called before, the answer is `pending` with `retry_after`, and nothing is asked; with `wait: true` the call is held open until then. Called after, each link is asked once, and the answer is `complete`, or `partial` when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search's `request_id`, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+Resolve a search's `/goto` links: queued, answered at once.  Make it right after the search (`search_metadata.resolve_after` is 0): Google holds a results page's `/goto` links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page's in 40-75 s. This call queues them and answers at once: `202` with `pending` and `retry_after`; `GET /v1/resolve/{id}` shows each address as soon as it is found. A rare link Google still holds after that is answered once its page's hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is `200` `complete`. With `wait: true` the call is held until the links are resolved, 40 s at most: usually a page's first half, the rest read with `GET`. An address found is kept with the search: a repeat of the search's `request_id` returns it too. Only links the search returned can be asked. Free: not counted as a search.
 
 ### Examples
 

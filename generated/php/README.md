@@ -63,19 +63,12 @@ $apiInstance = new ScrapeBeaver\Api\AccountApi(
     new GuzzleHttp\Client(),
     $config
 );
-$format = 'json'; // string | `csv` gives a file; the next cursor is in `X-Next-Cursor`.
-$cursor = 'cursor_example'; // string
-$limit = 200; // int | Searches per page.
-$order = 'asc'; // string | `asc`: oldest first. `desc`: newest first.
-$since = 'since_example'; // string | How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default `24h`.
-$from = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Start of the period, UTC, ISO 8601. Instead of `since`.
-$to = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | End of the period, UTC, not included. Needs `from`; now when left out.
 
 try {
-    $result = $apiInstance->exportUsage($format, $cursor, $limit, $order, $since, $from, $to);
+    $result = $apiInstance->getBalance();
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling AccountApi->exportUsage: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling AccountApi->getBalance: ', $e->getMessage(), PHP_EOL;
 }
 
 ```
@@ -86,9 +79,21 @@ All URIs are relative to *https://api.scrapebeaver.com*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-*AccountApi* | [**exportUsage**](docs/Api/AccountApi.md#exportusage) | **GET** /v1/usage/export | Searches, one row each
-*AccountApi* | [**getLimits**](docs/Api/AccountApi.md#getlimits) | **GET** /v1/limits | Limits and what is in use
-*AccountApi* | [**getUsage**](docs/Api/AccountApi.md#getusage) | **GET** /v1/usage | Usage over a period
+*AccountApi* | [**getBalance**](docs/Api/AccountApi.md#getbalance) | **GET** /v1/account/balance | Credits available
+*AccountApi* | [**getLedger**](docs/Api/AccountApi.md#getledger) | **GET** /v1/account/ledger | Credit history
+*LLMApi* | [**cancelLlmTask**](docs/Api/LLMApi.md#cancelllmtask) | **POST** /v1/llm/tasks/{task_id}/cancel | Cancel a task that has not finished
+*LLMApi* | [**createLlmTask**](docs/Api/LLMApi.md#createllmtask) | **POST** /v1/llm/{engine}/tasks | Ask one prompt to one engine
+*LLMApi* | [**createLlmTasks**](docs/Api/LLMApi.md#createllmtasks) | **POST** /v1/llm/{engine}/tasks/bulk | Submit up to 500 prompts to one engine
+*LLMApi* | [**exportLlmUsage**](docs/Api/LLMApi.md#exportllmusage) | **GET** /v1/llm/usage/export | Tasks, one row each
+*LLMApi* | [**getLlmLimits**](docs/Api/LLMApi.md#getllmlimits) | **GET** /v1/llm/limits | LLM limits and what is in use
+*LLMApi* | [**getLlmTask**](docs/Api/LLMApi.md#getllmtask) | **GET** /v1/llm/tasks/{task_id} | One task, finished or not
+*LLMApi* | [**getLlmUsage**](docs/Api/LLMApi.md#getllmusage) | **GET** /v1/llm/usage | LLM usage over a period
+*LLMApi* | [**listLlmEngines**](docs/Api/LLMApi.md#listllmengines) | **GET** /v1/llm/engines | Engines available now, with price and typical time
+*LLMApi* | [**listLlmTasks**](docs/Api/LLMApi.md#listllmtasks) | **GET** /v1/llm/tasks | Tasks, newest first
+*SearchApi* | [**exportSearchUsage**](docs/Api/SearchApi.md#exportsearchusage) | **GET** /v1/search/usage/export | Searches, one row each
+*SearchApi* | [**getResolvedLinks**](docs/Api/SearchApi.md#getresolvedlinks) | **GET** /v1/resolve/{search_id} | Pending links resolved so far
+*SearchApi* | [**getSearchLimits**](docs/Api/SearchApi.md#getsearchlimits) | **GET** /v1/search/limits | Search limits and what is in use
+*SearchApi* | [**getSearchUsage**](docs/Api/SearchApi.md#getsearchusage) | **GET** /v1/search/usage | Search usage over a period
 *SearchApi* | [**resolveLinks**](docs/Api/SearchApi.md#resolvelinks) | **POST** /v1/resolve | Resolve pending links
 *SearchApi* | [**search**](docs/Api/SearchApi.md#search) | **POST** /v1/search/light | Google Search
 *SearchApi* | [**searchAiOverview**](docs/Api/SearchApi.md#searchaioverview) | **POST** /v1/search/ai-overview | Google AI Overview
@@ -103,6 +108,7 @@ Class | Method | HTTP request | Description
 - [AiOverviewResponse](docs/Model/AiOverviewResponse.md)
 - [AiOverviewSearchResponse](docs/Model/AiOverviewSearchResponse.md)
 - [AiSourceResponse](docs/Model/AiSourceResponse.md)
+- [BalanceResponse](docs/Model/BalanceResponse.md)
 - [ClientLimitsResponse](docs/Model/ClientLimitsResponse.md)
 - [ConcurrencyNow](docs/Model/ConcurrencyNow.md)
 - [ExportResponse](docs/Model/ExportResponse.md)
@@ -114,9 +120,35 @@ Class | Method | HTTP request | Description
 - [ImagesSearchResponse](docs/Model/ImagesSearchResponse.md)
 - [KeyFigures](docs/Model/KeyFigures.md)
 - [KnowledgeGraphResponse](docs/Model/KnowledgeGraphResponse.md)
+- [LedgerLineResponse](docs/Model/LedgerLineResponse.md)
+- [LedgerResponse](docs/Model/LedgerResponse.md)
 - [LightSearchRequest](docs/Model/LightSearchRequest.md)
 - [LightSearchResponse](docs/Model/LightSearchResponse.md)
 - [LimitRefused](docs/Model/LimitRefused.md)
+- [LlmAnswer](docs/Model/LlmAnswer.md)
+- [LlmBulkItem](docs/Model/LlmBulkItem.md)
+- [LlmBulkRequest](docs/Model/LlmBulkRequest.md)
+- [LlmBulkResponse](docs/Model/LlmBulkResponse.md)
+- [LlmConcurrency](docs/Model/LlmConcurrency.md)
+- [LlmEngineAvailability](docs/Model/LlmEngineAvailability.md)
+- [LlmEngineList](docs/Model/LlmEngineList.md)
+- [LlmEngineUsage](docs/Model/LlmEngineUsage.md)
+- [LlmKeyUsage](docs/Model/LlmKeyUsage.md)
+- [LlmLimitsResponse](docs/Model/LlmLimitsResponse.md)
+- [LlmParallel](docs/Model/LlmParallel.md)
+- [LlmRate](docs/Model/LlmRate.md)
+- [LlmReceipt](docs/Model/LlmReceipt.md)
+- [LlmSource](docs/Model/LlmSource.md)
+- [LlmSpread](docs/Model/LlmSpread.md)
+- [LlmTask](docs/Model/LlmTask.md)
+- [LlmTaskError](docs/Model/LlmTaskError.md)
+- [LlmTaskPage](docs/Model/LlmTaskPage.md)
+- [LlmTaskRequest](docs/Model/LlmTaskRequest.md)
+- [LlmTiming](docs/Model/LlmTiming.md)
+- [LlmUsageExport](docs/Model/LlmUsageExport.md)
+- [LlmUsagePeriod](docs/Model/LlmUsagePeriod.md)
+- [LlmUsageResponse](docs/Model/LlmUsageResponse.md)
+- [LlmUsageTask](docs/Model/LlmUsageTask.md)
 - [LocalResultResponse](docs/Model/LocalResultResponse.md)
 - [NewsMetadata](docs/Model/NewsMetadata.md)
 - [NewsPagination](docs/Model/NewsPagination.md)

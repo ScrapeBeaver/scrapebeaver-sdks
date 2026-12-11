@@ -116,15 +116,6 @@ class SearchMetadataTest extends TestCase
     }
 
     /**
-     * Test attribute "cached"
-     */
-    public function testPropertyCached()
-    {
-        // TODO: implement
-        self::markTestIncomplete('Not implemented');
-    }
-
-    /**
      * Test attribute "links_pending"
      */
     public function testPropertyLinksPending()

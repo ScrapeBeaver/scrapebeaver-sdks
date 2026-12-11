@@ -341,7 +341,7 @@ public class UsageResponse {
   }
 
   /**
-   * The same figures per tier, as &#x60;/v1/limits&#x60; names the tiers.
+   * The same figures per tier, as &#x60;/v1/search/limits&#x60; names the tiers.
    * @return tiers
    */
   @jakarta.annotation.Nonnull

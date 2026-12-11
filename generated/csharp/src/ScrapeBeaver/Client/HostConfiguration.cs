@@ -48,6 +48,7 @@ namespace ScrapeBeaver.Client
             _jsonOptions.Converters.Add(new AiOverviewResponseJsonConverter());
             _jsonOptions.Converters.Add(new AiOverviewSearchResponseJsonConverter());
             _jsonOptions.Converters.Add(new AiSourceResponseJsonConverter());
+            _jsonOptions.Converters.Add(new BalanceResponseJsonConverter());
             _jsonOptions.Converters.Add(new ClientLimitsResponseJsonConverter());
             _jsonOptions.Converters.Add(new ConcurrencyNowJsonConverter());
             _jsonOptions.Converters.Add(new ExportResponseJsonConverter());
@@ -59,9 +60,35 @@ namespace ScrapeBeaver.Client
             _jsonOptions.Converters.Add(new ImagesSearchResponseJsonConverter());
             _jsonOptions.Converters.Add(new KeyFiguresJsonConverter());
             _jsonOptions.Converters.Add(new KnowledgeGraphResponseJsonConverter());
+            _jsonOptions.Converters.Add(new LedgerLineResponseJsonConverter());
+            _jsonOptions.Converters.Add(new LedgerResponseJsonConverter());
             _jsonOptions.Converters.Add(new LightSearchRequestJsonConverter());
             _jsonOptions.Converters.Add(new LightSearchResponseJsonConverter());
             _jsonOptions.Converters.Add(new LimitRefusedJsonConverter());
+            _jsonOptions.Converters.Add(new LlmAnswerJsonConverter());
+            _jsonOptions.Converters.Add(new LlmBulkItemJsonConverter());
+            _jsonOptions.Converters.Add(new LlmBulkRequestJsonConverter());
+            _jsonOptions.Converters.Add(new LlmBulkResponseJsonConverter());
+            _jsonOptions.Converters.Add(new LlmConcurrencyJsonConverter());
+            _jsonOptions.Converters.Add(new LlmEngineAvailabilityJsonConverter());
+            _jsonOptions.Converters.Add(new LlmEngineListJsonConverter());
+            _jsonOptions.Converters.Add(new LlmEngineUsageJsonConverter());
+            _jsonOptions.Converters.Add(new LlmKeyUsageJsonConverter());
+            _jsonOptions.Converters.Add(new LlmLimitsResponseJsonConverter());
+            _jsonOptions.Converters.Add(new LlmParallelJsonConverter());
+            _jsonOptions.Converters.Add(new LlmRateJsonConverter());
+            _jsonOptions.Converters.Add(new LlmReceiptJsonConverter());
+            _jsonOptions.Converters.Add(new LlmSourceJsonConverter());
+            _jsonOptions.Converters.Add(new LlmSpreadJsonConverter());
+            _jsonOptions.Converters.Add(new LlmTaskJsonConverter());
+            _jsonOptions.Converters.Add(new LlmTaskErrorJsonConverter());
+            _jsonOptions.Converters.Add(new LlmTaskPageJsonConverter());
+            _jsonOptions.Converters.Add(new LlmTaskRequestJsonConverter());
+            _jsonOptions.Converters.Add(new LlmTimingJsonConverter());
+            _jsonOptions.Converters.Add(new LlmUsageExportJsonConverter());
+            _jsonOptions.Converters.Add(new LlmUsagePeriodJsonConverter());
+            _jsonOptions.Converters.Add(new LlmUsageResponseJsonConverter());
+            _jsonOptions.Converters.Add(new LlmUsageTaskJsonConverter());
             _jsonOptions.Converters.Add(new LocalResultResponseJsonConverter());
             _jsonOptions.Converters.Add(new NewsMetadataJsonConverter());
             _jsonOptions.Converters.Add(new NewsPaginationJsonConverter());
@@ -99,6 +126,7 @@ namespace ScrapeBeaver.Client
             _services.AddSingleton(jsonSerializerOptionsProvider);
             _services.AddSingleton<IApiFactory, ApiFactory>();
             _services.AddSingleton<AccountApiEvents>();
+            _services.AddSingleton<LLMApiEvents>();
             _services.AddSingleton<SearchApiEvents>();
         }
 
@@ -118,6 +146,7 @@ namespace ScrapeBeaver.Client
             List<IHttpClientBuilder> builders = new List<IHttpClientBuilder>();
 
             builders.Add(_services.AddHttpClient<IAccountApi, AccountApi>(client));
+            builders.Add(_services.AddHttpClient<ILLMApi, LLMApi>(client));
             builders.Add(_services.AddHttpClient<ISearchApi, SearchApi>(client));
             
             if (builder != null)

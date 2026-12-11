@@ -19,8 +19,288 @@ module ScrapeBeaver
     def initialize(api_client = ApiClient.default)
       @api_client = api_client
     end
+    # Searches, one row each
+    # The caller's searches over a period within the last 24 hours, one row each.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (default to 'json')
+    # @option opts [String] :cursor 
+    # @option opts [Integer] :limit Searches per page. (default to 200)
+    # @option opts [String] :order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (default to 'asc')
+    # @option opts [String] :since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;.
+    # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
+    # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
+    # @return [ExportResponse]
+    def export_search_usage(opts = {})
+      data, _status_code, _headers = export_search_usage_with_http_info(opts)
+      data
+    end
+
+    # Searches, one row each
+    # The caller&#39;s searches over a period within the last 24 hours, one row each.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (default to 'json')
+    # @option opts [String] :cursor 
+    # @option opts [Integer] :limit Searches per page. (default to 200)
+    # @option opts [String] :order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (default to 'asc')
+    # @option opts [String] :since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;.
+    # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
+    # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
+    # @return [Array<(ExportResponse, Integer, Hash)>] ExportResponse data, response status code and response headers
+    def export_search_usage_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: SearchApi.export_search_usage ...'
+      end
+      allowable_values = ["json", "csv"]
+      if @api_client.config.client_side_validation && opts[:'format'] && !allowable_values.include?(opts[:'format'])
+        fail ArgumentError, "invalid value for \"format\", must be one of #{allowable_values}"
+      end
+      if @api_client.config.client_side_validation && !opts[:'limit'].nil? && opts[:'limit'] > 1000
+        fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling SearchApi.export_search_usage, must be smaller than or equal to 1000.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'limit'].nil? && opts[:'limit'] < 1
+        fail ArgumentError, 'invalid value for "opts[:"limit"]" when calling SearchApi.export_search_usage, must be greater than or equal to 1.'
+      end
+
+      allowable_values = ["asc", "desc"]
+      if @api_client.config.client_side_validation && opts[:'order'] && !allowable_values.include?(opts[:'order'])
+        fail ArgumentError, "invalid value for \"order\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/v1/search/usage/export'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'format'] = opts[:'format'] if !opts[:'format'].nil?
+      query_params[:'cursor'] = opts[:'cursor'] if !opts[:'cursor'].nil?
+      query_params[:'limit'] = opts[:'limit'] if !opts[:'limit'].nil?
+      query_params[:'order'] = opts[:'order'] if !opts[:'order'].nil?
+      query_params[:'since'] = opts[:'since'] if !opts[:'since'].nil?
+      query_params[:'from'] = opts[:'from'] if !opts[:'from'].nil?
+      query_params[:'to'] = opts[:'to'] if !opts[:'to'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ExportResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['ApiKey', 'BearerKey']
+
+      new_options = opts.merge(
+        :operation => :"SearchApi.export_search_usage",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: SearchApi#export_search_usage\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Pending links resolved so far
+    # What a search's `/goto` links resolved to so far.  Reads what is there; Google is not asked. The links queued by `POST /v1/resolve`, each with its address or `null`: `pending` while some are still being resolved (read again after `retry_after`), `complete` once every one has its answer. Without a `POST /v1/resolve`, every `/goto` link of the search and `not_requested`. Free.
+    # @param search_id [String] 
+    # @param [Hash] opts the optional parameters
+    # @return [ResolveResponse]
+    def get_resolved_links(search_id, opts = {})
+      data, _status_code, _headers = get_resolved_links_with_http_info(search_id, opts)
+      data
+    end
+
+    # Pending links resolved so far
+    # What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+    # @param search_id [String] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(ResolveResponse, Integer, Hash)>] ResolveResponse data, response status code and response headers
+    def get_resolved_links_with_http_info(search_id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: SearchApi.get_resolved_links ...'
+      end
+      # verify the required parameter 'search_id' is set
+      if @api_client.config.client_side_validation && search_id.nil?
+        fail ArgumentError, "Missing the required parameter 'search_id' when calling SearchApi.get_resolved_links"
+      end
+      # resource path
+      local_var_path = '/v1/resolve/{search_id}'.sub('{' + 'search_id' + '}', CGI.escape(search_id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ResolveResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['ApiKey', 'BearerKey']
+
+      new_options = opts.merge(
+        :operation => :"SearchApi.get_resolved_links",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: SearchApi#get_resolved_links\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Search limits and what is in use
+    # The caller's limits and, with limits enforced, what it has in use right now: the account's, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+    # @param [Hash] opts the optional parameters
+    # @return [ClientLimitsResponse]
+    def get_search_limits(opts = {})
+      data, _status_code, _headers = get_search_limits_with_http_info(opts)
+      data
+    end
+
+    # Search limits and what is in use
+    # The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(ClientLimitsResponse, Integer, Hash)>] ClientLimitsResponse data, response status code and response headers
+    def get_search_limits_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: SearchApi.get_search_limits ...'
+      end
+      # resource path
+      local_var_path = '/v1/search/limits'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'ClientLimitsResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['ApiKey', 'BearerKey']
+
+      new_options = opts.merge(
+        :operation => :"SearchApi.get_search_limits",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: SearchApi#get_search_limits\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Search usage over a period
+    # How much the caller's client used over a period within the last 24 hours, per tier and per key.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;.
+    # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
+    # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
+    # @return [UsageResponse]
+    def get_search_usage(opts = {})
+      data, _status_code, _headers = get_search_usage_with_http_info(opts)
+      data
+    end
+
+    # Search usage over a period
+    # How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :since How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;.
+    # @option opts [Time] :from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;.
+    # @option opts [Time] :to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out.
+    # @return [Array<(UsageResponse, Integer, Hash)>] UsageResponse data, response status code and response headers
+    def get_search_usage_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: SearchApi.get_search_usage ...'
+      end
+      # resource path
+      local_var_path = '/v1/search/usage'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+      query_params[:'since'] = opts[:'since'] if !opts[:'since'].nil?
+      query_params[:'from'] = opts[:'from'] if !opts[:'from'].nil?
+      query_params[:'to'] = opts[:'to'] if !opts[:'to'].nil?
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'UsageResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['ApiKey', 'BearerKey']
+
+      new_options = opts.merge(
+        :operation => :"SearchApi.get_search_usage",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: SearchApi#get_search_usage\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Resolve pending links
-    # The addresses behind a search's `/goto` links.  Google lets a results page's `/goto` links through about 150 s after the search (the search's `search_metadata.resolve_after`). Called before, the answer is `pending` with `retry_after`, and nothing is asked; with `wait: true` the call is held open until then. Called after, each link is asked once, and the answer is `complete`, or `partial` when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search's `request_id`, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+    # Resolve a search's `/goto` links: queued, answered at once.  Make it right after the search (`search_metadata.resolve_after` is 0): Google holds a results page's `/goto` links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page's in 40-75 s. This call queues them and answers at once: `202` with `pending` and `retry_after`; `GET /v1/resolve/{id}` shows each address as soon as it is found. A rare link Google still holds after that is answered once its page's hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is `200` `complete`. With `wait: true` the call is held until the links are resolved, 40 s at most: usually a page's first half, the rest read with `GET`. An address found is kept with the search: a repeat of the search's `request_id` returns it too. Only links the search returned can be asked. Free: not counted as a search.
     # @param resolve_request [ResolveRequest] 
     # @param [Hash] opts the optional parameters
     # @return [ResolveResponse]
@@ -30,7 +310,7 @@ module ScrapeBeaver
     end
 
     # Resolve pending links
-    # The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+    # Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
     # @param resolve_request [ResolveRequest] 
     # @param [Hash] opts the optional parameters
     # @return [Array<(ResolveResponse, Integer, Hash)>] ResolveResponse data, response status code and response headers

@@ -16,7 +16,8 @@ var (
 	ErrInsufficientCredits = errors.New("scrapebeaver: credits used")
 	// ErrRateLimited: 429, one of the account's limits (see APIError.Limit).
 	ErrRateLimited = errors.New("scrapebeaver: rate limited")
-	// ErrConflict: 409, the request_id was used for another request, or its first request is still running.
+	// ErrConflict: 409, the request_id or Idempotency-Key was used for another request, its first request
+	// is still running, or an LLM task that has finished was asked to cancel.
 	ErrConflict = errors.New("scrapebeaver: request_id conflict")
 	// ErrInvalidRequest: 400, 404 or 422, the request itself is wrong.
 	ErrInvalidRequest = errors.New("scrapebeaver: invalid request")
@@ -34,9 +35,11 @@ type APIError struct {
 	StatusCode int
 	// Detail is the API's message.
 	Detail string
+	// Code is the error's code where the API gives one (the LLM API: insufficient_credits, rate_limited …).
+	Code string
 	// Body is the raw answer.
 	Body []byte
-	// RequestID is the request_id the search was sent with.
+	// RequestID is the request_id the search was sent with, or the LLM task's Idempotency-Key.
 	RequestID string
 
 	// Limit is concurrency, rate or monthly (429), or credits (402).

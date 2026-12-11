@@ -258,14 +258,28 @@ func TestRetriesStopAtMaxRetries(t *testing.T) {
 	}
 }
 
-func TestResolve(t *testing.T) {
-	f, c := newFake(t, ok(`{"id":"s-1","status":"complete","retry_after":null,"links":[{"position":4,"link":"https://www.google.com/goto?url=x","url":"https://example.com"}]}`))
+func TestResolveWaitingReadsItAgainAfterRetryAfter(t *testing.T) {
+	f, c := newFake(t,
+		answer{status: 202, body: `{"id":"s-1","status":"pending","retry_after":40,"links":[]}`},
+		ok(`{"id":"s-1","status":"pending","retry_after":15,"links":[]}`),
+		ok(`{"id":"s-1","status":"complete","retry_after":null,"links":[{"position":4,"link":"https://www.google.com/goto?url=x","url":"https://example.com"}]}`))
 	res, err := c.Resolve(ctx, ResolveParams{ID: "s-1", Wait: true})
-	if err != nil || res.Links[0].URL != "https://example.com" {
+	if err != nil || res.Status != "complete" || res.Links[0].URL != "https://example.com" {
 		t.Fatal(err, res)
 	}
-	if !equalJSON(f.sent[0].body, map[string]any{"id": "s-1", "wait": true}) {
+	if !equalJSON(f.sent[0].body, map[string]any{"id": "s-1"}) {
 		t.Fatal(f.sent[0].body)
+	}
+	if len(f.sent) != 3 || f.sent[1].path != "/v1/resolve/s-1" || !equalJSON(f.waits, []time.Duration{40 * time.Second, 15 * time.Second}) {
+		t.Fatal(len(f.sent), f.sent[1].path, f.waits)
+	}
+}
+
+func TestResolveWithoutWaitingAnswersAtOnce(t *testing.T) {
+	f, c := newFake(t, answer{status: 202, body: `{"id":"s-1","status":"pending","retry_after":40,"links":[]}`})
+	res, err := c.Resolve(ctx, ResolveParams{ID: "s-1"})
+	if err != nil || res.Status != "pending" || len(f.sent) != 1 {
+		t.Fatal(err, res, len(f.sent))
 	}
 }
 
@@ -275,13 +289,13 @@ func TestIterUsageFollowsTheCursor(t *testing.T) {
 		ok(`{"period":{},"searches":[`+row+`,`+row+`],"next_cursor":"c2"}`),
 		ok(`{"period":{},"searches":[`+row+`],"next_cursor":null}`))
 	n := 0
-	for _, err := range c.IterUsage(ctx, UsageParams{Since: "7d"}) {
+	for _, err := range c.IterUsage(ctx, UsageParams{Since: "6h"}) {
 		if err != nil {
 			t.Fatal(err)
 		}
 		n++
 	}
-	if n != 3 || !strings.Contains(f.sent[1].query, "cursor=c2") || !strings.Contains(f.sent[0].query, "since=7d") {
+	if n != 3 || !strings.Contains(f.sent[1].query, "cursor=c2") || !strings.Contains(f.sent[0].query, "since=6h") {
 		t.Fatal(n, f.sent[0].query, f.sent[1].query)
 	}
 }
@@ -309,4 +323,119 @@ func equalJSON(a, b any) bool {
 	x, _ := json.Marshal(a)
 	y, _ := json.Marshal(b)
 	return string(x) == string(y)
+}
+
+const task = `{"id":"t-1","engine":"chatgpt","country":"us","prompt":"best crm","status":"queued","sources":[],"credits_charged":0}`
+const done = `{"id":"t-1","engine":"chatgpt","status":"completed","outcome":"answer",
+  "answer":{"markdown":"**HubSpot**","text":"HubSpot","model":"gpt","web_search":true},
+  "sources":[{"position":1,"url":"https://example.com","title":"CRM","domain":"example.com","cited":true}],"credits_charged":2}`
+
+func TestLLMAskCreatesWithAWaitAndReadsUntilItFinishes(t *testing.T) {
+	f, c := newFake(t, answer{status: 202, body: task}, ok(strings.Replace(task, "queued", "running", 1)), ok(done))
+	got, err := c.LLM.Ask(ctx, "chatgpt", "best crm", LLMAskParams{Tag: "crm"})
+	if err != nil || got.Status != "completed" || got.Answer.Text != "HubSpot" || !got.Sources[0].Cited {
+		t.Fatal(err, got)
+	}
+	if f.sent[0].path != "/v1/llm/chatgpt/tasks" ||
+		!equalJSON(f.sent[0].body, map[string]any{"prompt": "best crm", "tag": "crm", "wait_seconds": 90}) ||
+		len(f.sent[0].header.Get("Idempotency-Key")) != 36 {
+		t.Fatal(f.sent[0])
+	}
+	if len(f.sent) != 3 || f.sent[1].path != "/v1/llm/tasks/t-1" || f.sent[1].query != "wait_seconds=30" {
+		t.Fatal(len(f.sent), f.sent[1].path, f.sent[1].query)
+	}
+}
+
+func TestLLMCreateRetriesWithTheSameIdempotencyKey(t *testing.T) {
+	f, c := newFake(t,
+		answer{drop: true},
+		answer{status: 409, body: `{"error":{"code":"idempotency_in_progress","message":"still running","retryable":true}}`},
+		answer{status: 202, body: task})
+	if _, err := c.LLM.Create(ctx, "gemini", "best crm", LLMTaskParams{}); err != nil {
+		t.Fatal(err)
+	}
+	keys := map[string]bool{}
+	for _, s := range f.sent {
+		keys[s.header.Get("Idempotency-Key")] = true
+	}
+	if len(f.sent) != 3 || len(keys) != 1 {
+		t.Fatal(len(f.sent), keys)
+	}
+}
+
+func TestLLMErrorsInTheirOwnFormat(t *testing.T) {
+	_, c := newFake(t, answer{status: 402, body: `{"error":{"code":"insufficient_credits","message":"Not enough credits","retryable":false,"request_id":"req-9"}}`})
+	_, err := c.LLM.Create(ctx, "chatgpt", "x", LLMTaskParams{IdempotencyKey: "k"})
+	var e *APIError
+	if !errors.Is(err, ErrInsufficientCredits) || !errors.As(err, &e) || e.Code != "insufficient_credits" ||
+		e.Detail != "Not enough credits" || e.RequestID != "k" {
+		t.Fatal(err)
+	}
+}
+
+func TestLLMRateLimitIsWaitedOut(t *testing.T) {
+	f, c := newFake(t,
+		answer{status: 429, headers: map[string]string{"Retry-After": "3"}, body: `{"error":{"code":"rate_limited","message":"slow down","retryable":true}}`},
+		ok(`{"bulk_max_items":500}`))
+	got, err := c.LLM.Limits(ctx)
+	if err != nil || got.BulkMaxItems != 500 || !equalJSON(f.waits, []time.Duration{3 * time.Second}) {
+		t.Fatal(err, got, f.waits)
+	}
+}
+
+func TestLLMBulkGivesEveryPromptItsOwnKey(t *testing.T) {
+	f, c := newFake(t, answer{status: 202, body: `{"tasks":[` + task + `,` + task + `]}`})
+	tasks, err := c.LLM.Bulk(ctx, "meta_ai", []LlmBulkItem{{Prompt: "a"}, {Prompt: "b", Tag: "t", IdempotencyKey: "mine"}}, 0)
+	items := f.sent[0].body["items"].([]any)
+	first, second := items[0].(map[string]any), items[1].(map[string]any)
+	if err != nil || len(tasks) != 2 || len(first["idempotency_key"].(string)) != 36 ||
+		!equalJSON(second, map[string]any{"prompt": "b", "tag": "t", "idempotency_key": "mine"}) {
+		t.Fatal(err, tasks, items)
+	}
+}
+
+func TestLLMTasksCancelEnginesAndExport(t *testing.T) {
+	f, c := newFake(t,
+		ok(`{"tasks":[`+task+`],"next_cursor":"c2"}`),
+		ok(`{"tasks":[`+done+`],"next_cursor":null}`),
+		ok(strings.Replace(task, "queued", "cancelled", 1)),
+		ok(`{"engines":[{"engine":"chatgpt","price_credits":2}]}`),
+		ok(`{"period":{},"tasks":[],"next_cursor":null}`))
+	var statuses []string
+	for row, err := range c.LLM.IterTasks(ctx, LLMTasksParams{Tag: "crm"}) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		statuses = append(statuses, row.Status)
+	}
+	if !equalJSON(statuses, []string{"queued", "completed"}) || !strings.Contains(f.sent[1].query, "cursor=c2") {
+		t.Fatal(statuses, f.sent[1].query)
+	}
+	if got, err := c.LLM.Cancel(ctx, "t-1"); err != nil || got.Status != "cancelled" || f.sent[2].path != "/v1/llm/tasks/t-1/cancel" {
+		t.Fatal(err, got)
+	}
+	if engines, err := c.LLM.Engines(ctx); err != nil || engines[0].PriceCredits != 2 {
+		t.Fatal(err, engines)
+	}
+	if _, err := c.LLM.UsageExport(ctx, LLMUsageParams{Since: "7d", Status: []string{"completed", "failed"}}); err != nil ||
+		!strings.Contains(f.sent[4].query, "status=completed&status=failed") {
+		t.Fatal(err, f.sent[4].query)
+	}
+}
+
+func TestAccountBalanceAndLedger(t *testing.T) {
+	f, c := newFake(t, ok(`{"available":98852}`), ok(`{"lines":[{"id":"l-1","kind":"capture","product":"llm"}],"next_cursor":null}`))
+	if b, err := c.Account.Balance(ctx); err != nil || b.Available != 98852 {
+		t.Fatal(err, b)
+	}
+	var products []string
+	for line, err := range c.Account.IterLedger(ctx, LedgerParams{Product: "llm"}) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		products = append(products, line.Product)
+	}
+	if !equalJSON(products, []string{"llm"}) || f.sent[1].path != "/v1/account/ledger" || f.sent[1].query != "product=llm" {
+		t.Fatal(products, f.sent[1])
+	}
 }

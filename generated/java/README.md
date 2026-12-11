@@ -85,18 +85,11 @@ public class AccountApiExample {
         // Configure clients using the `defaultClient` object, such as
         // overriding the host and port, timeout, etc.
         AccountApi apiInstance = new AccountApi(defaultClient);
-        String format = "json"; // String | `csv` gives a file; the next cursor is in `X-Next-Cursor`.
-        String cursor = "cursor_example"; // String | 
-        Integer limit = 200; // Integer | Searches per page.
-        String order = "asc"; // String | `asc`: oldest first. `desc`: newest first.
-        String since = "since_example"; // String | How far back from now: a number and `m`, `h` or `d`, e.g. `90m`, `24h`, `7d`. Default `24h`.
-        OffsetDateTime from = OffsetDateTime.now(); // OffsetDateTime | Start of the period, UTC, ISO 8601. Instead of `since`.
-        OffsetDateTime to = OffsetDateTime.now(); // OffsetDateTime | End of the period, UTC, not included. Needs `from`; now when left out.
         try {
-            ExportResponse result = apiInstance.exportUsage(format, cursor, limit, order, since, from, to);
+            BalanceResponse result = apiInstance.getBalance();
             System.out.println(result);
         } catch (ApiException e) {
-            System.err.println("Exception when calling AccountApi#exportUsage");
+            System.err.println("Exception when calling AccountApi#getBalance");
             System.err.println("Status code: " + e.getCode());
             System.err.println("Reason: " + e.getResponseBody());
             System.err.println("Response headers: " + e.getResponseHeaders());
@@ -113,12 +106,36 @@ All URIs are relative to *https://api.scrapebeaver.com*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-*AccountApi* | [**exportUsage**](docs/AccountApi.md#exportUsage) | **GET** /v1/usage/export | Searches, one row each
-*AccountApi* | [**exportUsageWithHttpInfo**](docs/AccountApi.md#exportUsageWithHttpInfo) | **GET** /v1/usage/export | Searches, one row each
-*AccountApi* | [**getLimits**](docs/AccountApi.md#getLimits) | **GET** /v1/limits | Limits and what is in use
-*AccountApi* | [**getLimitsWithHttpInfo**](docs/AccountApi.md#getLimitsWithHttpInfo) | **GET** /v1/limits | Limits and what is in use
-*AccountApi* | [**getUsage**](docs/AccountApi.md#getUsage) | **GET** /v1/usage | Usage over a period
-*AccountApi* | [**getUsageWithHttpInfo**](docs/AccountApi.md#getUsageWithHttpInfo) | **GET** /v1/usage | Usage over a period
+*AccountApi* | [**getBalance**](docs/AccountApi.md#getBalance) | **GET** /v1/account/balance | Credits available
+*AccountApi* | [**getBalanceWithHttpInfo**](docs/AccountApi.md#getBalanceWithHttpInfo) | **GET** /v1/account/balance | Credits available
+*AccountApi* | [**getLedger**](docs/AccountApi.md#getLedger) | **GET** /v1/account/ledger | Credit history
+*AccountApi* | [**getLedgerWithHttpInfo**](docs/AccountApi.md#getLedgerWithHttpInfo) | **GET** /v1/account/ledger | Credit history
+*LlmApi* | [**cancelLlmTask**](docs/LlmApi.md#cancelLlmTask) | **POST** /v1/llm/tasks/{task_id}/cancel | Cancel a task that has not finished
+*LlmApi* | [**cancelLlmTaskWithHttpInfo**](docs/LlmApi.md#cancelLlmTaskWithHttpInfo) | **POST** /v1/llm/tasks/{task_id}/cancel | Cancel a task that has not finished
+*LlmApi* | [**createLlmTask**](docs/LlmApi.md#createLlmTask) | **POST** /v1/llm/{engine}/tasks | Ask one prompt to one engine
+*LlmApi* | [**createLlmTaskWithHttpInfo**](docs/LlmApi.md#createLlmTaskWithHttpInfo) | **POST** /v1/llm/{engine}/tasks | Ask one prompt to one engine
+*LlmApi* | [**createLlmTasks**](docs/LlmApi.md#createLlmTasks) | **POST** /v1/llm/{engine}/tasks/bulk | Submit up to 500 prompts to one engine
+*LlmApi* | [**createLlmTasksWithHttpInfo**](docs/LlmApi.md#createLlmTasksWithHttpInfo) | **POST** /v1/llm/{engine}/tasks/bulk | Submit up to 500 prompts to one engine
+*LlmApi* | [**exportLlmUsage**](docs/LlmApi.md#exportLlmUsage) | **GET** /v1/llm/usage/export | Tasks, one row each
+*LlmApi* | [**exportLlmUsageWithHttpInfo**](docs/LlmApi.md#exportLlmUsageWithHttpInfo) | **GET** /v1/llm/usage/export | Tasks, one row each
+*LlmApi* | [**getLlmLimits**](docs/LlmApi.md#getLlmLimits) | **GET** /v1/llm/limits | LLM limits and what is in use
+*LlmApi* | [**getLlmLimitsWithHttpInfo**](docs/LlmApi.md#getLlmLimitsWithHttpInfo) | **GET** /v1/llm/limits | LLM limits and what is in use
+*LlmApi* | [**getLlmTask**](docs/LlmApi.md#getLlmTask) | **GET** /v1/llm/tasks/{task_id} | One task, finished or not
+*LlmApi* | [**getLlmTaskWithHttpInfo**](docs/LlmApi.md#getLlmTaskWithHttpInfo) | **GET** /v1/llm/tasks/{task_id} | One task, finished or not
+*LlmApi* | [**getLlmUsage**](docs/LlmApi.md#getLlmUsage) | **GET** /v1/llm/usage | LLM usage over a period
+*LlmApi* | [**getLlmUsageWithHttpInfo**](docs/LlmApi.md#getLlmUsageWithHttpInfo) | **GET** /v1/llm/usage | LLM usage over a period
+*LlmApi* | [**listLlmEngines**](docs/LlmApi.md#listLlmEngines) | **GET** /v1/llm/engines | Engines available now, with price and typical time
+*LlmApi* | [**listLlmEnginesWithHttpInfo**](docs/LlmApi.md#listLlmEnginesWithHttpInfo) | **GET** /v1/llm/engines | Engines available now, with price and typical time
+*LlmApi* | [**listLlmTasks**](docs/LlmApi.md#listLlmTasks) | **GET** /v1/llm/tasks | Tasks, newest first
+*LlmApi* | [**listLlmTasksWithHttpInfo**](docs/LlmApi.md#listLlmTasksWithHttpInfo) | **GET** /v1/llm/tasks | Tasks, newest first
+*SearchApi* | [**exportSearchUsage**](docs/SearchApi.md#exportSearchUsage) | **GET** /v1/search/usage/export | Searches, one row each
+*SearchApi* | [**exportSearchUsageWithHttpInfo**](docs/SearchApi.md#exportSearchUsageWithHttpInfo) | **GET** /v1/search/usage/export | Searches, one row each
+*SearchApi* | [**getResolvedLinks**](docs/SearchApi.md#getResolvedLinks) | **GET** /v1/resolve/{search_id} | Pending links resolved so far
+*SearchApi* | [**getResolvedLinksWithHttpInfo**](docs/SearchApi.md#getResolvedLinksWithHttpInfo) | **GET** /v1/resolve/{search_id} | Pending links resolved so far
+*SearchApi* | [**getSearchLimits**](docs/SearchApi.md#getSearchLimits) | **GET** /v1/search/limits | Search limits and what is in use
+*SearchApi* | [**getSearchLimitsWithHttpInfo**](docs/SearchApi.md#getSearchLimitsWithHttpInfo) | **GET** /v1/search/limits | Search limits and what is in use
+*SearchApi* | [**getSearchUsage**](docs/SearchApi.md#getSearchUsage) | **GET** /v1/search/usage | Search usage over a period
+*SearchApi* | [**getSearchUsageWithHttpInfo**](docs/SearchApi.md#getSearchUsageWithHttpInfo) | **GET** /v1/search/usage | Search usage over a period
 *SearchApi* | [**resolveLinks**](docs/SearchApi.md#resolveLinks) | **POST** /v1/resolve | Resolve pending links
 *SearchApi* | [**resolveLinksWithHttpInfo**](docs/SearchApi.md#resolveLinksWithHttpInfo) | **POST** /v1/resolve | Resolve pending links
 *SearchApi* | [**search**](docs/SearchApi.md#search) | **POST** /v1/search/light | Google Search
@@ -140,6 +157,7 @@ Class | Method | HTTP request | Description
  - [AiOverviewResponse](docs/AiOverviewResponse.md)
  - [AiOverviewSearchResponse](docs/AiOverviewSearchResponse.md)
  - [AiSourceResponse](docs/AiSourceResponse.md)
+ - [BalanceResponse](docs/BalanceResponse.md)
  - [ClientLimitsResponse](docs/ClientLimitsResponse.md)
  - [ConcurrencyNow](docs/ConcurrencyNow.md)
  - [ExportResponse](docs/ExportResponse.md)
@@ -151,9 +169,35 @@ Class | Method | HTTP request | Description
  - [ImagesSearchResponse](docs/ImagesSearchResponse.md)
  - [KeyFigures](docs/KeyFigures.md)
  - [KnowledgeGraphResponse](docs/KnowledgeGraphResponse.md)
+ - [LedgerLineResponse](docs/LedgerLineResponse.md)
+ - [LedgerResponse](docs/LedgerResponse.md)
  - [LightSearchRequest](docs/LightSearchRequest.md)
  - [LightSearchResponse](docs/LightSearchResponse.md)
  - [LimitRefused](docs/LimitRefused.md)
+ - [LlmAnswer](docs/LlmAnswer.md)
+ - [LlmBulkItem](docs/LlmBulkItem.md)
+ - [LlmBulkRequest](docs/LlmBulkRequest.md)
+ - [LlmBulkResponse](docs/LlmBulkResponse.md)
+ - [LlmConcurrency](docs/LlmConcurrency.md)
+ - [LlmEngineAvailability](docs/LlmEngineAvailability.md)
+ - [LlmEngineList](docs/LlmEngineList.md)
+ - [LlmEngineUsage](docs/LlmEngineUsage.md)
+ - [LlmKeyUsage](docs/LlmKeyUsage.md)
+ - [LlmLimitsResponse](docs/LlmLimitsResponse.md)
+ - [LlmParallel](docs/LlmParallel.md)
+ - [LlmRate](docs/LlmRate.md)
+ - [LlmReceipt](docs/LlmReceipt.md)
+ - [LlmSource](docs/LlmSource.md)
+ - [LlmSpread](docs/LlmSpread.md)
+ - [LlmTask](docs/LlmTask.md)
+ - [LlmTaskError](docs/LlmTaskError.md)
+ - [LlmTaskPage](docs/LlmTaskPage.md)
+ - [LlmTaskRequest](docs/LlmTaskRequest.md)
+ - [LlmTiming](docs/LlmTiming.md)
+ - [LlmUsageExport](docs/LlmUsageExport.md)
+ - [LlmUsagePeriod](docs/LlmUsagePeriod.md)
+ - [LlmUsageResponse](docs/LlmUsageResponse.md)
+ - [LlmUsageTask](docs/LlmUsageTask.md)
  - [LocalResultResponse](docs/LocalResultResponse.md)
  - [NewsMetadata](docs/NewsMetadata.md)
  - [NewsPagination](docs/NewsPagination.md)

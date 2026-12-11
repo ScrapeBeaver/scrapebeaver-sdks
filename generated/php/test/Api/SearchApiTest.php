@@ -72,6 +72,54 @@ class SearchApiTest extends TestCase
     }
 
     /**
+     * Test case for exportSearchUsage
+     *
+     * Searches, one row each.
+     *
+     */
+    public function testExportSearchUsage()
+    {
+        // TODO: implement
+        self::markTestIncomplete('Not implemented');
+    }
+
+    /**
+     * Test case for getResolvedLinks
+     *
+     * Pending links resolved so far.
+     *
+     */
+    public function testGetResolvedLinks()
+    {
+        // TODO: implement
+        self::markTestIncomplete('Not implemented');
+    }
+
+    /**
+     * Test case for getSearchLimits
+     *
+     * Search limits and what is in use.
+     *
+     */
+    public function testGetSearchLimits()
+    {
+        // TODO: implement
+        self::markTestIncomplete('Not implemented');
+    }
+
+    /**
+     * Test case for getSearchUsage
+     *
+     * Search usage over a period.
+     *
+     */
+    public function testGetSearchUsage()
+    {
+        // TODO: implement
+        self::markTestIncomplete('Not implemented');
+    }
+
+    /**
      * Test case for resolveLinks
      *
      * Resolve pending links.

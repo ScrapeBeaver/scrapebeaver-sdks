@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
 
 class ScrapeBeaverError(Exception):
@@ -22,9 +22,22 @@ class ScrapeBeaverError(Exception):
 
     @property
     def detail(self) -> str | None:
+        """What the API said went wrong."""
         if isinstance(self.body, dict) and isinstance(self.body.get("detail"), str):
             return self.body["detail"]
-        return None
+        message = self._error.get("message")
+        return message if isinstance(message, str) else None
+
+    @property
+    def code(self) -> str | None:
+        """The error's code where the API gives one (the LLM API: `insufficient_credits`, `rate_limited` …)."""
+        code = self._error.get("code")
+        return code if isinstance(code, str) else None
+
+    @property
+    def _error(self) -> dict[str, Any]:
+        inner = self.body.get("error") if isinstance(self.body, dict) else None
+        return inner if isinstance(inner, dict) else {}
 
 
 class APIConnectionError(ScrapeBeaverError):
@@ -50,21 +63,32 @@ class InsufficientCreditsError(ScrapeBeaverError):
 class RateLimitError(ScrapeBeaverError):
     """429: one of the account's limits. `limit` is `concurrency`, `rate` or `monthly`."""
 
+    _LIMIT_OF_CODE: ClassVar[dict[str, str]] = {"rate_limited": "rate", "concurrency_limited": "concurrency"}
+
+    def __init__(self, message: str, *, retry_after: float | None = None, **kwargs: Any) -> None:
+        super().__init__(message, **kwargs)
+        self._retry_after_header = retry_after
+
     @property
     def limit(self) -> str | None:
-        return self.body.get("limit") if isinstance(self.body, dict) else None
+        if isinstance(self.body, dict) and isinstance(self.body.get("limit"), str):
+            return self.body["limit"]
+        return self._LIMIT_OF_CODE.get(self.code or "")
 
     @property
     def allowed(self) -> int | None:
         return self.body.get("allowed") if isinstance(self.body, dict) else None
 
     @property
-    def retry_after(self) -> int | None:
-        return self.body.get("retry_after") if isinstance(self.body, dict) else None
+    def retry_after(self) -> float | None:
+        """Seconds until the same request can be sent again."""
+        given = self.body.get("retry_after") if isinstance(self.body, dict) else None
+        return given if given is not None else self._retry_after_header
 
 
 class ConflictError(ScrapeBeaverError):
-    """409: the `request_id` was used for another request, or its first request is still running."""
+    """409: the `request_id` or `Idempotency-Key` was used for another request, its first request is
+    still running, or an LLM task that has finished was asked to cancel."""
 
 
 class InvalidRequestError(ScrapeBeaverError):
@@ -73,7 +97,10 @@ class InvalidRequestError(ScrapeBeaverError):
     @property
     def errors(self) -> list[Any]:
         detail = self.body.get("detail") if isinstance(self.body, dict) else None
-        return detail if isinstance(detail, list) else []
+        if isinstance(detail, list):
+            return detail
+        details = self._error.get("details")
+        return details if isinstance(details, list) else []
 
 
 class SearchFailedError(ScrapeBeaverError):

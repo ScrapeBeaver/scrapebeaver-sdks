@@ -388,14 +388,17 @@ paths:
   /v1/resolve:
     post:
       description: |-
-        The addresses behind a search's `/goto` links.
+        Resolve a search's `/goto` links: queued, answered at once.
 
-        Google lets a results page's `/goto` links through about 150 s after the search (the search's
-        `search_metadata.resolve_after`). Called before, the answer is `pending` with `retry_after`, and nothing is
-        asked; with `wait: true` the call is held open until then. Called after, each link is asked once, and the answer
-        is `complete`, or `partial` when some ran out of time. An address found is kept with the search: a later call,
-        and a repeat of the search's `request_id`, return it without asking Google again. Only links the search returned
-        can be asked. Free: not counted as a search.
+        Make it right after the search (`search_metadata.resolve_after` is 0): Google holds a results page's `/goto`
+        links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of
+        a page's in 40-75 s. This call queues them and answers at once: `202` with `pending` and `retry_after`;
+        `GET /v1/resolve/{id}` shows each address as soon as it is found. A rare link Google still holds after that is
+        answered once its page's hold is over, ~150 s after the search. Links already resolved are answered with their
+        address, and a call for only those is `200` `complete`. With `wait: true` the call is held until the links are
+        resolved, 40 s at most: usually a page's first half, the rest read with `GET`. An
+        address found is kept with the search: a repeat of the search's `request_id` returns it too. Only links the
+        search returned can be asked. Free: not counted as a search.
       operationId: resolveLinks
       requestBody:
         content:
@@ -410,11 +413,19 @@ paths:
               schema:
                 $ref: "#/components/schemas/ResolveResponse"
           description: Successful Response
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResolveResponse"
+          description: "Queued: `pending`, the links resolve in the background."
         "404":
-          description: No search with this `id`.
+          description: No search with this `id` for this key's client.
         "410":
           description: "The search ran too long ago (24 h by default): its links are\
             \ no longer resolved."
+        "503":
+          description: Links cannot be resolved on this service right now.
         "422":
           description: "A link the search did not return, more than 50 links, or a\
             \ body that is not valid."
@@ -424,22 +435,64 @@ paths:
               schema:
                 $ref: "#/components/schemas/LimitRefused"
           description: Too many `/v1/resolve` calls at once or a minute.
-        "503":
-          description: Links cannot be resolved on this service right now.
       security:
       - ApiKey: []
       - BearerKey: []
       summary: Resolve pending links
       tags:
       - Search
-  /v1/usage:
+  /v1/resolve/{search_id}:
+    get:
+      description: |-
+        What a search's `/goto` links resolved to so far.
+
+        Reads what is there; Google is not asked. The links queued by `POST /v1/resolve`, each with its address or
+        `null`: `pending` while some are still being resolved (read again after `retry_after`), `complete` once every
+        one has its answer. Without a `POST /v1/resolve`, every `/goto` link of the search and `not_requested`. Free.
+      operationId: getResolvedLinks
+      parameters:
+      - explode: false
+        in: path
+        name: search_id
+        required: true
+        schema:
+          title: Search Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResolveResponse"
+          description: Successful Response
+        "404":
+          description: No search with this `id` for this key's client.
+        "410":
+          description: "The search ran too long ago (24 h by default): its links are\
+            \ no longer resolved."
+        "503":
+          description: Links cannot be resolved on this service right now.
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Pending links resolved so far
+      tags:
+      - Search
+  /v1/search/usage:
     get:
       description: "How much the caller's client used over a period within the last\
         \ 24 hours, per tier and per key."
-      operationId: getUsage
+      operationId: getSearchUsage
       parameters:
-      - description: "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`,\
-          \ `24h`, `7d`. Default `24h`."
+      - description: "How far back from now, within the last 24 hours: a number and\
+          \ `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`."
         explode: true
         in: query
         name: since
@@ -485,14 +538,14 @@ paths:
       security:
       - ApiKey: []
       - BearerKey: []
-      summary: Usage over a period
+      summary: Search usage over a period
       tags:
-      - Account
-  /v1/usage/export:
+      - Search
+  /v1/search/usage/export:
     get:
       description: "The caller's searches over a period within the last 24 hours,\
         \ one row each."
-      operationId: exportUsage
+      operationId: exportSearchUsage
       parameters:
       - description: '`csv` gives a file; the next cursor is in `X-Next-Cursor`.'
         explode: true
@@ -543,8 +596,8 @@ paths:
           title: Order
           type: string
         style: form
-      - description: "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`,\
-          \ `24h`, `7d`. Default `24h`."
+      - description: "How far back from now, within the last 24 hours: a number and\
+          \ `m` or `h`, e.g. `90m`, `6h`, `24h`. Default `24h`."
         explode: true
         in: query
         name: since
@@ -592,8 +645,8 @@ paths:
       - BearerKey: []
       summary: "Searches, one row each"
       tags:
-      - Account
-  /v1/limits:
+      - Search
+  /v1/search/limits:
     get:
       description: |-
         The caller's limits and, with limits enforced, what it has in use right now: the account's, which every
@@ -601,7 +654,7 @@ paths:
 
         Not a search: it is not counted and changes nothing. While limits are not enforced the live
         numbers are null, as they are when the limit store does not answer.
-      operationId: getLimits
+      operationId: getSearchLimits
       responses:
         "200":
           content:
@@ -612,7 +665,536 @@ paths:
       security:
       - ApiKey: []
       - BearerKey: []
-      summary: Limits and what is in use
+      summary: Search limits and what is in use
+      tags:
+      - Search
+  /v1/llm/{engine}/tasks:
+    post:
+      operationId: createLlmTask
+      parameters:
+      - explode: false
+        in: path
+        name: engine
+        required: true
+        schema:
+          title: Engine
+          type: string
+        style: simple
+      - explode: false
+        in: header
+        name: Idempotency-Key
+        required: false
+        schema:
+          maxLength: 200
+          minLength: 1
+          nullable: true
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LlmTaskRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmTask"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Ask one prompt to one engine
+      tags:
+      - LLM
+  /v1/llm/{engine}/tasks/bulk:
+    post:
+      operationId: createLlmTasks
+      parameters:
+      - explode: false
+        in: path
+        name: engine
+        required: true
+        schema:
+          title: Engine
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LlmBulkRequest"
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmBulkResponse"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Submit up to 500 prompts to one engine
+      tags:
+      - LLM
+  /v1/llm/tasks:
+    get:
+      operationId: listLlmTasks
+      parameters:
+      - explode: true
+        in: query
+        name: engine
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: tag
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 500
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmTaskPage"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: "Tasks, newest first"
+      tags:
+      - LLM
+  /v1/llm/tasks/{task_id}:
+    get:
+      operationId: getLlmTask
+      parameters:
+      - explode: false
+        in: path
+        name: task_id
+        required: true
+        schema:
+          title: Task Id
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: wait_seconds
+        required: false
+        schema:
+          default: 0
+          maximum: 30
+          minimum: 0
+          title: Wait Seconds
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmTask"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: "One task, finished or not"
+      tags:
+      - LLM
+  /v1/llm/tasks/{task_id}/cancel:
+    post:
+      operationId: cancelLlmTask
+      parameters:
+      - explode: false
+        in: path
+        name: task_id
+        required: true
+        schema:
+          title: Task Id
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmTask"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Cancel a task that has not finished
+      tags:
+      - LLM
+  /v1/llm/engines:
+    get:
+      operationId: listLlmEngines
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmEngineList"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: "Engines available now, with price and typical time"
+      tags:
+      - LLM
+  /v1/llm/usage:
+    get:
+      description: "Tasks created in the period, in total, per engine and per key."
+      operationId: getLlmUsage
+      parameters:
+      - description: "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`,\
+          \ `24h`, `7d`. Default 24h."
+        explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - description: "Start of the period, UTC. Instead of `since`."
+        explode: true
+        in: query
+        name: from
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: "End of the period, UTC, not included. Needs `from`; default\
+          \ now."
+        explode: true
+        in: query
+        name: to
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmUsageResponse"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: LLM usage over a period
+      tags:
+      - LLM
+  /v1/llm/usage/export:
+    get:
+      description: "The tasks created in the period, one row each, a page at a time."
+      operationId: exportLlmUsage
+      parameters:
+      - description: "`csv`: a file, the next cursor in `X-Next-Cursor`."
+        explode: true
+        in: query
+        name: format
+        required: false
+        schema:
+          default: json
+          description: "`csv`: a file, the next cursor in `X-Next-Cursor`."
+          enum:
+          - json
+          - csv
+          title: Format
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - description: Tasks per page.
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 200
+          description: Tasks per page.
+          maximum: 1000
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      - description: "`asc`: oldest first. `desc`: newest first."
+        explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          default: asc
+          description: "`asc`: oldest first. `desc`: newest first."
+          enum:
+          - asc
+          - desc
+          title: Order
+          type: string
+        style: form
+      - description: "Only these statuses; `in_progress`: queued and running."
+        explode: true
+        in: query
+        name: status
+        required: false
+        schema:
+          items:
+            nullable: true
+            type: string
+          nullable: true
+          type: array
+        style: form
+      - description: "How far back from now: a number and `m`, `h` or `d`, e.g. `90m`,\
+          \ `24h`, `7d`. Default 24h."
+        explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          nullable: true
+          type: string
+        style: form
+      - description: "Start of the period, UTC. Instead of `since`."
+        explode: true
+        in: query
+        name: from
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - description: "End of the period, UTC, not included. Needs `from`; default\
+          \ now."
+        explode: true
+        in: query
+        name: to
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmUsageExport"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: "Tasks, one row each"
+      tags:
+      - LLM
+  /v1/llm/limits:
+    get:
+      description: "The account's limits, and what it has in use now."
+      operationId: getLlmLimits
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LlmLimitsResponse"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: LLM limits and what is in use
+      tags:
+      - LLM
+  /v1/account/balance:
+    get:
+      description: "Paid credits left, credits held for running work, the month's\
+        \ allowance and use, what fits now."
+      operationId: getBalance
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BalanceResponse"
+          description: Successful Response
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Credits available
+      tags:
+      - Account
+  /v1/account/ledger:
+    get:
+      description: "The account's credit history, newest first: paid periods, refunds,\
+        \ operators' grants, charges."
+      operationId: getLedger
+      parameters:
+      - explode: true
+        in: query
+        name: product
+        required: false
+        schema:
+          maxLength: 50
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: since
+        required: false
+        schema:
+          format: date-time
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          maxLength: 20
+          nullable: true
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 100
+          maximum: 500
+          minimum: 1
+          title: Limit
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LedgerResponse"
+          description: Successful Response
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HTTPValidationError"
+          description: Validation Error
+      security:
+      - ApiKey: []
+      - BearerKey: []
+      summary: Credit history
       tags:
       - Account
 components:
@@ -753,7 +1335,6 @@ components:
           via: via
         search_metadata:
           verdict: verdict
-          cached: true
           links_pending: 6
           id: id
           total_time_taken: 0.8008281904610115
@@ -810,6 +1391,48 @@ components:
       - link
       - title
       title: AiSourceResponse
+    BalanceResponse:
+      description: "Credits now (design §3, new): what is left, what is held, and\
+        \ what can be reserved."
+      example:
+        month_used: 5
+        monthly_allowance: 1
+        reserved: 6
+        paid: 0
+        available: 5
+        month_renews_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        paid:
+          description: "Paid credits left, not counting reserved ones; below zero\
+            \ after a refund."
+          title: Paid
+          type: integer
+        reserved:
+          description: Held for work that has not finished.
+          title: Reserved
+          type: integer
+        monthly_allowance:
+          nullable: true
+          type: integer
+        month_used:
+          description: "Credits reserved or spent this UTC month, paid ones included."
+          title: Month Used
+          type: integer
+        available:
+          nullable: true
+          type: integer
+        month_renews_at:
+          format: date-time
+          title: Month Renews At
+          type: string
+      required:
+      - available
+      - month_renews_at
+      - month_used
+      - monthly_allowance
+      - paid
+      - reserved
+      title: BalanceResponse
     ClientLimitsResponse:
       description: "A client's limits. With limits enforced, also what it has in use\
         \ at this moment."
@@ -1291,6 +1914,115 @@ components:
           nullable: true
           type: string
       title: KnowledgeGraphResponse
+    LedgerLineResponse:
+      description: "One change of the account's credits: a paid period, a refund,\
+        \ an operator's grant, a charge."
+      example:
+        amount: amount
+        product: product
+        ref: ref
+        kind: plan_period
+        delta: 0
+        created_at: 2000-01-23T04:56:07.000+00:00
+        currency: currency
+        id: id
+        sku: sku
+        plan: plan
+        credits_used: 6
+      properties:
+        id:
+          title: Id
+          type: string
+        kind:
+          enum:
+          - plan_period
+          - refund
+          - manual
+          - opening
+          - capture
+          - capture_reversed
+          title: Kind
+          type: string
+        delta:
+          description: Change of paid credits.
+          title: Delta
+          type: integer
+        credits_used:
+          nullable: true
+          type: integer
+        plan:
+          nullable: true
+          type: string
+        amount:
+          nullable: true
+          type: string
+        currency:
+          nullable: true
+          type: string
+        product:
+          nullable: true
+          type: string
+        sku:
+          nullable: true
+          type: string
+        ref:
+          nullable: true
+          type: string
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+      required:
+      - amount
+      - created_at
+      - credits_used
+      - currency
+      - delta
+      - id
+      - kind
+      - plan
+      - product
+      - ref
+      - sku
+      title: LedgerLineResponse
+    LedgerResponse:
+      example:
+        next_cursor: next_cursor
+        lines:
+        - amount: amount
+          product: product
+          ref: ref
+          kind: plan_period
+          delta: 0
+          created_at: 2000-01-23T04:56:07.000+00:00
+          currency: currency
+          id: id
+          sku: sku
+          plan: plan
+          credits_used: 6
+        - amount: amount
+          product: product
+          ref: ref
+          kind: plan_period
+          delta: 0
+          created_at: 2000-01-23T04:56:07.000+00:00
+          currency: currency
+          id: id
+          sku: sku
+          plan: plan
+          credits_used: 6
+      properties:
+        lines:
+          items:
+            $ref: "#/components/schemas/LedgerLineResponse"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      required:
+      - lines
+      - next_cursor
+      title: LedgerResponse
     LightSearchRequest:
       description: "What `/v1/search/light` takes: the shared body, and several pages\
         \ of a search in one call."
@@ -1477,7 +2209,6 @@ components:
           link: link
         search_metadata:
           verdict: verdict
-          cached: true
           links_pending: 6
           id: id
           total_time_taken: 0.8008281904610115
@@ -1584,7 +2315,6 @@ components:
             link: link
           search_metadata:
             verdict: verdict
-            cached: true
             links_pending: 6
             id: id
             total_time_taken: 0.8008281904610115
@@ -1705,7 +2435,6 @@ components:
             link: link
           search_metadata:
             verdict: verdict
-            cached: true
             links_pending: 6
             id: id
             total_time_taken: 0.8008281904610115
@@ -1894,6 +2623,1149 @@ components:
       - limit
       - retry_after
       title: LimitRefused
+    LlmAnswer:
+      example:
+        web_search: true
+        markdown: markdown
+        model: model
+        text: text
+      properties:
+        markdown:
+          title: Markdown
+          type: string
+        text:
+          title: Text
+          type: string
+        model:
+          nullable: true
+          type: string
+        web_search:
+          nullable: true
+          type: boolean
+      required:
+      - markdown
+      - model
+      - text
+      - web_search
+      title: Answer
+    LlmBulkItem:
+      additionalProperties: false
+      example:
+        idempotency_key: idempotency_key
+        tag: tag
+        prompt: prompt
+      properties:
+        prompt:
+          maxLength: 4000
+          minLength: 1
+          title: Prompt
+          type: string
+        tag:
+          maxLength: 255
+          nullable: true
+          type: string
+        idempotency_key:
+          maxLength: 200
+          minLength: 1
+          nullable: true
+          type: string
+      required:
+      - prompt
+      title: BulkItem
+    LlmBulkRequest:
+      additionalProperties: false
+      example:
+        deadline_seconds: 6974
+        items:
+        - idempotency_key: idempotency_key
+          tag: tag
+          prompt: prompt
+        - idempotency_key: idempotency_key
+          tag: tag
+          prompt: prompt
+        - idempotency_key: idempotency_key
+          tag: tag
+          prompt: prompt
+        - idempotency_key: idempotency_key
+          tag: tag
+          prompt: prompt
+        - idempotency_key: idempotency_key
+          tag: tag
+          prompt: prompt
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/LlmBulkItem"
+          maxItems: 500
+          minItems: 1
+          type: array
+        deadline_seconds:
+          default: 86400
+          maximum: 86400.0
+          minimum: 60.0
+          title: Deadline Seconds
+          type: integer
+      required:
+      - items
+      title: BulkRequest
+    LlmBulkResponse:
+      example:
+        tasks:
+        - country: country
+          sources:
+          - domain: domain
+            cited: true
+            position: 0
+            title: title
+            url: url
+          - domain: domain
+            cited: true
+            position: 0
+            title: title
+            url: url
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          error:
+            retryable: true
+            code: code
+            message: message
+          completed_at: 2000-01-23T04:56:07.000+00:00
+          answer:
+            web_search: true
+            markdown: markdown
+            model: model
+            text: text
+          engine: engine
+          receipt:
+            retries:
+            - in_chat
+            - in_chat
+            driver: driver
+            exit_type: isp
+            exit_country: exit_country
+            evidence_sha256: evidence_sha256
+            captured_at: 2000-01-23T04:56:07.000+00:00
+            session_question: 5
+            evidence_expires_at: 2000-01-23T04:56:07.000+00:00
+            attempts: 1
+          id: id
+          tag: tag
+          prompt: prompt
+          outcome: answer
+          status: queued
+        - country: country
+          sources:
+          - domain: domain
+            cited: true
+            position: 0
+            title: title
+            url: url
+          - domain: domain
+            cited: true
+            position: 0
+            title: title
+            url: url
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          error:
+            retryable: true
+            code: code
+            message: message
+          completed_at: 2000-01-23T04:56:07.000+00:00
+          answer:
+            web_search: true
+            markdown: markdown
+            model: model
+            text: text
+          engine: engine
+          receipt:
+            retries:
+            - in_chat
+            - in_chat
+            driver: driver
+            exit_type: isp
+            exit_country: exit_country
+            evidence_sha256: evidence_sha256
+            captured_at: 2000-01-23T04:56:07.000+00:00
+            session_question: 5
+            evidence_expires_at: 2000-01-23T04:56:07.000+00:00
+            attempts: 1
+          id: id
+          tag: tag
+          prompt: prompt
+          outcome: answer
+          status: queued
+      properties:
+        tasks:
+          items:
+            $ref: "#/components/schemas/LlmTask"
+          type: array
+      required:
+      - tasks
+      title: BulkResponse
+    LlmConcurrency:
+      example:
+        limit: 0
+        in_flight: 6
+      properties:
+        limit:
+          description: Unfinished (queued or running) tasks the account may have.
+          title: Limit
+          type: integer
+        in_flight:
+          description: Unfinished tasks it has now.
+          title: In Flight
+          type: integer
+      required:
+      - in_flight
+      - limit
+      title: Concurrency
+    LlmEngineAvailability:
+      example:
+        typical_seconds: 6
+        country: country
+        sources: true
+        engine: engine
+        price_credits: 0
+        status: available
+      properties:
+        engine:
+          title: Engine
+          type: string
+        country:
+          title: Country
+          type: string
+        status:
+          enum:
+          - available
+          - degraded
+          - unavailable
+          title: Status
+          type: string
+        price_credits:
+          title: Price Credits
+          type: integer
+        typical_seconds:
+          title: Typical Seconds
+          type: integer
+        sources:
+          title: Sources
+          type: boolean
+      required:
+      - country
+      - engine
+      - price_credits
+      - sources
+      - status
+      - typical_seconds
+      title: EngineAvailability
+    LlmEngineList:
+      example:
+        engines:
+        - typical_seconds: 6
+          country: country
+          sources: true
+          engine: engine
+          price_credits: 0
+          status: available
+        - typical_seconds: 6
+          country: country
+          sources: true
+          engine: engine
+          price_credits: 0
+          status: available
+      properties:
+        engines:
+          items:
+            $ref: "#/components/schemas/LlmEngineAvailability"
+          type: array
+      required:
+      - engines
+      title: EngineList
+    LlmEngineUsage:
+      example:
+        running: 4
+        in_progress: 7
+        credits: 5
+        engine: engine
+        queued: 1
+        answers: 1
+        cancelled: 6
+        failed: 1
+        tasks: 1
+      properties:
+        tasks:
+          description: Tasks created in the period.
+          title: Tasks
+          type: integer
+        answers:
+          description: Completed with an answer.
+          title: Answers
+          type: integer
+        failed:
+          description: Failed or expired.
+          title: Failed
+          type: integer
+        cancelled:
+          title: Cancelled
+          type: integer
+        in_progress:
+          description: Queued or running.
+          title: In Progress
+          type: integer
+        queued:
+          title: Queued
+          type: integer
+        running:
+          title: Running
+          type: integer
+        credits:
+          description: Credits charged for them.
+          title: Credits
+          type: integer
+        engine:
+          title: Engine
+          type: string
+      required:
+      - answers
+      - cancelled
+      - credits
+      - engine
+      - failed
+      - in_progress
+      - queued
+      - running
+      - tasks
+      title: EngineUsage
+    LlmKeyUsage:
+      example:
+        running: 3
+        in_progress: 9
+        credits: 6
+        key_id: key_id
+        queued: 6
+        answers: 9
+        cancelled: 8
+        failed: 6
+        tasks: 9
+      properties:
+        tasks:
+          description: Tasks created in the period.
+          title: Tasks
+          type: integer
+        answers:
+          description: Completed with an answer.
+          title: Answers
+          type: integer
+        failed:
+          description: Failed or expired.
+          title: Failed
+          type: integer
+        cancelled:
+          title: Cancelled
+          type: integer
+        in_progress:
+          description: Queued or running.
+          title: In Progress
+          type: integer
+        queued:
+          title: Queued
+          type: integer
+        running:
+          title: Running
+          type: integer
+        credits:
+          description: Credits charged for them.
+          title: Credits
+          type: integer
+        key_id:
+          title: Key Id
+          type: string
+      required:
+      - answers
+      - cancelled
+      - credits
+      - failed
+      - in_progress
+      - key_id
+      - queued
+      - running
+      - tasks
+      title: KeyUsage
+    LlmLimitsResponse:
+      example:
+        wait_max_seconds: 9
+        rate:
+          limit: 1
+          used: 5
+        parallel:
+          running: 2
+          limit: 5
+        bulk_max_items: 7
+        concurrency:
+          limit: 0
+          in_flight: 6
+      properties:
+        concurrency:
+          $ref: "#/components/schemas/LlmConcurrency"
+        rate:
+          $ref: "#/components/schemas/LlmRate"
+        parallel:
+          $ref: "#/components/schemas/LlmParallel"
+        bulk_max_items:
+          description: Tasks in one bulk call.
+          title: Bulk Max Items
+          type: integer
+        wait_max_seconds:
+          description: Longest `wait_seconds` of a create.
+          title: Wait Max Seconds
+          type: integer
+      required:
+      - bulk_max_items
+      - concurrency
+      - parallel
+      - rate
+      - wait_max_seconds
+      title: LimitsResponse
+    LlmParallel:
+      example:
+        running: 2
+        limit: 5
+      properties:
+        limit:
+          description: Tasks of the account that run at once; the others wait in the
+            queue.
+          title: Limit
+          type: integer
+        running:
+          description: Tasks running now.
+          title: Running
+          type: integer
+      required:
+      - limit
+      - running
+      title: Parallel
+    LlmRate:
+      example:
+        limit: 1
+        used: 5
+      properties:
+        limit:
+          description: Tasks the account may submit in any 60 s.
+          title: Limit
+          type: integer
+        used:
+          description: Tasks it submitted in the last 60 s.
+          title: Used
+          type: integer
+      required:
+      - limit
+      - used
+      title: Rate
+    LlmReceipt:
+      example:
+        retries:
+        - in_chat
+        - in_chat
+        driver: driver
+        exit_type: isp
+        exit_country: exit_country
+        evidence_sha256: evidence_sha256
+        captured_at: 2000-01-23T04:56:07.000+00:00
+        session_question: 5
+        evidence_expires_at: 2000-01-23T04:56:07.000+00:00
+        attempts: 1
+      properties:
+        captured_at:
+          format: date-time
+          title: Captured At
+          type: string
+        exit_country:
+          title: Exit Country
+          type: string
+        exit_type:
+          enum:
+          - isp
+          - residential
+          - mobile
+          title: Exit Type
+          type: string
+        attempts:
+          title: Attempts
+          type: integer
+        retries:
+          items:
+            enum:
+            - in_chat
+            - new_session
+            type: string
+          type: array
+        session_question:
+          title: Session Question
+          type: integer
+        driver:
+          title: Driver
+          type: string
+        evidence_sha256:
+          nullable: true
+          type: string
+        evidence_expires_at:
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - attempts
+      - captured_at
+      - driver
+      - evidence_expires_at
+      - evidence_sha256
+      - exit_country
+      - exit_type
+      - retries
+      - session_question
+      title: Receipt
+    LlmSource:
+      example:
+        domain: domain
+        cited: true
+        position: 0
+        title: title
+        url: url
+      properties:
+        position:
+          title: Position
+          type: integer
+        url:
+          title: Url
+          type: string
+        title:
+          nullable: true
+          type: string
+        domain:
+          title: Domain
+          type: string
+        cited:
+          title: Cited
+          type: boolean
+      required:
+      - cited
+      - domain
+      - position
+      - title
+      - url
+      title: Source
+    LlmSpread:
+      example:
+        median: 4.145608029883936
+        p95: 7.386281948385884
+      properties:
+        median:
+          nullable: true
+          type: number
+        p95:
+          nullable: true
+          type: number
+      required:
+      - median
+      - p95
+      title: Spread
+    LlmTask:
+      example:
+        country: country
+        sources:
+        - domain: domain
+          cited: true
+          position: 0
+          title: title
+          url: url
+        - domain: domain
+          cited: true
+          position: 0
+          title: title
+          url: url
+        credits_charged: 6
+        created_at: 2000-01-23T04:56:07.000+00:00
+        error:
+          retryable: true
+          code: code
+          message: message
+        completed_at: 2000-01-23T04:56:07.000+00:00
+        answer:
+          web_search: true
+          markdown: markdown
+          model: model
+          text: text
+        engine: engine
+        receipt:
+          retries:
+          - in_chat
+          - in_chat
+          driver: driver
+          exit_type: isp
+          exit_country: exit_country
+          evidence_sha256: evidence_sha256
+          captured_at: 2000-01-23T04:56:07.000+00:00
+          session_question: 5
+          evidence_expires_at: 2000-01-23T04:56:07.000+00:00
+          attempts: 1
+        id: id
+        tag: tag
+        prompt: prompt
+        outcome: answer
+        status: queued
+      properties:
+        id:
+          title: Id
+          type: string
+        engine:
+          title: Engine
+          type: string
+        country:
+          title: Country
+          type: string
+        prompt:
+          title: Prompt
+          type: string
+        tag:
+          nullable: true
+          type: string
+        status:
+          enum:
+          - queued
+          - running
+          - completed
+          - failed
+          - expired
+          - cancelled
+          title: Status
+          type: string
+        outcome:
+          enum:
+          - answer
+          - refused
+          - empty
+          - blocked
+          - unavailable
+          - timeout
+          - error
+          nullable: true
+          type: string
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        completed_at:
+          format: date-time
+          nullable: true
+          type: string
+        answer:
+          $ref: "#/components/schemas/LlmAnswer"
+        sources:
+          items:
+            $ref: "#/components/schemas/LlmSource"
+          type: array
+        credits_charged:
+          title: Credits Charged
+          type: integer
+        receipt:
+          $ref: "#/components/schemas/LlmReceipt"
+        error:
+          $ref: "#/components/schemas/LlmTaskError"
+      required:
+      - answer
+      - completed_at
+      - country
+      - created_at
+      - credits_charged
+      - engine
+      - error
+      - id
+      - outcome
+      - prompt
+      - receipt
+      - sources
+      - status
+      - tag
+      title: Task
+    LlmTaskError:
+      example:
+        retryable: true
+        code: code
+        message: message
+      properties:
+        code:
+          title: Code
+          type: string
+        message:
+          title: Message
+          type: string
+        retryable:
+          title: Retryable
+          type: boolean
+      required:
+      - code
+      - message
+      - retryable
+      title: TaskError
+    LlmTaskPage:
+      example:
+        next_cursor: next_cursor
+        tasks:
+        - country: country
+          sources:
+          - domain: domain
+            cited: true
+            position: 0
+            title: title
+            url: url
+          - domain: domain
+            cited: true
+            position: 0
+            title: title
+            url: url
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          error:
+            retryable: true
+            code: code
+            message: message
+          completed_at: 2000-01-23T04:56:07.000+00:00
+          answer:
+            web_search: true
+            markdown: markdown
+            model: model
+            text: text
+          engine: engine
+          receipt:
+            retries:
+            - in_chat
+            - in_chat
+            driver: driver
+            exit_type: isp
+            exit_country: exit_country
+            evidence_sha256: evidence_sha256
+            captured_at: 2000-01-23T04:56:07.000+00:00
+            session_question: 5
+            evidence_expires_at: 2000-01-23T04:56:07.000+00:00
+            attempts: 1
+          id: id
+          tag: tag
+          prompt: prompt
+          outcome: answer
+          status: queued
+        - country: country
+          sources:
+          - domain: domain
+            cited: true
+            position: 0
+            title: title
+            url: url
+          - domain: domain
+            cited: true
+            position: 0
+            title: title
+            url: url
+          credits_charged: 6
+          created_at: 2000-01-23T04:56:07.000+00:00
+          error:
+            retryable: true
+            code: code
+            message: message
+          completed_at: 2000-01-23T04:56:07.000+00:00
+          answer:
+            web_search: true
+            markdown: markdown
+            model: model
+            text: text
+          engine: engine
+          receipt:
+            retries:
+            - in_chat
+            - in_chat
+            driver: driver
+            exit_type: isp
+            exit_country: exit_country
+            evidence_sha256: evidence_sha256
+            captured_at: 2000-01-23T04:56:07.000+00:00
+            session_question: 5
+            evidence_expires_at: 2000-01-23T04:56:07.000+00:00
+            attempts: 1
+          id: id
+          tag: tag
+          prompt: prompt
+          outcome: answer
+          status: queued
+      properties:
+        tasks:
+          items:
+            $ref: "#/components/schemas/LlmTask"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      required:
+      - next_cursor
+      - tasks
+      title: TaskPage
+    LlmTaskRequest:
+      additionalProperties: false
+      description: |-
+        No `country` yet: every task is asked from the engine's one country (EnginePolicy.country). An optional
+        field can be added later without breaking anyone; sending one now is refused (extra fields are).
+      example:
+        deadline_seconds: 52101
+        tag: tag
+        prompt: prompt
+        wait_seconds: 7
+      properties:
+        prompt:
+          maxLength: 4000
+          minLength: 1
+          title: Prompt
+          type: string
+        tag:
+          maxLength: 255
+          nullable: true
+          type: string
+        wait_seconds:
+          default: 0
+          maximum: 90.0
+          minimum: 0.0
+          title: Wait Seconds
+          type: integer
+        deadline_seconds:
+          default: 86400
+          maximum: 86400.0
+          minimum: 60.0
+          title: Deadline Seconds
+          type: integer
+      required:
+      - prompt
+      title: TaskRequest
+    LlmTiming:
+      example:
+        answer_seconds:
+          median: 4.145608029883936
+          p95: 7.386281948385884
+        queue_seconds:
+          median: 4.145608029883936
+          p95: 7.386281948385884
+      properties:
+        answer_seconds:
+          $ref: "#/components/schemas/LlmSpread"
+        queue_seconds:
+          $ref: "#/components/schemas/LlmSpread"
+      required:
+      - answer_seconds
+      - queue_seconds
+      title: Timing
+    LlmUsageExport:
+      example:
+        period:
+          seconds: 3
+          from: 2000-01-23T04:56:07.000+00:00
+          to: 2000-01-23T04:56:07.000+00:00
+        next_cursor: next_cursor
+        tasks:
+        - country: country
+          deadline_at: 2000-01-23T04:56:07.000+00:00
+          key_id: key_id
+          run_seconds: 5.962133916683182
+          credits_charged: 0
+          created_at: 2000-01-23T04:56:07.000+00:00
+          completed_at: 2000-01-23T04:56:07.000+00:00
+          total_seconds: 5.637376656633329
+          engine: engine
+          started_at: 2000-01-23T04:56:07.000+00:00
+          error_code: error_code
+          id: id
+          tag: tag
+          prompt: prompt
+          outcome: outcome
+          status: queued
+          attempts: 6
+          queue_seconds: 1.4658129805029452
+        - country: country
+          deadline_at: 2000-01-23T04:56:07.000+00:00
+          key_id: key_id
+          run_seconds: 5.962133916683182
+          credits_charged: 0
+          created_at: 2000-01-23T04:56:07.000+00:00
+          completed_at: 2000-01-23T04:56:07.000+00:00
+          total_seconds: 5.637376656633329
+          engine: engine
+          started_at: 2000-01-23T04:56:07.000+00:00
+          error_code: error_code
+          id: id
+          tag: tag
+          prompt: prompt
+          outcome: outcome
+          status: queued
+          attempts: 6
+          queue_seconds: 1.4658129805029452
+      properties:
+        period:
+          $ref: "#/components/schemas/LlmUsagePeriod"
+        tasks:
+          items:
+            $ref: "#/components/schemas/LlmUsageTask"
+          type: array
+        next_cursor:
+          nullable: true
+          type: string
+      required:
+      - next_cursor
+      - period
+      - tasks
+      title: UsageExport
+    LlmUsagePeriod:
+      example:
+        seconds: 3
+        from: 2000-01-23T04:56:07.000+00:00
+        to: 2000-01-23T04:56:07.000+00:00
+      properties:
+        from:
+          format: date-time
+          title: From
+          type: string
+        to:
+          format: date-time
+          title: To
+          type: string
+        seconds:
+          title: Seconds
+          type: integer
+      required:
+      - from
+      - seconds
+      - to
+      title: UsagePeriod
+    LlmUsageResponse:
+      example:
+        period:
+          seconds: 3
+          from: 2000-01-23T04:56:07.000+00:00
+          to: 2000-01-23T04:56:07.000+00:00
+        timing:
+          answer_seconds:
+            median: 4.145608029883936
+            p95: 7.386281948385884
+          queue_seconds:
+            median: 4.145608029883936
+            p95: 7.386281948385884
+        keys:
+        - running: 3
+          in_progress: 9
+          credits: 6
+          key_id: key_id
+          queued: 6
+          answers: 9
+          cancelled: 8
+          failed: 6
+          tasks: 9
+        - running: 3
+          in_progress: 9
+          credits: 6
+          key_id: key_id
+          queued: 6
+          answers: 9
+          cancelled: 8
+          failed: 6
+          tasks: 9
+        queued: 2
+        answers: 6
+        failed: 1
+        running: 7
+        in_progress: 5
+        credits: 9
+        engines:
+        - running: 4
+          in_progress: 7
+          credits: 5
+          engine: engine
+          queued: 1
+          answers: 1
+          cancelled: 6
+          failed: 1
+          tasks: 1
+        - running: 4
+          in_progress: 7
+          credits: 5
+          engine: engine
+          queued: 1
+          answers: 1
+          cancelled: 6
+          failed: 1
+          tasks: 1
+        cancelled: 5
+        success_rate: 2.027123023002322
+        tasks: 0
+      properties:
+        tasks:
+          description: Tasks created in the period.
+          title: Tasks
+          type: integer
+        answers:
+          description: Completed with an answer.
+          title: Answers
+          type: integer
+        failed:
+          description: Failed or expired.
+          title: Failed
+          type: integer
+        cancelled:
+          title: Cancelled
+          type: integer
+        in_progress:
+          description: Queued or running.
+          title: In Progress
+          type: integer
+        queued:
+          title: Queued
+          type: integer
+        running:
+          title: Running
+          type: integer
+        credits:
+          description: Credits charged for them.
+          title: Credits
+          type: integer
+        period:
+          $ref: "#/components/schemas/LlmUsagePeriod"
+        success_rate:
+          nullable: true
+          type: number
+        timing:
+          $ref: "#/components/schemas/LlmTiming"
+        engines:
+          items:
+            $ref: "#/components/schemas/LlmEngineUsage"
+          type: array
+        keys:
+          items:
+            $ref: "#/components/schemas/LlmKeyUsage"
+          type: array
+      required:
+      - answers
+      - cancelled
+      - credits
+      - engines
+      - failed
+      - in_progress
+      - keys
+      - period
+      - queued
+      - running
+      - success_rate
+      - tasks
+      - timing
+      title: UsageResponse
+    LlmUsageTask:
+      example:
+        country: country
+        deadline_at: 2000-01-23T04:56:07.000+00:00
+        key_id: key_id
+        run_seconds: 5.962133916683182
+        credits_charged: 0
+        created_at: 2000-01-23T04:56:07.000+00:00
+        completed_at: 2000-01-23T04:56:07.000+00:00
+        total_seconds: 5.637376656633329
+        engine: engine
+        started_at: 2000-01-23T04:56:07.000+00:00
+        error_code: error_code
+        id: id
+        tag: tag
+        prompt: prompt
+        outcome: outcome
+        status: queued
+        attempts: 6
+        queue_seconds: 1.4658129805029452
+      properties:
+        id:
+          title: Id
+          type: string
+        engine:
+          title: Engine
+          type: string
+        country:
+          title: Country
+          type: string
+        tag:
+          nullable: true
+          type: string
+        key_id:
+          title: Key Id
+          type: string
+        prompt:
+          title: Prompt
+          type: string
+        status:
+          enum:
+          - queued
+          - running
+          - completed
+          - failed
+          - expired
+          - cancelled
+          title: Status
+          type: string
+        outcome:
+          nullable: true
+          type: string
+        error_code:
+          nullable: true
+          type: string
+        credits_charged:
+          title: Credits Charged
+          type: integer
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        started_at:
+          format: date-time
+          nullable: true
+          type: string
+        completed_at:
+          format: date-time
+          nullable: true
+          type: string
+        deadline_at:
+          format: date-time
+          title: Deadline At
+          type: string
+        attempts:
+          title: Attempts
+          type: integer
+        queue_seconds:
+          nullable: true
+          type: number
+        run_seconds:
+          nullable: true
+          type: number
+        total_seconds:
+          nullable: true
+          type: number
+      required:
+      - attempts
+      - completed_at
+      - country
+      - created_at
+      - credits_charged
+      - deadline_at
+      - engine
+      - error_code
+      - id
+      - key_id
+      - outcome
+      - prompt
+      - queue_seconds
+      - run_seconds
+      - started_at
+      - status
+      - tag
+      - total_seconds
+      title: UsageTask
     LocalResultResponse:
       example:
         hours: hours
@@ -2445,10 +4317,10 @@ components:
           type: array
         wait:
           default: false
-          description: "Asked before Google lets the page's links through (about 150\
-            \ s after the search): false answers `pending` at once, with `retry_after`;\
-            \ true holds the call open until then and resolves, so the call may take\
-            \ up to about 160 s."
+          description: "False (the default): the call answers at once, with the links\
+            \ found so far, and the rest resolve in the background; read them with\
+            \ `GET /v1/resolve/{id}` after `retry_after`. True: the call is held until\
+            \ they are resolved, for 40 s at most, and then answers what is there."
           title: Wait
           type: boolean
       required:
@@ -2472,14 +4344,15 @@ components:
           title: Id
           type: string
         status:
-          description: "`complete`: every link has its address, or none to find. `partial`:\
-            \ some ran out of time; call again after `retry_after` and only those\
-            \ are asked. `pending`: Google does not let the search's links through\
-            \ yet; nothing was asked, call again after `retry_after`."
+          description: "`complete`: every link has its address, or none to find. `pending`:\
+            \ the links are queued and resolve in the background, one by one: the\
+            \ first in about a second, all of a page's in 40-75 s; read them with\
+            \ `GET /v1/resolve/{id}` after `retry_after`. `not_requested` (GET only):\
+            \ no `POST /v1/resolve` was made for these links."
           enum:
           - complete
-          - partial
           - pending
+          - not_requested
           title: Status
           type: string
         retry_after:
@@ -2554,7 +4427,7 @@ components:
           nullable: true
           type: string
         tier:
-          description: "The tier it was served on, as `/v1/limits` names it."
+          description: "The tier it was served on, as `/v1/search/limits` names it."
           title: Tier
           type: string
         requested_at:
@@ -2642,7 +4515,6 @@ components:
     SearchMetadata:
       example:
         verdict: verdict
-        cached: true
         links_pending: 6
         id: id
         total_time_taken: 0.8008281904610115
@@ -2661,9 +4533,6 @@ components:
         total_time_taken:
           title: Total Time Taken
           type: number
-        cached:
-          nullable: true
-          type: boolean
         links_pending:
           nullable: true
           type: integer
@@ -2779,7 +4648,6 @@ components:
           link: link
         search_metadata:
           verdict: verdict
-          cached: true
           links_pending: 6
           id: id
           total_time_taken: 0.8008281904610115
@@ -3050,7 +4918,8 @@ components:
         tiers:
           additionalProperties:
             $ref: "#/components/schemas/Figures"
-          description: "The same figures per tier, as `/v1/limits` names the tiers."
+          description: "The same figures per tier, as `/v1/search/limits` names the\
+            \ tiers."
           title: Tiers
         keys:
           description: The same figures per key of the client; an idle key has zeros.

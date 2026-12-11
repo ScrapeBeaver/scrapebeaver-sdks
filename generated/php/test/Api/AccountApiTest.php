@@ -72,36 +72,24 @@ class AccountApiTest extends TestCase
     }
 
     /**
-     * Test case for exportUsage
+     * Test case for getBalance
      *
-     * Searches, one row each.
+     * Credits available.
      *
      */
-    public function testExportUsage()
+    public function testGetBalance()
     {
         // TODO: implement
         self::markTestIncomplete('Not implemented');
     }
 
     /**
-     * Test case for getLimits
+     * Test case for getLedger
      *
-     * Limits and what is in use.
-     *
-     */
-    public function testGetLimits()
-    {
-        // TODO: implement
-        self::markTestIncomplete('Not implemented');
-    }
-
-    /**
-     * Test case for getUsage
-     *
-     * Usage over a period.
+     * Credit history.
      *
      */
-    public function testGetUsage()
+    public function testGetLedger()
     {
         // TODO: implement
         self::markTestIncomplete('Not implemented');

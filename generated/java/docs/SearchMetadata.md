@@ -11,7 +11,6 @@
 |**status** | **String** |  |  |
 |**verdict** | **String** |  |  |
 |**totalTimeTaken** | **BigDecimal** |  |  |
-|**cached** | **Boolean** |  |  [optional] |
 |**linksPending** | **Integer** |  |  [optional] |
 |**resolveAfter** | **Integer** |  |  [optional] |
 

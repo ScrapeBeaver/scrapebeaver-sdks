@@ -621,7 +621,7 @@ class Search implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets tier
      *
-     * @param string $tier The tier it was served on, as `/v1/limits` names it.
+     * @param string $tier The tier it was served on, as `/v1/search/limits` names it.
      *
      * @return self
      */

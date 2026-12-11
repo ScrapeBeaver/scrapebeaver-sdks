@@ -41,7 +41,7 @@ module ScrapeBeaver
     # Requests, successes and credits per product, for the days the journal still holds: an older day is kept per tier only.
     attr_accessor :products
 
-    # The same figures per tier, as `/v1/limits` names the tiers.
+    # The same figures per tier, as `/v1/search/limits` names the tiers.
     attr_accessor :tiers
 
     # The same figures per key of the client; an idle key has zeros.

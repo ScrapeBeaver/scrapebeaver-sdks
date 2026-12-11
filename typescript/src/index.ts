@@ -1,4 +1,4 @@
-export { ScrapeBeaver, DEFAULT_BASE_URL } from './client.js';
+export { ScrapeBeaver, LLM, Account, DEFAULT_BASE_URL } from './client.js';
 export type {
   ClientOptions,
   RequestOptions,
@@ -13,6 +13,16 @@ export type {
   PeriodParams,
   ExportParams,
   HtmlPage,
+  SearchRef,
+  LlmTaskParams,
+  LlmCreateParams,
+  LlmAskParams,
+  LlmBulkParams,
+  LlmStatus,
+  LlmTasksParams,
+  LlmPeriodParams,
+  LlmExportParams,
+  LedgerParams,
 } from './client.js';
 export * from './errors.js';
 export type * from './schema.js';

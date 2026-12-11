@@ -35,7 +35,7 @@ namespace ScrapeBeaver.Model
         /// </summary>
         /// <param name="id">The search&#39;s &#x60;search_metadata.id&#x60;.</param>
         /// <param name="links">links</param>
-        /// <param name="wait">Asked before Google lets the page&#39;s links through (about 150 s after the search): false answers &#x60;pending&#x60; at once, with &#x60;retry_after&#x60;; true holds the call open until then and resolves, so the call may take up to about 160 s. (default to false)</param>
+        /// <param name="wait">False (the default): the call answers at once, with the links found so far, and the rest resolve in the background; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. True: the call is held until they are resolved, for 40 s at most, and then answers what is there. (default to false)</param>
         [JsonConstructor]
         public ResolveRequest(string id, Option<List<string>?> links = default, Option<bool?> wait = default)
         {
@@ -75,9 +75,9 @@ namespace ScrapeBeaver.Model
         public Option<bool?> WaitOption { get; private set; }
 
         /// <summary>
-        /// Asked before Google lets the page&#39;s links through (about 150 s after the search): false answers &#x60;pending&#x60; at once, with &#x60;retry_after&#x60;; true holds the call open until then and resolves, so the call may take up to about 160 s.
+        /// False (the default): the call answers at once, with the links found so far, and the rest resolve in the background; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. True: the call is held until they are resolved, for 40 s at most, and then answers what is there.
         /// </summary>
-        /// <value>Asked before Google lets the page&#39;s links through (about 150 s after the search): false answers &#x60;pending&#x60; at once, with &#x60;retry_after&#x60;; true holds the call open until then and resolves, so the call may take up to about 160 s.</value>
+        /// <value>False (the default): the call answers at once, with the links found so far, and the rest resolve in the background; read them with &#x60;GET /v1/resolve/{id}&#x60; after &#x60;retry_after&#x60;. True: the call is held until they are resolved, for 40 s at most, and then answers what is there.</value>
         [JsonPropertyName("wait")]
         public bool? Wait { get { return this.WaitOption; } set { this.WaitOption = new(value); } }
 

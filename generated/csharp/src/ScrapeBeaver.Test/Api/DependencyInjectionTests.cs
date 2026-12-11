@@ -85,6 +85,9 @@ namespace ScrapeBeaver.Test.Api
             var accountApi = _hostUsingConfigureWithAClient.Services.GetRequiredService<IAccountApi>();
             Assert.True(accountApi.HttpClient.BaseAddress != null);
 
+            var lLMApi = _hostUsingConfigureWithAClient.Services.GetRequiredService<ILLMApi>();
+            Assert.True(lLMApi.HttpClient.BaseAddress != null);
+
             var searchApi = _hostUsingConfigureWithAClient.Services.GetRequiredService<ISearchApi>();
             Assert.True(searchApi.HttpClient.BaseAddress != null);
         }
@@ -97,6 +100,9 @@ namespace ScrapeBeaver.Test.Api
         {
             var accountApi = _hostUsingConfigureWithoutAClient.Services.GetRequiredService<IAccountApi>();
             Assert.True(accountApi.HttpClient.BaseAddress != null);
+
+            var lLMApi = _hostUsingConfigureWithoutAClient.Services.GetRequiredService<ILLMApi>();
+            Assert.True(lLMApi.HttpClient.BaseAddress != null);
 
             var searchApi = _hostUsingConfigureWithoutAClient.Services.GetRequiredService<ISearchApi>();
             Assert.True(searchApi.HttpClient.BaseAddress != null);
@@ -111,6 +117,9 @@ namespace ScrapeBeaver.Test.Api
             var accountApi = _hostUsingAddWithAClient.Services.GetRequiredService<IAccountApi>();
             Assert.True(accountApi.HttpClient.BaseAddress != null);
             
+            var lLMApi = _hostUsingAddWithAClient.Services.GetRequiredService<ILLMApi>();
+            Assert.True(lLMApi.HttpClient.BaseAddress != null);
+            
             var searchApi = _hostUsingAddWithAClient.Services.GetRequiredService<ISearchApi>();
             Assert.True(searchApi.HttpClient.BaseAddress != null);
         }
@@ -123,6 +132,9 @@ namespace ScrapeBeaver.Test.Api
         {
             var accountApi = _hostUsingAddWithoutAClient.Services.GetRequiredService<IAccountApi>();
             Assert.True(accountApi.HttpClient.BaseAddress != null);
+
+            var lLMApi = _hostUsingAddWithoutAClient.Services.GetRequiredService<ILLMApi>();
+            Assert.True(lLMApi.HttpClient.BaseAddress != null);
 
             var searchApi = _hostUsingAddWithoutAClient.Services.GetRequiredService<ISearchApi>();
             Assert.True(searchApi.HttpClient.BaseAddress != null);

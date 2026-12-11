@@ -14,11 +14,10 @@
 package com.scrapebeaver.api;
 
 import com.scrapebeaver.ApiException;
-import com.scrapebeaver.model.ClientLimitsResponse;
-import com.scrapebeaver.model.ExportResponse;
+import com.scrapebeaver.model.BalanceResponse;
 import com.scrapebeaver.model.HTTPValidationError;
+import com.scrapebeaver.model.LedgerResponse;
 import java.time.OffsetDateTime;
-import com.scrapebeaver.model.UsageResponse;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
@@ -39,59 +38,37 @@ public class AccountApiTest {
 
     
     /**
-     * Searches, one row each
+     * Credits available
      *
-     * The caller&#39;s searches over a period within the last 24 hours, one row each.
+     * Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
      *
      * @throws ApiException
      *          if the Api call fails
      */
     @Test
-    public void exportUsageTest() throws ApiException {
-        String format = null;
+    public void getBalanceTest() throws ApiException {
+        BalanceResponse response = 
+        api.getBalance();
+        
+        // TODO: test validations
+    }
+    
+    /**
+     * Credit history
+     *
+     * The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void getLedgerTest() throws ApiException {
+        String product = null;
+        OffsetDateTime since = null;
         String cursor = null;
         Integer limit = null;
-        String order = null;
-        String since = null;
-        OffsetDateTime from = null;
-        OffsetDateTime to = null;
-        ExportResponse response = 
-        api.exportUsage(format, cursor, limit, order, since, from, to);
-        
-        // TODO: test validations
-    }
-    
-    /**
-     * Limits and what is in use
-     *
-     * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-     *
-     * @throws ApiException
-     *          if the Api call fails
-     */
-    @Test
-    public void getLimitsTest() throws ApiException {
-        ClientLimitsResponse response = 
-        api.getLimits();
-        
-        // TODO: test validations
-    }
-    
-    /**
-     * Usage over a period
-     *
-     * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-     *
-     * @throws ApiException
-     *          if the Api call fails
-     */
-    @Test
-    public void getUsageTest() throws ApiException {
-        String since = null;
-        OffsetDateTime from = null;
-        OffsetDateTime to = null;
-        UsageResponse response = 
-        api.getUsage(since, from, to);
+        LedgerResponse response = 
+        api.getLedger(product, since, cursor, limit);
         
         // TODO: test validations
     }

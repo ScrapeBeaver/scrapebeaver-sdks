@@ -247,8 +247,8 @@ class ResolveResponse implements ModelInterface, ArrayAccess, \JsonSerializable
     }
 
     public const STATUS_COMPLETE = 'complete';
-    public const STATUS_PARTIAL = 'partial';
     public const STATUS_PENDING = 'pending';
+    public const STATUS_NOT_REQUESTED = 'not_requested';
 
     /**
      * Gets allowable values of the enum
@@ -259,8 +259,8 @@ class ResolveResponse implements ModelInterface, ArrayAccess, \JsonSerializable
     {
         return [
             self::STATUS_COMPLETE,
-            self::STATUS_PARTIAL,
             self::STATUS_PENDING,
+            self::STATUS_NOT_REQUESTED,
         ];
     }
 
@@ -385,7 +385,7 @@ class ResolveResponse implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets status
      *
-     * @param string $status `complete`: every link has its address, or none to find. `partial`: some ran out of time; call again after `retry_after` and only those are asked. `pending`: Google does not let the search's links through yet; nothing was asked, call again after `retry_after`.
+     * @param string $status `complete`: every link has its address, or none to find. `pending`: the links are queued and resolve in the background, one by one: the first in about a second, all of a page's in 40-75 s; read them with `GET /v1/resolve/{id}` after `retry_after`. `not_requested` (GET only): no `POST /v1/resolve` was made for these links.
      *
      * @return self
      */

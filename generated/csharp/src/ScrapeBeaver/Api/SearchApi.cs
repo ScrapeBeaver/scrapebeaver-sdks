@@ -36,10 +36,116 @@ namespace ScrapeBeaver.Api
         SearchApiEvents Events { get; }
 
         /// <summary>
+        /// Searches, one row each
+        /// </summary>
+        /// <remarks>
+        /// The caller&#39;s searches over a period within the last 24 hours, one row each.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="format">&#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)</param>
+        /// <param name="cursor"> (optional)</param>
+        /// <param name="limit">Searches per page. (optional, default to 200)</param>
+        /// <param name="order">&#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)</param>
+        /// <param name="since">How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)</param>
+        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
+        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IExportSearchUsageApiResponse"/>&gt;</returns>
+        Task<IExportSearchUsageApiResponse> ExportSearchUsageAsync(Option<string> format = default, Option<string?> cursor = default, Option<int> limit = default, Option<string> order = default, Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Searches, one row each
+        /// </summary>
+        /// <remarks>
+        /// The caller&#39;s searches over a period within the last 24 hours, one row each.
+        /// </remarks>
+        /// <param name="format">&#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)</param>
+        /// <param name="cursor"> (optional)</param>
+        /// <param name="limit">Searches per page. (optional, default to 200)</param>
+        /// <param name="order">&#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)</param>
+        /// <param name="since">How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)</param>
+        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
+        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IExportSearchUsageApiResponse"/>?&gt;</returns>
+        Task<IExportSearchUsageApiResponse?> ExportSearchUsageOrDefaultAsync(Option<string> format = default, Option<string?> cursor = default, Option<int> limit = default, Option<string> order = default, Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Pending links resolved so far
+        /// </summary>
+        /// <remarks>
+        /// What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="searchId"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetResolvedLinksApiResponse"/>&gt;</returns>
+        Task<IGetResolvedLinksApiResponse> GetResolvedLinksAsync(string searchId, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Pending links resolved so far
+        /// </summary>
+        /// <remarks>
+        /// What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+        /// </remarks>
+        /// <param name="searchId"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetResolvedLinksApiResponse"/>?&gt;</returns>
+        Task<IGetResolvedLinksApiResponse?> GetResolvedLinksOrDefaultAsync(string searchId, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Search limits and what is in use
+        /// </summary>
+        /// <remarks>
+        /// The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetSearchLimitsApiResponse"/>&gt;</returns>
+        Task<IGetSearchLimitsApiResponse> GetSearchLimitsAsync(System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Search limits and what is in use
+        /// </summary>
+        /// <remarks>
+        /// The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+        /// </remarks>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetSearchLimitsApiResponse"/>?&gt;</returns>
+        Task<IGetSearchLimitsApiResponse?> GetSearchLimitsOrDefaultAsync(System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Search usage over a period
+        /// </summary>
+        /// <remarks>
+        /// How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="since">How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)</param>
+        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
+        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetSearchUsageApiResponse"/>&gt;</returns>
+        Task<IGetSearchUsageApiResponse> GetSearchUsageAsync(Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Search usage over a period
+        /// </summary>
+        /// <remarks>
+        /// How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+        /// </remarks>
+        /// <param name="since">How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)</param>
+        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
+        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetSearchUsageApiResponse"/>?&gt;</returns>
+        Task<IGetSearchUsageApiResponse?> GetSearchUsageOrDefaultAsync(Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
         /// Resolve pending links
         /// </summary>
         /// <remarks>
-        /// The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+        /// Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="resolveRequest"></param>
@@ -51,7 +157,7 @@ namespace ScrapeBeaver.Api
         /// Resolve pending links
         /// </summary>
         /// <remarks>
-        /// The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+        /// Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
         /// </remarks>
         /// <param name="resolveRequest"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -175,9 +281,27 @@ namespace ScrapeBeaver.Api
     }
 
     /// <summary>
-    /// The <see cref="IResolveLinksApiResponse"/>
+    /// The <see cref="IExportSearchUsageApiResponse"/>
     /// </summary>
-    public interface IResolveLinksApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.ResolveResponse?>, ITooManyRequests<ScrapeBeaver.Model.LimitRefused?>
+    public interface IExportSearchUsageApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.ExportResponse?>, IUnprocessableContent<ScrapeBeaver.Model.HTTPValidationError?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IGetResolvedLinksApiResponse"/>
+    /// </summary>
+    public interface IGetResolvedLinksApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.ResolveResponse?>, IUnprocessableContent<ScrapeBeaver.Model.HTTPValidationError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -198,6 +322,84 @@ namespace ScrapeBeaver.Api
         bool IsGone { get; }
 
         /// <summary>
+        /// Returns true if the response is 503 ServiceUnavailable
+        /// </summary>
+        /// <returns></returns>
+        bool IsServiceUnavailable { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IGetSearchLimitsApiResponse"/>
+    /// </summary>
+    public interface IGetSearchLimitsApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.ClientLimitsResponse?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IGetSearchUsageApiResponse"/>
+    /// </summary>
+    public interface IGetSearchUsageApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.UsageResponse?>, IUnprocessableContent<ScrapeBeaver.Model.HTTPValidationError?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 422 UnprocessableContent
+        /// </summary>
+        /// <returns></returns>
+        bool IsUnprocessableContent { get; }
+    }
+
+    /// <summary>
+    /// The <see cref="IResolveLinksApiResponse"/>
+    /// </summary>
+    public interface IResolveLinksApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.ResolveResponse?>, IAccepted<ScrapeBeaver.Model.ResolveResponse?>, ITooManyRequests<ScrapeBeaver.Model.LimitRefused?>
+    {
+        /// <summary>
+        /// Returns true if the response is 200 Ok
+        /// </summary>
+        /// <returns></returns>
+        bool IsOk { get; }
+
+        /// <summary>
+        /// Returns true if the response is 202 Accepted
+        /// </summary>
+        /// <returns></returns>
+        bool IsAccepted { get; }
+
+        /// <summary>
+        /// Returns true if the response is 404 NotFound
+        /// </summary>
+        /// <returns></returns>
+        bool IsNotFound { get; }
+
+        /// <summary>
+        /// Returns true if the response is 410 Gone
+        /// </summary>
+        /// <returns></returns>
+        bool IsGone { get; }
+
+        /// <summary>
+        /// Returns true if the response is 503 ServiceUnavailable
+        /// </summary>
+        /// <returns></returns>
+        bool IsServiceUnavailable { get; }
+
+        /// <summary>
         /// Returns true if the response is 422 UnprocessableContent
         /// </summary>
         /// <returns></returns>
@@ -208,12 +410,6 @@ namespace ScrapeBeaver.Api
         /// </summary>
         /// <returns></returns>
         bool IsTooManyRequests { get; }
-
-        /// <summary>
-        /// Returns true if the response is 503 ServiceUnavailable
-        /// </summary>
-        /// <returns></returns>
-        bool IsServiceUnavailable { get; }
     }
 
     /// <summary>
@@ -458,6 +654,86 @@ namespace ScrapeBeaver.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnExportSearchUsage;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorExportSearchUsage;
+
+        internal void ExecuteOnExportSearchUsage(SearchApi.ExportSearchUsageApiResponse apiResponse)
+        {
+            OnExportSearchUsage?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorExportSearchUsage(Exception exception)
+        {
+            OnErrorExportSearchUsage?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetResolvedLinks;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetResolvedLinks;
+
+        internal void ExecuteOnGetResolvedLinks(SearchApi.GetResolvedLinksApiResponse apiResponse)
+        {
+            OnGetResolvedLinks?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetResolvedLinks(Exception exception)
+        {
+            OnErrorGetResolvedLinks?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetSearchLimits;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetSearchLimits;
+
+        internal void ExecuteOnGetSearchLimits(SearchApi.GetSearchLimitsApiResponse apiResponse)
+        {
+            OnGetSearchLimits?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetSearchLimits(Exception exception)
+        {
+            OnErrorGetSearchLimits?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
+        public event EventHandler<ApiResponseEventArgs>? OnGetSearchUsage;
+
+        /// <summary>
+        /// The event raised after an error querying the server
+        /// </summary>
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetSearchUsage;
+
+        internal void ExecuteOnGetSearchUsage(SearchApi.GetSearchUsageApiResponse apiResponse)
+        {
+            OnGetSearchUsage?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+        }
+
+        internal void ExecuteOnErrorGetSearchUsage(Exception exception)
+        {
+            OnErrorGetSearchUsage?.Invoke(this, new ExceptionEventArgs(exception));
+        }
+
+        /// <summary>
+        /// The event raised after the server response
+        /// </summary>
         public event EventHandler<ApiResponseEventArgs>? OnResolveLinks;
 
         /// <summary>
@@ -630,6 +906,1217 @@ namespace ScrapeBeaver.Api
             BearerTokenProvider = bearerTokenProvider;
         }
 
+        partial void FormatExportSearchUsage(ref Option<string> format, ref Option<string?> cursor, ref Option<int> limit, ref Option<string> order, ref Option<string?> since, ref Option<DateTime?> from, ref Option<DateTime?> to);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="format"></param>
+        /// <param name="order"></param>
+        /// <returns></returns>
+        private void ValidateExportSearchUsage(Option<string> format, Option<string> order)
+        {
+            if (format.IsSet && format.Value == null)
+                throw new ArgumentNullException(nameof(format));
+
+            if (order.IsSet && order.Value == null)
+                throw new ArgumentNullException(nameof(order));
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="format"></param>
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        /// <param name="order"></param>
+        /// <param name="since"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        private void AfterExportSearchUsageDefaultImplementation(IExportSearchUsageApiResponse apiResponseLocalVar, Option<string> format, Option<string?> cursor, Option<int> limit, Option<string> order, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to)
+        {
+            bool suppressDefaultLog = false;
+            AfterExportSearchUsage(ref suppressDefaultLog, apiResponseLocalVar, format, cursor, limit, order, since, from, to);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="format"></param>
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        /// <param name="order"></param>
+        /// <param name="since"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        partial void AfterExportSearchUsage(ref bool suppressDefaultLog, IExportSearchUsageApiResponse apiResponseLocalVar, Option<string> format, Option<string?> cursor, Option<int> limit, Option<string> order, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="format"></param>
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        /// <param name="order"></param>
+        /// <param name="since"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        private void OnErrorExportSearchUsageDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> format, Option<string?> cursor, Option<int> limit, Option<string> order, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorExportSearchUsage(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, format, cursor, limit, order, since, from, to);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="format"></param>
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        /// <param name="order"></param>
+        /// <param name="since"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        partial void OnErrorExportSearchUsage(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> format, Option<string?> cursor, Option<int> limit, Option<string> order, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to);
+
+        /// <summary>
+        /// Searches, one row each The caller&#39;s searches over a period within the last 24 hours, one row each.
+        /// </summary>
+        /// <param name="format">&#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)</param>
+        /// <param name="cursor"> (optional)</param>
+        /// <param name="limit">Searches per page. (optional, default to 200)</param>
+        /// <param name="order">&#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)</param>
+        /// <param name="since">How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)</param>
+        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
+        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IExportSearchUsageApiResponse"/>&gt;</returns>
+        public async Task<IExportSearchUsageApiResponse?> ExportSearchUsageOrDefaultAsync(Option<string> format = default, Option<string?> cursor = default, Option<int> limit = default, Option<string> order = default, Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await ExportSearchUsageAsync(format, cursor, limit, order, since, from, to, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Searches, one row each The caller&#39;s searches over a period within the last 24 hours, one row each.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="format">&#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)</param>
+        /// <param name="cursor"> (optional)</param>
+        /// <param name="limit">Searches per page. (optional, default to 200)</param>
+        /// <param name="order">&#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)</param>
+        /// <param name="since">How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)</param>
+        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
+        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IExportSearchUsageApiResponse"/>&gt;</returns>
+        public async Task<IExportSearchUsageApiResponse> ExportSearchUsageAsync(Option<string> format = default, Option<string?> cursor = default, Option<int> limit = default, Option<string> order = default, Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                ValidateExportSearchUsage(format, order);
+
+                FormatExportSearchUsage(ref format, ref cursor, ref limit, ref order, ref since, ref from, ref to);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/v1/search/usage/export"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/v1/search/usage/export");
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (format.IsSet)
+                        parseQueryStringLocalVar["format"] = ClientUtils.ParameterToString(format.Value);
+
+                    if (cursor.IsSet)
+                        parseQueryStringLocalVar["cursor"] = ClientUtils.ParameterToString(cursor.Value);
+
+                    if (limit.IsSet)
+                        parseQueryStringLocalVar["limit"] = ClientUtils.ParameterToString(limit.Value);
+
+                    if (order.IsSet)
+                        parseQueryStringLocalVar["order"] = ClientUtils.ParameterToString(order.Value);
+
+                    if (since.IsSet)
+                        parseQueryStringLocalVar["since"] = ClientUtils.ParameterToString(since.Value);
+
+                    if (from.IsSet)
+                        parseQueryStringLocalVar["from"] = ClientUtils.ParameterToString(from.Value);
+
+                    if (to.IsSet)
+                        parseQueryStringLocalVar["to"] = ClientUtils.ParameterToString(to.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("X-API-Key", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<ExportSearchUsageApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<ExportSearchUsageApiResponse>();
+                        ExportSearchUsageApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/search/usage/export", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterExportSearchUsageDefaultImplementation(apiResponseLocalVar, format, cursor, limit, order, since, from, to);
+
+                        Events.ExecuteOnExportSearchUsage(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorExportSearchUsageDefaultImplementation(e, "/v1/search/usage/export", uriBuilderLocalVar.Path, format, cursor, limit, order, since, from, to);
+                Events.ExecuteOnErrorExportSearchUsage(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="ExportSearchUsageApiResponse"/>
+        /// </summary>
+        public partial class ExportSearchUsageApiResponse : ScrapeBeaver.Client.ApiResponse, IExportSearchUsageApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<ExportSearchUsageApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="ExportSearchUsageApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ExportSearchUsageApiResponse(ILogger<ExportSearchUsageApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="ExportSearchUsageApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public ExportSearchUsageApiResponse(ILogger<ExportSearchUsageApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public ScrapeBeaver.Model.ExportResponse? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.ExportResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out ScrapeBeaver.Model.ExportResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public ScrapeBeaver.Model.HTTPValidationError? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out ScrapeBeaver.Model.HTTPValidationError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatGetResolvedLinks(ref string searchId);
+
+        /// <summary>
+        /// Validates the request parameters
+        /// </summary>
+        /// <param name="searchId"></param>
+        /// <returns></returns>
+        private void ValidateGetResolvedLinks(string searchId)
+        {
+            if (searchId == null)
+                throw new ArgumentNullException(nameof(searchId));
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="searchId"></param>
+        private void AfterGetResolvedLinksDefaultImplementation(IGetResolvedLinksApiResponse apiResponseLocalVar, string searchId)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetResolvedLinks(ref suppressDefaultLog, apiResponseLocalVar, searchId);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="searchId"></param>
+        partial void AfterGetResolvedLinks(ref bool suppressDefaultLog, IGetResolvedLinksApiResponse apiResponseLocalVar, string searchId);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="searchId"></param>
+        private void OnErrorGetResolvedLinksDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, string searchId)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetResolvedLinks(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, searchId);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="searchId"></param>
+        partial void OnErrorGetResolvedLinks(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, string searchId);
+
+        /// <summary>
+        /// Pending links resolved so far What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+        /// </summary>
+        /// <param name="searchId"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetResolvedLinksApiResponse"/>&gt;</returns>
+        public async Task<IGetResolvedLinksApiResponse?> GetResolvedLinksOrDefaultAsync(string searchId, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetResolvedLinksAsync(searchId, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Pending links resolved so far What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="searchId"></param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetResolvedLinksApiResponse"/>&gt;</returns>
+        public async Task<IGetResolvedLinksApiResponse> GetResolvedLinksAsync(string searchId, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                ValidateGetResolvedLinks(searchId);
+
+                FormatGetResolvedLinks(ref searchId);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/v1/resolve/{search_id}"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/v1/resolve/{search_id}");
+                    uriBuilderLocalVar.Path = uriBuilderLocalVar.Path.Replace("%7Bsearch_id%7D", Uri.EscapeDataString(searchId.ToString()));
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("X-API-Key", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetResolvedLinksApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetResolvedLinksApiResponse>();
+                        GetResolvedLinksApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/resolve/{search_id}", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetResolvedLinksDefaultImplementation(apiResponseLocalVar, searchId);
+
+                        Events.ExecuteOnGetResolvedLinks(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetResolvedLinksDefaultImplementation(e, "/v1/resolve/{search_id}", uriBuilderLocalVar.Path, searchId);
+                Events.ExecuteOnErrorGetResolvedLinks(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetResolvedLinksApiResponse"/>
+        /// </summary>
+        public partial class GetResolvedLinksApiResponse : ScrapeBeaver.Client.ApiResponse, IGetResolvedLinksApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetResolvedLinksApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetResolvedLinksApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetResolvedLinksApiResponse(ILogger<GetResolvedLinksApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetResolvedLinksApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetResolvedLinksApiResponse(ILogger<GetResolvedLinksApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public ScrapeBeaver.Model.ResolveResponse? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.ResolveResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out ScrapeBeaver.Model.ResolveResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 404 NotFound
+            /// </summary>
+            /// <returns></returns>
+            public bool IsNotFound => 404 == (int)StatusCode;
+
+            /// <summary>
+            /// Returns true if the response is 410 Gone
+            /// </summary>
+            /// <returns></returns>
+            public bool IsGone => 410 == (int)StatusCode;
+
+            /// <summary>
+            /// Returns true if the response is 503 ServiceUnavailable
+            /// </summary>
+            /// <returns></returns>
+            public bool IsServiceUnavailable => 503 == (int)StatusCode;
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public ScrapeBeaver.Model.HTTPValidationError? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out ScrapeBeaver.Model.HTTPValidationError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        private void AfterGetSearchLimitsDefaultImplementation(IGetSearchLimitsApiResponse apiResponseLocalVar)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetSearchLimits(ref suppressDefaultLog, apiResponseLocalVar);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        partial void AfterGetSearchLimits(ref bool suppressDefaultLog, IGetSearchLimitsApiResponse apiResponseLocalVar);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        private void OnErrorGetSearchLimitsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetSearchLimits(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        partial void OnErrorGetSearchLimits(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar);
+
+        /// <summary>
+        /// Search limits and what is in use The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+        /// </summary>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetSearchLimitsApiResponse"/>&gt;</returns>
+        public async Task<IGetSearchLimitsApiResponse?> GetSearchLimitsOrDefaultAsync(System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetSearchLimitsAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Search limits and what is in use The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetSearchLimitsApiResponse"/>&gt;</returns>
+        public async Task<IGetSearchLimitsApiResponse> GetSearchLimitsAsync(System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/v1/search/limits"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/v1/search/limits");
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("X-API-Key", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetSearchLimitsApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetSearchLimitsApiResponse>();
+                        GetSearchLimitsApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/search/limits", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetSearchLimitsDefaultImplementation(apiResponseLocalVar);
+
+                        Events.ExecuteOnGetSearchLimits(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetSearchLimitsDefaultImplementation(e, "/v1/search/limits", uriBuilderLocalVar.Path);
+                Events.ExecuteOnErrorGetSearchLimits(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetSearchLimitsApiResponse"/>
+        /// </summary>
+        public partial class GetSearchLimitsApiResponse : ScrapeBeaver.Client.ApiResponse, IGetSearchLimitsApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetSearchLimitsApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetSearchLimitsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetSearchLimitsApiResponse(ILogger<GetSearchLimitsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetSearchLimitsApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetSearchLimitsApiResponse(ILogger<GetSearchLimitsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public ScrapeBeaver.Model.ClientLimitsResponse? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.ClientLimitsResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out ScrapeBeaver.Model.ClientLimitsResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatGetSearchUsage(ref Option<string?> since, ref Option<DateTime?> from, ref Option<DateTime?> to);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="since"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        private void AfterGetSearchUsageDefaultImplementation(IGetSearchUsageApiResponse apiResponseLocalVar, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetSearchUsage(ref suppressDefaultLog, apiResponseLocalVar, since, from, to);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="since"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        partial void AfterGetSearchUsage(ref bool suppressDefaultLog, IGetSearchUsageApiResponse apiResponseLocalVar, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="since"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        private void OnErrorGetSearchUsageDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetSearchUsage(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, since, from, to);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="since"></param>
+        /// <param name="from"></param>
+        /// <param name="to"></param>
+        partial void OnErrorGetSearchUsage(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to);
+
+        /// <summary>
+        /// Search usage over a period How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+        /// </summary>
+        /// <param name="since">How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)</param>
+        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
+        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetSearchUsageApiResponse"/>&gt;</returns>
+        public async Task<IGetSearchUsageApiResponse?> GetSearchUsageOrDefaultAsync(Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetSearchUsageAsync(since, from, to, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Search usage over a period How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="since">How far back from now, within the last 24 hours: a number and &#x60;m&#x60; or &#x60;h&#x60;, e.g. &#x60;90m&#x60;, &#x60;6h&#x60;, &#x60;24h&#x60;. Default &#x60;24h&#x60;. (optional)</param>
+        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
+        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetSearchUsageApiResponse"/>&gt;</returns>
+        public async Task<IGetSearchUsageApiResponse> GetSearchUsageAsync(Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatGetSearchUsage(ref since, ref from, ref to);
+
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/v1/search/usage"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/v1/search/usage");
+
+                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
+
+                    if (since.IsSet)
+                        parseQueryStringLocalVar["since"] = ClientUtils.ParameterToString(since.Value);
+
+                    if (from.IsSet)
+                        parseQueryStringLocalVar["from"] = ClientUtils.ParameterToString(from.Value);
+
+                    if (to.IsSet)
+                        parseQueryStringLocalVar["to"] = ClientUtils.ParameterToString(to.Value);
+
+                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
+
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("X-API-Key", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetSearchUsageApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetSearchUsageApiResponse>();
+                        GetSearchUsageApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/search/usage", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetSearchUsageDefaultImplementation(apiResponseLocalVar, since, from, to);
+
+                        Events.ExecuteOnGetSearchUsage(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetSearchUsageDefaultImplementation(e, "/v1/search/usage", uriBuilderLocalVar.Path, since, from, to);
+                Events.ExecuteOnErrorGetSearchUsage(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetSearchUsageApiResponse"/>
+        /// </summary>
+        public partial class GetSearchUsageApiResponse : ScrapeBeaver.Client.ApiResponse, IGetSearchUsageApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetSearchUsageApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetSearchUsageApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetSearchUsageApiResponse(ILogger<GetSearchUsageApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetSearchUsageApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetSearchUsageApiResponse(ILogger<GetSearchUsageApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public ScrapeBeaver.Model.UsageResponse? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.UsageResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out ScrapeBeaver.Model.UsageResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public bool IsUnprocessableContent => 422 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 422 UnprocessableContent
+            /// </summary>
+            /// <returns></returns>
+            public ScrapeBeaver.Model.HTTPValidationError? UnprocessableContent()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsUnprocessableContent
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryUnprocessableContent([NotNullWhen(true)]out ScrapeBeaver.Model.HTTPValidationError? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = UnprocessableContent();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
         partial void FormatResolveLinks(ResolveRequest resolveRequest);
 
         /// <summary>
@@ -690,7 +2177,7 @@ namespace ScrapeBeaver.Api
         partial void OnErrorResolveLinks(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, ResolveRequest resolveRequest);
 
         /// <summary>
-        /// Resolve pending links The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+        /// Resolve pending links Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
         /// </summary>
         /// <param name="resolveRequest"></param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
@@ -708,7 +2195,7 @@ namespace ScrapeBeaver.Api
         }
 
         /// <summary>
-        /// Resolve pending links The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+        /// Resolve pending links Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
         /// <param name="resolveRequest"></param>
@@ -889,6 +2376,44 @@ namespace ScrapeBeaver.Api
             }
 
             /// <summary>
+            /// Returns true if the response is 202 Accepted
+            /// </summary>
+            /// <returns></returns>
+            public bool IsAccepted => 202 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 202 Accepted
+            /// </summary>
+            /// <returns></returns>
+            public ScrapeBeaver.Model.ResolveResponse? Accepted()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsAccepted
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.ResolveResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 202 Accepted and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryAccepted([NotNullWhen(true)]out ScrapeBeaver.Model.ResolveResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Accepted();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)202);
+                }
+
+                return result != null;
+            }
+
+            /// <summary>
             /// Returns true if the response is 404 NotFound
             /// </summary>
             /// <returns></returns>
@@ -899,6 +2424,12 @@ namespace ScrapeBeaver.Api
             /// </summary>
             /// <returns></returns>
             public bool IsGone => 410 == (int)StatusCode;
+
+            /// <summary>
+            /// Returns true if the response is 503 ServiceUnavailable
+            /// </summary>
+            /// <returns></returns>
+            public bool IsServiceUnavailable => 503 == (int)StatusCode;
 
             /// <summary>
             /// Returns true if the response is 422 UnprocessableContent
@@ -943,12 +2474,6 @@ namespace ScrapeBeaver.Api
 
                 return result != null;
             }
-
-            /// <summary>
-            /// Returns true if the response is 503 ServiceUnavailable
-            /// </summary>
-            /// <returns></returns>
-            public bool IsServiceUnavailable => 503 == (int)StatusCode;
 
             private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
             {

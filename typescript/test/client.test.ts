@@ -178,10 +178,25 @@ describe('errors', () => {
 });
 
 describe('the rest', () => {
-  it('resolve takes the search itself and waits long enough', async () => {
-    const f = fake(json(200, { id: 's-1', status: 'complete', retry_after: null, links: [] }));
-    await client(f.fetch).resolve(PAGE, { wait: true });
-    expect(f.sent[0]!.body).toEqual({ id: 's-1', wait: true });
+  it('resolve takes the search itself; waiting reads it again after retry_after', async () => {
+    const f = fake(
+      json(202, { id: 's-1', status: 'pending', retry_after: 40, links: [] }),
+      json(200, { id: 's-1', status: 'pending', retry_after: 15, links: [] }),
+      json(200, { id: 's-1', status: 'complete', retry_after: null, links: [] }),
+    );
+    const answer = await client(f.fetch).resolve(PAGE, { wait: true });
+    expect(answer.status).toBe('complete');
+    expect(f.sent[0]!.body).toEqual({ id: 's-1' });
+    expect(f.sent.map((s) => `${s.init.method} ${s.url.pathname}`)).toEqual([
+      'POST /v1/resolve', 'GET /v1/resolve/s-1', 'GET /v1/resolve/s-1',
+    ]);
+    expect(waits).toEqual([40000, 15000]);
+  });
+
+  it('resolve without waiting answers at once', async () => {
+    const f = fake(json(202, { id: 's-1', status: 'pending', retry_after: 40, links: [] }));
+    expect((await client(f.fetch).resolve('s-1')).status).toBe('pending');
+    expect(f.sent).toHaveLength(1);
   });
 
   it('iterUsage follows the cursor', async () => {
@@ -191,10 +206,10 @@ describe('the rest', () => {
       json(200, { period: {}, searches: [row], next_cursor: null }),
     );
     const rows = [];
-    for await (const r of client(f.fetch).iterUsage({ since: '7d' })) rows.push(r);
+    for await (const r of client(f.fetch).iterUsage({ since: '6h' })) rows.push(r);
     expect(rows).toHaveLength(3);
     expect(f.sent[1]!.url.searchParams.get('cursor')).toBe('c2');
-    expect(f.sent[0]!.url.searchParams.get('since')).toBe('7d');
+    expect(f.sent[0]!.url.searchParams.get('since')).toBe('6h');
   });
 
   it('no key fails at once and says where to get one', () => {
@@ -206,7 +221,111 @@ describe('the rest', () => {
     process.env.SCRAPEBEAVER_BASE_URL = 'https://dev.example.com/';
     const f = fake(json(200, { enforced: false, account: {}, tiers: {} }));
     await new ScrapeBeaver({ fetch: f.fetch }).limits();
-    expect(f.sent[0]!.url.href).toBe('https://dev.example.com/v1/limits');
+    expect(f.sent[0]!.url.href).toBe('https://dev.example.com/v1/search/limits');
     expect((f.sent[0]!.init.headers as Record<string, string>)['X-API-Key']).toBe('from-env');
+  });
+});
+
+const TASK = {
+  id: 't-1', engine: 'chatgpt', country: 'us', prompt: 'best crm', tag: null, status: 'queued', outcome: null,
+  created_at: '2026-12-10T10:00:00Z', completed_at: null, answer: null, sources: [], credits_charged: 0,
+  receipt: null, error: null,
+};
+const DONE = {
+  ...TASK, status: 'completed', outcome: 'answer', completed_at: '2026-12-10T10:00:30Z',
+  answer: { markdown: '**HubSpot**', text: 'HubSpot', model: 'gpt', web_search: true },
+  sources: [{ position: 1, url: 'https://example.com', title: 'CRM', domain: 'example.com', cited: true }],
+  credits_charged: 2,
+};
+const headers = (s: Sent) => s.init.headers as Record<string, string>;
+
+describe('llm', () => {
+  it('ask creates with a wait and reads until it finishes', async () => {
+    const f = fake(json(202, TASK), json(200, { ...TASK, status: 'running' }), json(200, DONE));
+    const task = await client(f.fetch).llm.ask('chatgpt', 'best crm', { tag: 'crm' });
+    expect([task.status, task.answer?.text, task.sources[0]?.cited]).toEqual(['completed', 'HubSpot', true]);
+    expect(f.sent[0]!.url.pathname).toBe('/v1/llm/chatgpt/tasks');
+    expect(f.sent[0]!.body).toEqual({ prompt: 'best crm', tag: 'crm', wait_seconds: 90 });
+    expect(headers(f.sent[0]!)['Idempotency-Key']).toHaveLength(36);
+    expect(f.sent[1]!.url.pathname).toBe('/v1/llm/tasks/t-1');
+    expect(f.sent[1]!.url.searchParams.get('wait_seconds')).toBe('30');
+    expect(f.sent).toHaveLength(3);
+  });
+
+  it('create retries with the same Idempotency-Key', async () => {
+    const f = fake(
+      new TypeError('fetch failed'),
+      json(409, { error: { code: 'idempotency_in_progress', message: 'still running', retryable: true } }),
+      json(202, TASK),
+    );
+    await client(f.fetch).llm.create('gemini', 'best crm');
+    expect(new Set(f.sent.map((s) => headers(s)['Idempotency-Key'])).size).toBe(1);
+    expect(f.sent).toHaveLength(3);
+  });
+
+  it('errors in their own format', async () => {
+    const f = fake(json(402, { error: { code: 'insufficient_credits', message: 'Not enough credits', retryable: false, request_id: 'req-9' } }));
+    const e = await client(f.fetch).llm.create('chatgpt', 'x', { idempotencyKey: 'k' }).catch((x) => x);
+    expect(e).toBeInstanceOf(InsufficientCreditsError);
+    expect([e.message, e.code, e.detail, e.requestId]).toEqual(['402 Not enough credits', 'insufficient_credits', 'Not enough credits', 'k']);
+  });
+
+  it('waits out its rate limit', async () => {
+    const f = fake(
+      json(429, { error: { code: 'rate_limited', message: 'slow down', retryable: true } }, { 'retry-after': '3' }),
+      json(200, { bulk_max_items: 500 }),
+    );
+    expect((await client(f.fetch).llm.limits()).bulk_max_items).toBe(500);
+    expect(waits).toEqual([3000]);
+  });
+
+  it('a 429 it cannot wait out says which limit', async () => {
+    const f = fake(json(429, { error: { code: 'concurrency_limited', message: 'busy', retryable: true } }));
+    const e = await client(f.fetch, 0).llm.limits().catch((x) => x);
+    expect(e).toBeInstanceOf(RateLimitError);
+    expect(e.limit).toBe('concurrency');
+  });
+
+  it('bulk gives every prompt its own key', async () => {
+    const f = fake(json(202, { tasks: [TASK, TASK] }));
+    const tasks = await client(f.fetch).llm.bulk('meta_ai', ['a', { prompt: 'b', tag: 't', idempotency_key: 'mine' }]);
+    const items = f.sent[0]!.body!.items as Record<string, string>[];
+    expect(tasks).toHaveLength(2);
+    expect(items[0]!.idempotency_key).toHaveLength(36);
+    expect(items[1]).toEqual({ prompt: 'b', tag: 't', idempotency_key: 'mine' });
+  });
+
+  it('tasks, cancel, engines and the usage export', async () => {
+    const f = fake(
+      json(200, { tasks: [TASK], next_cursor: 'c2' }),
+      json(200, { tasks: [DONE], next_cursor: null }),
+      json(200, { ...TASK, status: 'cancelled' }),
+      json(200, { engines: [{ engine: 'chatgpt', price_credits: 2 }] }),
+      json(200, { period: {}, tasks: [], next_cursor: null }),
+    );
+    const c = client(f.fetch);
+    const statuses = [];
+    for await (const t of c.llm.iterTasks({ tag: 'crm' })) statuses.push(t.status);
+    expect(statuses).toEqual(['queued', 'completed']);
+    expect(f.sent[1]!.url.searchParams.get('cursor')).toBe('c2');
+    expect((await c.llm.cancel(TASK)).status).toBe('cancelled');
+    expect(f.sent[2]!.url.pathname).toBe('/v1/llm/tasks/t-1/cancel');
+    expect((await c.llm.engines())[0]!.price_credits).toBe(2);
+    await c.llm.usageExport({ since: '7d', status: ['completed', 'failed'] });
+    expect(f.sent[4]!.url.searchParams.getAll('status')).toEqual(['completed', 'failed']);
+  });
+});
+
+describe('account', () => {
+  it('balance and ledger', async () => {
+    const line = { id: 'l-1', kind: 'capture', product: 'llm' };
+    const f = fake(json(200, { available: 98852 }), json(200, { lines: [line], next_cursor: null }));
+    const c = client(f.fetch);
+    expect((await c.account.balance()).available).toBe(98852);
+    const lines = [];
+    for await (const l of c.account.iterLedger({ product: 'llm' })) lines.push(l.product);
+    expect(lines).toEqual(['llm']);
+    expect(f.sent[1]!.url.pathname).toBe('/v1/account/ledger');
+    expect(f.sent[1]!.url.searchParams.get('product')).toBe('llm');
   });
 });

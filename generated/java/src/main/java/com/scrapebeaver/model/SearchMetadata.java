@@ -39,7 +39,6 @@ import com.scrapebeaver.ApiClient;
   SearchMetadata.JSON_PROPERTY_STATUS,
   SearchMetadata.JSON_PROPERTY_VERDICT,
   SearchMetadata.JSON_PROPERTY_TOTAL_TIME_TAKEN,
-  SearchMetadata.JSON_PROPERTY_CACHED,
   SearchMetadata.JSON_PROPERTY_LINKS_PENDING,
   SearchMetadata.JSON_PROPERTY_RESOLVE_AFTER
 })
@@ -60,10 +59,6 @@ public class SearchMetadata {
   public static final String JSON_PROPERTY_TOTAL_TIME_TAKEN = "total_time_taken";
   @jakarta.annotation.Nonnull
   private BigDecimal totalTimeTaken;
-
-  public static final String JSON_PROPERTY_CACHED = "cached";
-  @jakarta.annotation.Nullable
-  private Boolean cached;
 
   public static final String JSON_PROPERTY_LINKS_PENDING = "links_pending";
   @jakarta.annotation.Nullable
@@ -172,30 +167,6 @@ public class SearchMetadata {
   }
 
 
-  public SearchMetadata cached(@jakarta.annotation.Nullable Boolean cached) {
-    this.cached = cached;
-    return this;
-  }
-
-  /**
-   * Get cached
-   * @return cached
-   */
-  @jakarta.annotation.Nullable
-  @JsonProperty(value = JSON_PROPERTY_CACHED, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public Boolean getCached() {
-    return cached;
-  }
-
-
-  @JsonProperty(value = JSON_PROPERTY_CACHED, required = false)
-  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
-  public void setCached(@jakarta.annotation.Nullable Boolean cached) {
-    this.cached = cached;
-  }
-
-
   public SearchMetadata linksPending(@jakarta.annotation.Nullable Integer linksPending) {
     this.linksPending = linksPending;
     return this;
@@ -260,14 +231,13 @@ public class SearchMetadata {
         Objects.equals(this.status, searchMetadata.status) &&
         Objects.equals(this.verdict, searchMetadata.verdict) &&
         Objects.equals(this.totalTimeTaken, searchMetadata.totalTimeTaken) &&
-        Objects.equals(this.cached, searchMetadata.cached) &&
         Objects.equals(this.linksPending, searchMetadata.linksPending) &&
         Objects.equals(this.resolveAfter, searchMetadata.resolveAfter);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, status, verdict, totalTimeTaken, cached, linksPending, resolveAfter);
+    return Objects.hash(id, status, verdict, totalTimeTaken, linksPending, resolveAfter);
   }
 
   @Override
@@ -278,7 +248,6 @@ public class SearchMetadata {
     sb.append("    status: ").append(toIndentedString(status)).append("\n");
     sb.append("    verdict: ").append(toIndentedString(verdict)).append("\n");
     sb.append("    totalTimeTaken: ").append(toIndentedString(totalTimeTaken)).append("\n");
-    sb.append("    cached: ").append(toIndentedString(cached)).append("\n");
     sb.append("    linksPending: ").append(toIndentedString(linksPending)).append("\n");
     sb.append("    resolveAfter: ").append(toIndentedString(resolveAfter)).append("\n");
     sb.append("}");
@@ -346,11 +315,6 @@ public class SearchMetadata {
     // add `total_time_taken` to the URL query string
     if (getTotalTimeTaken() != null) {
       joiner.add(String.format(Locale.ROOT, "%stotal_time_taken%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getTotalTimeTaken()))));
-    }
-
-    // add `cached` to the URL query string
-    if (getCached() != null) {
-      joiner.add(String.format(Locale.ROOT, "%scached%s=%s", prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getCached()))));
     }
 
     // add `links_pending` to the URL query string

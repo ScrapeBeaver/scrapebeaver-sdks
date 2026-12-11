@@ -143,6 +143,8 @@ namespace ScrapeBeaver.Client
                 return ImagesSearchRequest.SafeEnumToJsonValue(imagesSearchRequestSafeEnum);
             if (obj is ImagesSearchRequest.FormatEnum imagesSearchRequestFormatEnum)
                 return ImagesSearchRequest.FormatEnumToJsonValue(imagesSearchRequestFormatEnum);
+            if (obj is LedgerLineResponse.KindEnum ledgerLineResponseKindEnum)
+                return LedgerLineResponse.KindEnumToJsonValue(ledgerLineResponseKindEnum);
             if (obj is LightSearchRequest.DeviceEnum lightSearchRequestDeviceEnum)
                 return LightSearchRequest.DeviceEnumToJsonValue(lightSearchRequestDeviceEnum);
             if (obj is LightSearchRequest.SafeEnum lightSearchRequestSafeEnum)
@@ -153,6 +155,18 @@ namespace ScrapeBeaver.Client
                 return LightSearchRequest.FormatEnumToJsonValue(lightSearchRequestFormatEnum);
             if (obj is LimitRefused.LimitEnum limitRefusedLimitEnum)
                 return LimitRefused.LimitEnumToJsonValue(limitRefusedLimitEnum);
+            if (obj is LlmEngineAvailability.StatusEnum llmEngineAvailabilityStatusEnum)
+                return LlmEngineAvailability.StatusEnumToJsonValue(llmEngineAvailabilityStatusEnum);
+            if (obj is LlmReceipt.ExitTypeEnum llmReceiptExitTypeEnum)
+                return LlmReceipt.ExitTypeEnumToJsonValue(llmReceiptExitTypeEnum);
+            if (obj is LlmReceipt.RetriesEnum llmReceiptRetriesEnum)
+                return LlmReceipt.RetriesEnumToJsonValue(llmReceiptRetriesEnum);
+            if (obj is LlmTask.StatusEnum llmTaskStatusEnum)
+                return LlmTask.StatusEnumToJsonValue(llmTaskStatusEnum);
+            if (obj is LlmTask.OutcomeEnum llmTaskOutcomeEnum)
+                return LlmTask.OutcomeEnumToJsonValue(llmTaskOutcomeEnum);
+            if (obj is LlmUsageTask.StatusEnum llmUsageTaskStatusEnum)
+                return LlmUsageTask.StatusEnumToJsonValue(llmUsageTaskStatusEnum);
             if (obj is NewsSearchRequest.TimeRangeEnum newsSearchRequestTimeRangeEnum)
                 return NewsSearchRequest.TimeRangeEnumToJsonValue(newsSearchRequestTimeRangeEnum);
             if (obj is NewsSearchRequest.SafeEnum newsSearchRequestSafeEnum)

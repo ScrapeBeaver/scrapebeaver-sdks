@@ -17,14 +17,24 @@ Only what an API key can call (`openapi/openapi.json`):
 | `videos` / `videos` / `Videos` | `POST /v1/search/videos` | yes |
 | `ai_overview` / `aiOverview` / `AIOverview` | `POST /v1/search/ai-overview` | yes |
 | `resolve` / `resolve` / `Resolve` | `POST /v1/resolve` | no |
-| `usage` / `usage` / `Usage` | `GET /v1/usage` | no |
-| `usage_export` / `usageExport` / `UsageExport` | `GET /v1/usage/export` | no |
-| `limits` / `limits` / `Limits` | `GET /v1/limits` | no |
+| `resolved` / `resolved` / `Resolved` | `GET /v1/resolve/{id}` | no |
+| `usage` / `usage` / `Usage` | `GET /v1/search/usage` | no |
+| `usage_export` / `usageExport` / `UsageExport` | `GET /v1/search/usage/export` | no |
+| `limits` / `limits` / `Limits` | `GET /v1/search/limits` | no |
+| `llm.ask` / `llm.ask` / `LLM.Ask` | `POST /v1/llm/{engine}/tasks`, then `GET /v1/llm/tasks/{id}` until done | yes, an answer only |
+| `llm.create` / `llm.create` / `LLM.Create` | `POST /v1/llm/{engine}/tasks` | yes, an answer only |
+| `llm.bulk` / `llm.bulk` / `LLM.Bulk` | `POST /v1/llm/{engine}/tasks/bulk` | yes, an answer only |
+| `llm.get` / `llm.cancel` / `llm.tasks` | `GET /v1/llm/tasks/{id}`, `POST .../cancel`, `GET /v1/llm/tasks` | no |
+| `llm.engines` / `llm.usage` / `llm.usage_export` / `llm.limits` | `GET /v1/llm/engines`, `/usage`, `/usage/export`, `/limits` | no |
+| `account.balance` / `account.ledger` | `GET /v1/account/balance`, `GET /v1/account/ledger` | no |
+
+The LLM engine is an open string (`chatgpt`, `gemini`, `meta_ai` today), so a new engine needs no
+new SDK. The LLM API's reserved `webhook_url` is not offered.
 
 Plus two helpers: the HTML of a page (`format: "html"`) as its own method (`search_html`,
 `searchHtml`, `SearchHTML`, and the same for news, images, videos) returning the page and its
 `X-Search-Id` / `X-Verdict` headers; and an iterator over every row of `usage/export` that follows
-`next_cursor`.
+`next_cursor` (and the same for LLM tasks, LLM usage and the account ledger).
 
 Dashboard routes (sign-in, keys, billing) are not part of any SDK.
 
@@ -34,7 +44,8 @@ Dashboard routes (sign-in, keys, billing) are not part of any SDK.
   docs use). No key: the constructor fails at once with a clear message, not the first request.
 - Base URL: `https://api.scrapebeaver.com`, overridable by argument or `SCRAPEBEAVER_BASE_URL`.
 - Sent as `X-API-Key`, with `User-Agent: scrapebeaver-<lang>/<version>`.
-- Timeout 90 s per attempt (the API's own budget); `resolve(wait=true)` uses 200 s.
+- Timeout 90 s per attempt (the API's own budget); `resolve(wait=true)` uses 200 s; an LLM call that
+  waits on the server uses its `wait_seconds` + 30 s, and `llm.ask` 300 s in all.
 - Parameters and response fields keep the API's own names (`time_range`, `organic_results`) in
   Python and TypeScript, as Stripe's and OpenAI's SDKs do, so one API reference serves every
   language; Go uses exported Go names (`TimeRange`) with the API's names as JSON tags. Unknown
@@ -47,6 +58,8 @@ Dashboard routes (sign-in, keys, billing) are not part of any SDK.
 
 Each search gets a `request_id` (UUID v4) unless the caller gives one, and every retry of that
 call reuses it. The API answers a repeated id from what it stored, so a retry never pays twice.
+An LLM task gets an `Idempotency-Key` header the same way (one per item of a bulk call): a retry
+gets the same task back and is not charged again.
 
 `max_retries` defaults to 2. What is retried, and how long the SDK waits:
 
@@ -55,15 +68,18 @@ call reuses it. The API answers a repeated id from what it stored, so a retry ne
 | Connection error, timeout | yes | backoff 0.5 s × 2^n, jittered, max 8 s |
 | `503` with `Retry-After` | yes | `Retry-After` (capped at 30 s) |
 | `429` `concurrency` or `rate` | yes | `retry_after` (capped at 60 s) |
-| `409` on a retry (the first attempt is still running) | yes | backoff |
+| `409` on a retry (the first attempt is still running), `409` `idempotency_in_progress` | yes | backoff |
 | `429` `monthly`, `402`, `401`, `403`, `404`, `409` on a first attempt, `422` | no | — |
 | `502` (Google did not give the page; not billed) | no | — |
 | `503` without `Retry-After` | no | — |
 
 ## Errors
 
-One base error per SDK (`ScrapeBeaverError`) with `status`, `detail`, the parsed `body` and the
-`request_id`. Sub-types by meaning, not by number:
+One base error per SDK (`ScrapeBeaverError`) with `status`, `detail`, `code`, the parsed `body` and
+the `request_id`. The search API answers errors as `{"detail": ...}`, the LLM and account APIs as
+`{"error": {"code", "message", "retryable", "request_id", "details"}}`; every SDK reads both, and
+`code` is the latter's (`rate_limited`, `insufficient_credits`, ...). Sub-types by meaning, not by
+number:
 
 | Error | Status | Extra fields |
 |---|---|---|

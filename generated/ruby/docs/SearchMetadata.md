@@ -8,7 +8,6 @@
 | **status** | **String** |  |  |
 | **verdict** | **String** |  |  |
 | **total_time_taken** | **Float** |  |  |
-| **cached** | **Boolean** |  | [optional] |
 | **links_pending** | **Integer** |  | [optional] |
 | **resolve_after** | **Integer** |  | [optional] |
 
@@ -22,7 +21,6 @@ instance = ScrapeBeaver::SearchMetadata.new(
   status: null,
   verdict: null,
   total_time_taken: null,
-  cached: null,
   links_pending: null,
   resolve_after: null
 )

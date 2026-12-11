@@ -18,11 +18,10 @@ import com.scrapebeaver.ApiResponse;
 import com.scrapebeaver.Configuration;
 import com.scrapebeaver.Pair;
 
-import com.scrapebeaver.model.ClientLimitsResponse;
-import com.scrapebeaver.model.ExportResponse;
+import com.scrapebeaver.model.BalanceResponse;
 import com.scrapebeaver.model.HTTPValidationError;
+import com.scrapebeaver.model.LedgerResponse;
 import java.time.OffsetDateTime;
-import com.scrapebeaver.model.UsageResponse;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -157,74 +156,46 @@ public class AccountApi {
   }
 
   /**
-   * Searches, one row each
-   * The caller&#39;s searches over a period within the last 24 hours, one row each.
-   * @param format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)
-   * @param cursor  (optional)
-   * @param limit Searches per page. (optional, default to 200)
-   * @param order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)
-   * @param since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-   * @return ExportResponse
+   * Credits available
+   * Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
+   * @return BalanceResponse
    * @throws ApiException if fails to make API call
    */
-  public ExportResponse exportUsage(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to) throws ApiException {
-    return exportUsage(format, cursor, limit, order, since, from, to, null);
+  public BalanceResponse getBalance() throws ApiException {
+    return getBalance(null);
   }
 
   /**
-   * Searches, one row each
-   * The caller&#39;s searches over a period within the last 24 hours, one row each.
-   * @param format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)
-   * @param cursor  (optional)
-   * @param limit Searches per page. (optional, default to 200)
-   * @param order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)
-   * @param since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * Credits available
+   * Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
    * @param headers Optional headers to include in the request
-   * @return ExportResponse
+   * @return BalanceResponse
    * @throws ApiException if fails to make API call
    */
-  public ExportResponse exportUsage(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
-    ApiResponse<ExportResponse> localVarResponse = exportUsageWithHttpInfo(format, cursor, limit, order, since, from, to, headers);
+  public BalanceResponse getBalance(Map<String, String> headers) throws ApiException {
+    ApiResponse<BalanceResponse> localVarResponse = getBalanceWithHttpInfo(headers);
     return localVarResponse.getData();
   }
 
   /**
-   * Searches, one row each
-   * The caller&#39;s searches over a period within the last 24 hours, one row each.
-   * @param format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)
-   * @param cursor  (optional)
-   * @param limit Searches per page. (optional, default to 200)
-   * @param order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)
-   * @param since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-   * @return ApiResponse&lt;ExportResponse&gt;
+   * Credits available
+   * Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
+   * @return ApiResponse&lt;BalanceResponse&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ExportResponse> exportUsageWithHttpInfo(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to) throws ApiException {
-    return exportUsageWithHttpInfo(format, cursor, limit, order, since, from, to, null);
+  public ApiResponse<BalanceResponse> getBalanceWithHttpInfo() throws ApiException {
+    return getBalanceWithHttpInfo(null);
   }
 
   /**
-   * Searches, one row each
-   * The caller&#39;s searches over a period within the last 24 hours, one row each.
-   * @param format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)
-   * @param cursor  (optional)
-   * @param limit Searches per page. (optional, default to 200)
-   * @param order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)
-   * @param since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * Credits available
+   * Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
    * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;ExportResponse&gt;
+   * @return ApiResponse&lt;BalanceResponse&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<ExportResponse> exportUsageWithHttpInfo(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = exportUsageRequestBuilder(format, cursor, limit, order, since, from, to, headers);
+  public ApiResponse<BalanceResponse> getBalanceWithHttpInfo(Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getBalanceRequestBuilder(headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -234,10 +205,10 @@ public class AccountApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("exportUsage", localVarResponse);
+          throw getApiException("getBalance", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<ExportResponse>(
+          return new ApiResponse<BalanceResponse>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -247,11 +218,11 @@ public class AccountApi {
         
         
         String responseBody = new String(localVarResponse.body().readAllBytes());
-        ExportResponse responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ExportResponse>() {});
+        BalanceResponse responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<BalanceResponse>() {});
         
         localVarResponse.body().close();
 
-        return new ApiResponse<ExportResponse>(
+        return new ApiResponse<BalanceResponse>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
             responseValue
@@ -267,143 +238,11 @@ public class AccountApi {
     }
   }
 
-  private HttpRequest.Builder exportUsageRequestBuilder(@jakarta.annotation.Nullable String format, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, @jakarta.annotation.Nullable String order, @jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getBalanceRequestBuilder(Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/v1/usage/export";
-
-    List<Pair> localVarQueryParams = new ArrayList<>();
-    StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
-    String localVarQueryParameterBaseName;
-    localVarQueryParameterBaseName = "format";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("format", format));
-    localVarQueryParameterBaseName = "cursor";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
-    localVarQueryParameterBaseName = "limit";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
-    localVarQueryParameterBaseName = "order";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("order", order));
-    localVarQueryParameterBaseName = "since";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("since", since));
-    localVarQueryParameterBaseName = "from";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("from", from));
-    localVarQueryParameterBaseName = "to";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("to", to));
-
-    if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
-      StringJoiner queryJoiner = new StringJoiner("&");
-      localVarQueryParams.forEach(p -> queryJoiner.add(p.getName() + '=' + p.getValue()));
-      if (localVarQueryStringJoiner.length() != 0) {
-        queryJoiner.add(localVarQueryStringJoiner.toString());
-      }
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath + '?' + queryJoiner.toString()));
-    } else {
-      localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
-    }
-
-    localVarRequestBuilder.header("Accept", "application/json");
-
-    localVarRequestBuilder.method("GET", HttpRequest.BodyPublishers.noBody());
-    if (memberVarReadTimeout != null) {
-      localVarRequestBuilder.timeout(memberVarReadTimeout);
-    }
-    // Add custom headers if provided
-    localVarRequestBuilder = HttpRequestBuilderExtensions.withAdditionalHeaders(localVarRequestBuilder, headers);
-    if (memberVarInterceptor != null) {
-      memberVarInterceptor.accept(localVarRequestBuilder);
-    }
-    return localVarRequestBuilder;
-  }
-
-  /**
-   * Limits and what is in use
-   * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-   * @return ClientLimitsResponse
-   * @throws ApiException if fails to make API call
-   */
-  public ClientLimitsResponse getLimits() throws ApiException {
-    return getLimits(null);
-  }
-
-  /**
-   * Limits and what is in use
-   * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-   * @param headers Optional headers to include in the request
-   * @return ClientLimitsResponse
-   * @throws ApiException if fails to make API call
-   */
-  public ClientLimitsResponse getLimits(Map<String, String> headers) throws ApiException {
-    ApiResponse<ClientLimitsResponse> localVarResponse = getLimitsWithHttpInfo(headers);
-    return localVarResponse.getData();
-  }
-
-  /**
-   * Limits and what is in use
-   * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-   * @return ApiResponse&lt;ClientLimitsResponse&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<ClientLimitsResponse> getLimitsWithHttpInfo() throws ApiException {
-    return getLimitsWithHttpInfo(null);
-  }
-
-  /**
-   * Limits and what is in use
-   * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-   * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;ClientLimitsResponse&gt;
-   * @throws ApiException if fails to make API call
-   */
-  public ApiResponse<ClientLimitsResponse> getLimitsWithHttpInfo(Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getLimitsRequestBuilder(headers);
-    try {
-      HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
-          localVarRequestBuilder.build(),
-          HttpResponse.BodyHandlers.ofInputStream());
-      if (memberVarResponseInterceptor != null) {
-        memberVarResponseInterceptor.accept(localVarResponse);
-      }
-      try {
-        if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getLimits", localVarResponse);
-        }
-        if (localVarResponse.body() == null) {
-          return new ApiResponse<ClientLimitsResponse>(
-              localVarResponse.statusCode(),
-              localVarResponse.headers().map(),
-              null
-          );
-        }
-
-        
-        
-        String responseBody = new String(localVarResponse.body().readAllBytes());
-        ClientLimitsResponse responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<ClientLimitsResponse>() {});
-        
-        localVarResponse.body().close();
-
-        return new ApiResponse<ClientLimitsResponse>(
-            localVarResponse.statusCode(),
-            localVarResponse.headers().map(),
-            responseValue
-        );
-      } finally {
-      }
-    } catch (IOException e) {
-      throw new ApiException(e);
-    }
-    catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new ApiException(e);
-    }
-  }
-
-  private HttpRequest.Builder getLimitsRequestBuilder(Map<String, String> headers) throws ApiException {
-
-    HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
-
-    String localVarPath = "/v1/limits";
+    String localVarPath = "/v1/account/balance";
 
     localVarRequestBuilder.uri(URI.create(memberVarBaseUri + localVarPath));
 
@@ -422,58 +261,62 @@ public class AccountApi {
   }
 
   /**
-   * Usage over a period
-   * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-   * @param since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-   * @return UsageResponse
+   * Credit history
+   * The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+   * @param product  (optional)
+   * @param since  (optional)
+   * @param cursor  (optional)
+   * @param limit  (optional, default to 100)
+   * @return LedgerResponse
    * @throws ApiException if fails to make API call
    */
-  public UsageResponse getUsage(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to) throws ApiException {
-    return getUsage(since, from, to, null);
+  public LedgerResponse getLedger(@jakarta.annotation.Nullable String product, @jakarta.annotation.Nullable OffsetDateTime since, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit) throws ApiException {
+    return getLedger(product, since, cursor, limit, null);
   }
 
   /**
-   * Usage over a period
-   * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-   * @param since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * Credit history
+   * The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+   * @param product  (optional)
+   * @param since  (optional)
+   * @param cursor  (optional)
+   * @param limit  (optional, default to 100)
    * @param headers Optional headers to include in the request
-   * @return UsageResponse
+   * @return LedgerResponse
    * @throws ApiException if fails to make API call
    */
-  public UsageResponse getUsage(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
-    ApiResponse<UsageResponse> localVarResponse = getUsageWithHttpInfo(since, from, to, headers);
+  public LedgerResponse getLedger(@jakarta.annotation.Nullable String product, @jakarta.annotation.Nullable OffsetDateTime since, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, Map<String, String> headers) throws ApiException {
+    ApiResponse<LedgerResponse> localVarResponse = getLedgerWithHttpInfo(product, since, cursor, limit, headers);
     return localVarResponse.getData();
   }
 
   /**
-   * Usage over a period
-   * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-   * @param since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-   * @return ApiResponse&lt;UsageResponse&gt;
+   * Credit history
+   * The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+   * @param product  (optional)
+   * @param since  (optional)
+   * @param cursor  (optional)
+   * @param limit  (optional, default to 100)
+   * @return ApiResponse&lt;LedgerResponse&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<UsageResponse> getUsageWithHttpInfo(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to) throws ApiException {
-    return getUsageWithHttpInfo(since, from, to, null);
+  public ApiResponse<LedgerResponse> getLedgerWithHttpInfo(@jakarta.annotation.Nullable String product, @jakarta.annotation.Nullable OffsetDateTime since, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit) throws ApiException {
+    return getLedgerWithHttpInfo(product, since, cursor, limit, null);
   }
 
   /**
-   * Usage over a period
-   * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-   * @param since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-   * @param from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-   * @param to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
+   * Credit history
+   * The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+   * @param product  (optional)
+   * @param since  (optional)
+   * @param cursor  (optional)
+   * @param limit  (optional, default to 100)
    * @param headers Optional headers to include in the request
-   * @return ApiResponse&lt;UsageResponse&gt;
+   * @return ApiResponse&lt;LedgerResponse&gt;
    * @throws ApiException if fails to make API call
    */
-  public ApiResponse<UsageResponse> getUsageWithHttpInfo(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
-    HttpRequest.Builder localVarRequestBuilder = getUsageRequestBuilder(since, from, to, headers);
+  public ApiResponse<LedgerResponse> getLedgerWithHttpInfo(@jakarta.annotation.Nullable String product, @jakarta.annotation.Nullable OffsetDateTime since, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, Map<String, String> headers) throws ApiException {
+    HttpRequest.Builder localVarRequestBuilder = getLedgerRequestBuilder(product, since, cursor, limit, headers);
     try {
       HttpResponse<InputStream> localVarResponse = memberVarHttpClient.send(
           localVarRequestBuilder.build(),
@@ -483,10 +326,10 @@ public class AccountApi {
       }
       try {
         if (localVarResponse.statusCode()/ 100 != 2) {
-          throw getApiException("getUsage", localVarResponse);
+          throw getApiException("getLedger", localVarResponse);
         }
         if (localVarResponse.body() == null) {
-          return new ApiResponse<UsageResponse>(
+          return new ApiResponse<LedgerResponse>(
               localVarResponse.statusCode(),
               localVarResponse.headers().map(),
               null
@@ -496,11 +339,11 @@ public class AccountApi {
         
         
         String responseBody = new String(localVarResponse.body().readAllBytes());
-        UsageResponse responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<UsageResponse>() {});
+        LedgerResponse responseValue = responseBody.isBlank()? null: memberVarObjectMapper.readValue(responseBody, new TypeReference<LedgerResponse>() {});
         
         localVarResponse.body().close();
 
-        return new ApiResponse<UsageResponse>(
+        return new ApiResponse<LedgerResponse>(
             localVarResponse.statusCode(),
             localVarResponse.headers().map(),
             responseValue
@@ -516,21 +359,23 @@ public class AccountApi {
     }
   }
 
-  private HttpRequest.Builder getUsageRequestBuilder(@jakarta.annotation.Nullable String since, @jakarta.annotation.Nullable OffsetDateTime from, @jakarta.annotation.Nullable OffsetDateTime to, Map<String, String> headers) throws ApiException {
+  private HttpRequest.Builder getLedgerRequestBuilder(@jakarta.annotation.Nullable String product, @jakarta.annotation.Nullable OffsetDateTime since, @jakarta.annotation.Nullable String cursor, @jakarta.annotation.Nullable Integer limit, Map<String, String> headers) throws ApiException {
 
     HttpRequest.Builder localVarRequestBuilder = HttpRequest.newBuilder();
 
-    String localVarPath = "/v1/usage";
+    String localVarPath = "/v1/account/ledger";
 
     List<Pair> localVarQueryParams = new ArrayList<>();
     StringJoiner localVarQueryStringJoiner = new StringJoiner("&");
     String localVarQueryParameterBaseName;
+    localVarQueryParameterBaseName = "product";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("product", product));
     localVarQueryParameterBaseName = "since";
     localVarQueryParams.addAll(ApiClient.parameterToPairs("since", since));
-    localVarQueryParameterBaseName = "from";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("from", from));
-    localVarQueryParameterBaseName = "to";
-    localVarQueryParams.addAll(ApiClient.parameterToPairs("to", to));
+    localVarQueryParameterBaseName = "cursor";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("cursor", cursor));
+    localVarQueryParameterBaseName = "limit";
+    localVarQueryParams.addAll(ApiClient.parameterToPairs("limit", limit));
 
     if (!localVarQueryParams.isEmpty() || localVarQueryStringJoiner.length() != 0) {
       StringJoiner queryJoiner = new StringJoiner("&");

@@ -74,13 +74,10 @@ class AccountApi
 
     /** @var string[] $contentTypes **/
     public const contentTypes = [
-        'exportUsage' => [
+        'getBalance' => [
             'application/json',
         ],
-        'getLimits' => [
-            'application/json',
-        ],
-        'getUsage' => [
+        'getLedger' => [
             'application/json',
         ],
     ];
@@ -132,50 +129,36 @@ class AccountApi
     }
 
     /**
-     * Operation exportUsage
+     * Operation getBalance
      *
-     * Searches, one row each
+     * Credits available
      *
-     * @param  string|null $format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to 'json')
-     * @param  string|null $cursor cursor (optional)
-     * @param  int|null $limit Searches per page. (optional, default to 200)
-     * @param  string|null $order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to 'asc')
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['exportUsage'] to see the possible values for this operation
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBalance'] to see the possible values for this operation
      *
      * @throws \ScrapeBeaver\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return \ScrapeBeaver\Model\ExportResponse|\ScrapeBeaver\Model\HTTPValidationError
+     * @return \ScrapeBeaver\Model\BalanceResponse
      */
-    public function exportUsage($format = 'json', $cursor = null, $limit = 200, $order = 'asc', $since = null, $from = null, $to = null, string $contentType = self::contentTypes['exportUsage'][0])
+    public function getBalance(string $contentType = self::contentTypes['getBalance'][0])
     {
-        list($response) = $this->exportUsageWithHttpInfo($format, $cursor, $limit, $order, $since, $from, $to, $contentType);
+        list($response) = $this->getBalanceWithHttpInfo($contentType);
         return $response;
     }
 
     /**
-     * Operation exportUsageWithHttpInfo
+     * Operation getBalanceWithHttpInfo
      *
-     * Searches, one row each
+     * Credits available
      *
-     * @param  string|null $format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to 'json')
-     * @param  string|null $cursor (optional)
-     * @param  int|null $limit Searches per page. (optional, default to 200)
-     * @param  string|null $order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to 'asc')
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['exportUsage'] to see the possible values for this operation
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBalance'] to see the possible values for this operation
      *
      * @throws \ScrapeBeaver\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return array of \ScrapeBeaver\Model\ExportResponse|\ScrapeBeaver\Model\HTTPValidationError, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \ScrapeBeaver\Model\BalanceResponse, HTTP status code, HTTP response headers (array of strings)
      */
-    public function exportUsageWithHttpInfo($format = 'json', $cursor = null, $limit = 200, $order = 'asc', $since = null, $from = null, $to = null, string $contentType = self::contentTypes['exportUsage'][0])
+    public function getBalanceWithHttpInfo(string $contentType = self::contentTypes['getBalance'][0])
     {
-        $request = $this->exportUsageRequest($format, $cursor, $limit, $order, $since, $from, $to, $contentType);
+        $request = $this->getBalanceRequest($contentType);
 
         try {
             $options = $this->createHttpClientOption();
@@ -203,13 +186,7 @@ class AccountApi
             switch($statusCode) {
                 case 200:
                     return $this->handleResponseWithDataType(
-                        '\ScrapeBeaver\Model\ExportResponse',
-                        $request,
-                        $response,
-                    );
-                case 422:
-                    return $this->handleResponseWithDataType(
-                        '\ScrapeBeaver\Model\HTTPValidationError',
+                        '\ScrapeBeaver\Model\BalanceResponse',
                         $request,
                         $response,
                     );
@@ -231,7 +208,7 @@ class AccountApi
             }
 
             return $this->handleResponseWithDataType(
-                '\ScrapeBeaver\Model\ExportResponse',
+                '\ScrapeBeaver\Model\BalanceResponse',
                 $request,
                 $response,
             );
@@ -240,15 +217,7 @@ class AccountApi
                 case 200:
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
-                        '\ScrapeBeaver\Model\ExportResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 422:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\ScrapeBeaver\Model\HTTPValidationError',
+                        '\ScrapeBeaver\Model\BalanceResponse',
                         $e->getResponseHeaders()
                     );
                     $e->setResponseObject($data);
@@ -261,25 +230,18 @@ class AccountApi
     }
 
     /**
-     * Operation exportUsageAsync
+     * Operation getBalanceAsync
      *
-     * Searches, one row each
+     * Credits available
      *
-     * @param  string|null $format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to 'json')
-     * @param  string|null $cursor (optional)
-     * @param  int|null $limit Searches per page. (optional, default to 200)
-     * @param  string|null $order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to 'asc')
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['exportUsage'] to see the possible values for this operation
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBalance'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function exportUsageAsync($format = 'json', $cursor = null, $limit = 200, $order = 'asc', $since = null, $from = null, $to = null, string $contentType = self::contentTypes['exportUsage'][0])
+    public function getBalanceAsync(string $contentType = self::contentTypes['getBalance'][0])
     {
-        return $this->exportUsageAsyncWithHttpInfo($format, $cursor, $limit, $order, $since, $from, $to, $contentType)
+        return $this->getBalanceAsyncWithHttpInfo($contentType)
             ->then(
                 function ($response) {
                     return $response[0];
@@ -288,26 +250,19 @@ class AccountApi
     }
 
     /**
-     * Operation exportUsageAsyncWithHttpInfo
+     * Operation getBalanceAsyncWithHttpInfo
      *
-     * Searches, one row each
+     * Credits available
      *
-     * @param  string|null $format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to 'json')
-     * @param  string|null $cursor (optional)
-     * @param  int|null $limit Searches per page. (optional, default to 200)
-     * @param  string|null $order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to 'asc')
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['exportUsage'] to see the possible values for this operation
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBalance'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
-    public function exportUsageAsyncWithHttpInfo($format = 'json', $cursor = null, $limit = 200, $order = 'asc', $since = null, $from = null, $to = null, string $contentType = self::contentTypes['exportUsage'][0])
+    public function getBalanceAsyncWithHttpInfo(string $contentType = self::contentTypes['getBalance'][0])
     {
-        $returnType = '\ScrapeBeaver\Model\ExportResponse';
-        $request = $this->exportUsageRequest($format, $cursor, $limit, $order, $since, $from, $to, $contentType);
+        $returnType = '\ScrapeBeaver\Model\BalanceResponse';
+        $request = $this->getBalanceRequest($contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
@@ -346,38 +301,325 @@ class AccountApi
     }
 
     /**
-     * Create request for operation 'exportUsage'
+     * Create request for operation 'getBalance'
      *
-     * @param  string|null $format &#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to 'json')
-     * @param  string|null $cursor (optional)
-     * @param  int|null $limit Searches per page. (optional, default to 200)
-     * @param  string|null $order &#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to 'asc')
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['exportUsage'] to see the possible values for this operation
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getBalance'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
      * @return \GuzzleHttp\Psr7\Request
      */
-    public function exportUsageRequest($format = 'json', $cursor = null, $limit = 200, $order = 'asc', $since = null, $from = null, $to = null, string $contentType = self::contentTypes['exportUsage'][0])
+    public function getBalanceRequest(string $contentType = self::contentTypes['getBalance'][0])
     {
 
 
+        $resourcePath = '/v1/account/balance';
+        $formParams = [];
+        $queryParams = [];
+        $headerParams = [];
+        $httpBody = '';
+        $multipart = false;
 
-        if ($limit !== null && $limit > 1000) {
-            throw new \InvalidArgumentException('invalid value for "$limit" when calling AccountApi.exportUsage, must be smaller than or equal to 1000.');
+
+
+
+
+        $headers = $this->headerSelector->selectHeaders(
+            ['application/json', ],
+            $contentType,
+            $multipart
+        );
+
+        // for model (json/xml)
+        if (count($formParams) > 0) {
+            if ($multipart) {
+                $multipartContents = [];
+                foreach ($formParams as $formParamName => $formParamValue) {
+                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
+                    foreach ($formParamValueItems as $formParamValueItem) {
+                        $multipartContents[] = [
+                            'name' => $formParamName,
+                            'contents' => $formParamValueItem
+                        ];
+                    }
+                }
+                // for HTTP post (form)
+                $httpBody = new MultipartStream($multipartContents);
+
+            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
+                # if Content-Type contains "application/json", json_encode the form parameters
+                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+            } else {
+                // for HTTP post (form)
+                $httpBody = ObjectSerializer::buildQuery($formParams);
+            }
         }
-        if ($limit !== null && $limit < 1) {
-            throw new \InvalidArgumentException('invalid value for "$limit" when calling AccountApi.exportUsage, must be bigger than or equal to 1.');
+
+        // this endpoint requires API key authentication
+        $apiKey = $this->config->getApiKeyWithPrefix('X-API-Key');
+        if ($apiKey !== null) {
+            $headers['X-API-Key'] = $apiKey;
+        }
+        // this endpoint requires Bearer authentication (access token)
+        if (!empty($this->config->getAccessToken())) {
+            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
+        }
+
+        $defaultHeaders = [];
+        if ($this->config->getUserAgent()) {
+            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
+        }
+
+        $headers = array_merge(
+            $defaultHeaders,
+            $headerParams,
+            $headers
+        );
+
+        $operationHost = $this->config->getHost();
+        $query = ObjectSerializer::buildQuery($queryParams);
+        return new Request(
+            'GET',
+            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
+            $headers,
+            $httpBody
+        );
+    }
+
+    /**
+     * Operation getLedger
+     *
+     * Credit history
+     *
+     * @param  string|null $product product (optional)
+     * @param  \DateTime|null $since since (optional)
+     * @param  string|null $cursor cursor (optional)
+     * @param  int|null $limit limit (optional, default to 100)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLedger'] to see the possible values for this operation
+     *
+     * @throws \ScrapeBeaver\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return \ScrapeBeaver\Model\LedgerResponse|\ScrapeBeaver\Model\HTTPValidationError
+     */
+    public function getLedger($product = null, $since = null, $cursor = null, $limit = 100, string $contentType = self::contentTypes['getLedger'][0])
+    {
+        list($response) = $this->getLedgerWithHttpInfo($product, $since, $cursor, $limit, $contentType);
+        return $response;
+    }
+
+    /**
+     * Operation getLedgerWithHttpInfo
+     *
+     * Credit history
+     *
+     * @param  string|null $product (optional)
+     * @param  \DateTime|null $since (optional)
+     * @param  string|null $cursor (optional)
+     * @param  int|null $limit (optional, default to 100)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLedger'] to see the possible values for this operation
+     *
+     * @throws \ScrapeBeaver\ApiException on non-2xx response or if the response body is not in the expected format
+     * @throws \InvalidArgumentException
+     * @return array of \ScrapeBeaver\Model\LedgerResponse|\ScrapeBeaver\Model\HTTPValidationError, HTTP status code, HTTP response headers (array of strings)
+     */
+    public function getLedgerWithHttpInfo($product = null, $since = null, $cursor = null, $limit = 100, string $contentType = self::contentTypes['getLedger'][0])
+    {
+        $request = $this->getLedgerRequest($product, $since, $cursor, $limit, $contentType);
+
+        try {
+            $options = $this->createHttpClientOption();
+            try {
+                $response = $this->client->send($request, $options);
+            } catch (RequestException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
+                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
+                );
+            } catch (ConnectException $e) {
+                throw new ApiException(
+                    "[{$e->getCode()}] {$e->getMessage()}",
+                    (int) $e->getCode(),
+                    null,
+                    null
+                );
+            }
+
+            $statusCode = $response->getStatusCode();
+
+
+            switch($statusCode) {
+                case 200:
+                    return $this->handleResponseWithDataType(
+                        '\ScrapeBeaver\Model\LedgerResponse',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\ScrapeBeaver\Model\HTTPValidationError',
+                        $request,
+                        $response,
+                    );
+            }
+
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\ScrapeBeaver\Model\LedgerResponse',
+                $request,
+                $response,
+            );
+        } catch (ApiException $e) {
+            switch ($e->getCode()) {
+                case 200:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ScrapeBeaver\Model\LedgerResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+                case 422:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ScrapeBeaver\Model\HTTPValidationError',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
+            }
+        
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Operation getLedgerAsync
+     *
+     * Credit history
+     *
+     * @param  string|null $product (optional)
+     * @param  \DateTime|null $since (optional)
+     * @param  string|null $cursor (optional)
+     * @param  int|null $limit (optional, default to 100)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLedger'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function getLedgerAsync($product = null, $since = null, $cursor = null, $limit = 100, string $contentType = self::contentTypes['getLedger'][0])
+    {
+        return $this->getLedgerAsyncWithHttpInfo($product, $since, $cursor, $limit, $contentType)
+            ->then(
+                function ($response) {
+                    return $response[0];
+                }
+            );
+    }
+
+    /**
+     * Operation getLedgerAsyncWithHttpInfo
+     *
+     * Credit history
+     *
+     * @param  string|null $product (optional)
+     * @param  \DateTime|null $since (optional)
+     * @param  string|null $cursor (optional)
+     * @param  int|null $limit (optional, default to 100)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLedger'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Promise\PromiseInterface
+     */
+    public function getLedgerAsyncWithHttpInfo($product = null, $since = null, $cursor = null, $limit = 100, string $contentType = self::contentTypes['getLedger'][0])
+    {
+        $returnType = '\ScrapeBeaver\Model\LedgerResponse';
+        $request = $this->getLedgerRequest($product, $since, $cursor, $limit, $contentType);
+
+        return $this->client
+            ->sendAsync($request, $this->createHttpClientOption())
+            ->then(
+                function ($response) use ($returnType) {
+                    if ($returnType === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                },
+                function ($exception) {
+                    $response = $exception->getResponse();
+                    $statusCode = $response->getStatusCode();
+                    throw new ApiException(
+                        sprintf(
+                            '[%d] Error connecting to the API (%s)',
+                            $statusCode,
+                            $exception->getRequest()->getUri()
+                        ),
+                        $statusCode,
+                        $response->getHeaders(),
+                        (string) $response->getBody()
+                    );
+                }
+            );
+    }
+
+    /**
+     * Create request for operation 'getLedger'
+     *
+     * @param  string|null $product (optional)
+     * @param  \DateTime|null $since (optional)
+     * @param  string|null $cursor (optional)
+     * @param  int|null $limit (optional, default to 100)
+     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLedger'] to see the possible values for this operation
+     *
+     * @throws \InvalidArgumentException
+     * @return \GuzzleHttp\Psr7\Request
+     */
+    public function getLedgerRequest($product = null, $since = null, $cursor = null, $limit = 100, string $contentType = self::contentTypes['getLedger'][0])
+    {
+
+        if ($product !== null && strlen($product) > 50) {
+            throw new \InvalidArgumentException('invalid length for "$product" when calling AccountApi.getLedger, must be smaller than or equal to 50.');
         }
         
 
+        if ($cursor !== null && strlen($cursor) > 20) {
+            throw new \InvalidArgumentException('invalid length for "$cursor" when calling AccountApi.getLedger, must be smaller than or equal to 20.');
+        }
+        
+        if ($limit !== null && $limit > 500) {
+            throw new \InvalidArgumentException('invalid value for "$limit" when calling AccountApi.getLedger, must be smaller than or equal to 500.');
+        }
+        if ($limit !== null && $limit < 1) {
+            throw new \InvalidArgumentException('invalid value for "$limit" when calling AccountApi.getLedger, must be bigger than or equal to 1.');
+        }
+        
 
-
-
-
-        $resourcePath = '/v1/usage/export';
+        $resourcePath = '/v1/account/ledger';
         $formParams = [];
         $queryParams = [];
         $headerParams = [];
@@ -386,8 +628,17 @@ class AccountApi
 
         // query params
         $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $format,
-            'format', // param base name
+            $product,
+            'product', // param base name
+            'string', // openApiType
+            'form', // style
+            true, // explode
+            false // required
+        ) ?? []);
+        // query params
+        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
+            $since,
+            'since', // param base name
             'string', // openApiType
             'form', // style
             true, // explode
@@ -407,615 +658,6 @@ class AccountApi
             $limit,
             'limit', // param base name
             'integer', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $order,
-            'order', // param base name
-            'string', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $since,
-            'since', // param base name
-            'string', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $from,
-            'from', // param base name
-            'string', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $to,
-            'to', // param base name
-            'string', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-
-
-
-
-        $headers = $this->headerSelector->selectHeaders(
-            ['application/json', ],
-            $contentType,
-            $multipart
-        );
-
-        // for model (json/xml)
-        if (count($formParams) > 0) {
-            if ($multipart) {
-                $multipartContents = [];
-                foreach ($formParams as $formParamName => $formParamValue) {
-                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
-                    foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
-                    }
-                }
-                // for HTTP post (form)
-                $httpBody = new MultipartStream($multipartContents);
-
-            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
-                # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
-            } else {
-                // for HTTP post (form)
-                $httpBody = ObjectSerializer::buildQuery($formParams);
-            }
-        }
-
-        // this endpoint requires API key authentication
-        $apiKey = $this->config->getApiKeyWithPrefix('X-API-Key');
-        if ($apiKey !== null) {
-            $headers['X-API-Key'] = $apiKey;
-        }
-        // this endpoint requires Bearer authentication (access token)
-        if (!empty($this->config->getAccessToken())) {
-            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
-        }
-
-        $defaultHeaders = [];
-        if ($this->config->getUserAgent()) {
-            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
-        }
-
-        $headers = array_merge(
-            $defaultHeaders,
-            $headerParams,
-            $headers
-        );
-
-        $operationHost = $this->config->getHost();
-        $query = ObjectSerializer::buildQuery($queryParams);
-        return new Request(
-            'GET',
-            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
-            $headers,
-            $httpBody
-        );
-    }
-
-    /**
-     * Operation getLimits
-     *
-     * Limits and what is in use
-     *
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLimits'] to see the possible values for this operation
-     *
-     * @throws \ScrapeBeaver\ApiException on non-2xx response or if the response body is not in the expected format
-     * @throws \InvalidArgumentException
-     * @return \ScrapeBeaver\Model\ClientLimitsResponse
-     */
-    public function getLimits(string $contentType = self::contentTypes['getLimits'][0])
-    {
-        list($response) = $this->getLimitsWithHttpInfo($contentType);
-        return $response;
-    }
-
-    /**
-     * Operation getLimitsWithHttpInfo
-     *
-     * Limits and what is in use
-     *
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLimits'] to see the possible values for this operation
-     *
-     * @throws \ScrapeBeaver\ApiException on non-2xx response or if the response body is not in the expected format
-     * @throws \InvalidArgumentException
-     * @return array of \ScrapeBeaver\Model\ClientLimitsResponse, HTTP status code, HTTP response headers (array of strings)
-     */
-    public function getLimitsWithHttpInfo(string $contentType = self::contentTypes['getLimits'][0])
-    {
-        $request = $this->getLimitsRequest($contentType);
-
-        try {
-            $options = $this->createHttpClientOption();
-            try {
-                $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
-            }
-
-            $statusCode = $response->getStatusCode();
-
-
-            switch($statusCode) {
-                case 200:
-                    return $this->handleResponseWithDataType(
-                        '\ScrapeBeaver\Model\ClientLimitsResponse',
-                        $request,
-                        $response,
-                    );
-            }
-
-            
-
-            if ($statusCode < 200 || $statusCode > 299) {
-                throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
-                    $statusCode,
-                    $response->getHeaders(),
-                    (string) $response->getBody()
-                );
-            }
-
-            return $this->handleResponseWithDataType(
-                '\ScrapeBeaver\Model\ClientLimitsResponse',
-                $request,
-                $response,
-            );
-        } catch (ApiException $e) {
-            switch ($e->getCode()) {
-                case 200:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\ScrapeBeaver\Model\ClientLimitsResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-            }
-        
-
-            throw $e;
-        }
-    }
-
-    /**
-     * Operation getLimitsAsync
-     *
-     * Limits and what is in use
-     *
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLimits'] to see the possible values for this operation
-     *
-     * @throws \InvalidArgumentException
-     * @return \GuzzleHttp\Promise\PromiseInterface
-     */
-    public function getLimitsAsync(string $contentType = self::contentTypes['getLimits'][0])
-    {
-        return $this->getLimitsAsyncWithHttpInfo($contentType)
-            ->then(
-                function ($response) {
-                    return $response[0];
-                }
-            );
-    }
-
-    /**
-     * Operation getLimitsAsyncWithHttpInfo
-     *
-     * Limits and what is in use
-     *
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLimits'] to see the possible values for this operation
-     *
-     * @throws \InvalidArgumentException
-     * @return \GuzzleHttp\Promise\PromiseInterface
-     */
-    public function getLimitsAsyncWithHttpInfo(string $contentType = self::contentTypes['getLimits'][0])
-    {
-        $returnType = '\ScrapeBeaver\Model\ClientLimitsResponse';
-        $request = $this->getLimitsRequest($contentType);
-
-        return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
-            ->then(
-                function ($response) use ($returnType) {
-                    if ($returnType === '\SplFileObject') {
-                        $content = $response->getBody(); //stream goes to serializer
-                    } else {
-                        $content = (string) $response->getBody();
-                        if ($returnType !== 'string') {
-                            $content = json_decode($content);
-                        }
-                    }
-
-                    return [
-                        ObjectSerializer::deserialize($content, $returnType, []),
-                        $response->getStatusCode(),
-                        $response->getHeaders()
-                    ];
-                },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
-                }
-            );
-    }
-
-    /**
-     * Create request for operation 'getLimits'
-     *
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getLimits'] to see the possible values for this operation
-     *
-     * @throws \InvalidArgumentException
-     * @return \GuzzleHttp\Psr7\Request
-     */
-    public function getLimitsRequest(string $contentType = self::contentTypes['getLimits'][0])
-    {
-
-
-        $resourcePath = '/v1/limits';
-        $formParams = [];
-        $queryParams = [];
-        $headerParams = [];
-        $httpBody = '';
-        $multipart = false;
-
-
-
-
-
-        $headers = $this->headerSelector->selectHeaders(
-            ['application/json', ],
-            $contentType,
-            $multipart
-        );
-
-        // for model (json/xml)
-        if (count($formParams) > 0) {
-            if ($multipart) {
-                $multipartContents = [];
-                foreach ($formParams as $formParamName => $formParamValue) {
-                    $formParamValueItems = is_array($formParamValue) ? $formParamValue : [$formParamValue];
-                    foreach ($formParamValueItems as $formParamValueItem) {
-                        $multipartContents[] = [
-                            'name' => $formParamName,
-                            'contents' => $formParamValueItem
-                        ];
-                    }
-                }
-                // for HTTP post (form)
-                $httpBody = new MultipartStream($multipartContents);
-
-            } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
-                # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
-            } else {
-                // for HTTP post (form)
-                $httpBody = ObjectSerializer::buildQuery($formParams);
-            }
-        }
-
-        // this endpoint requires API key authentication
-        $apiKey = $this->config->getApiKeyWithPrefix('X-API-Key');
-        if ($apiKey !== null) {
-            $headers['X-API-Key'] = $apiKey;
-        }
-        // this endpoint requires Bearer authentication (access token)
-        if (!empty($this->config->getAccessToken())) {
-            $headers['Authorization'] = 'Bearer ' . $this->config->getAccessToken();
-        }
-
-        $defaultHeaders = [];
-        if ($this->config->getUserAgent()) {
-            $defaultHeaders['User-Agent'] = $this->config->getUserAgent();
-        }
-
-        $headers = array_merge(
-            $defaultHeaders,
-            $headerParams,
-            $headers
-        );
-
-        $operationHost = $this->config->getHost();
-        $query = ObjectSerializer::buildQuery($queryParams);
-        return new Request(
-            'GET',
-            $operationHost . $resourcePath . ($query ? "?{$query}" : ''),
-            $headers,
-            $httpBody
-        );
-    }
-
-    /**
-     * Operation getUsage
-     *
-     * Usage over a period
-     *
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getUsage'] to see the possible values for this operation
-     *
-     * @throws \ScrapeBeaver\ApiException on non-2xx response or if the response body is not in the expected format
-     * @throws \InvalidArgumentException
-     * @return \ScrapeBeaver\Model\UsageResponse|\ScrapeBeaver\Model\HTTPValidationError
-     */
-    public function getUsage($since = null, $from = null, $to = null, string $contentType = self::contentTypes['getUsage'][0])
-    {
-        list($response) = $this->getUsageWithHttpInfo($since, $from, $to, $contentType);
-        return $response;
-    }
-
-    /**
-     * Operation getUsageWithHttpInfo
-     *
-     * Usage over a period
-     *
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getUsage'] to see the possible values for this operation
-     *
-     * @throws \ScrapeBeaver\ApiException on non-2xx response or if the response body is not in the expected format
-     * @throws \InvalidArgumentException
-     * @return array of \ScrapeBeaver\Model\UsageResponse|\ScrapeBeaver\Model\HTTPValidationError, HTTP status code, HTTP response headers (array of strings)
-     */
-    public function getUsageWithHttpInfo($since = null, $from = null, $to = null, string $contentType = self::contentTypes['getUsage'][0])
-    {
-        $request = $this->getUsageRequest($since, $from, $to, $contentType);
-
-        try {
-            $options = $this->createHttpClientOption();
-            try {
-                $response = $this->client->send($request, $options);
-            } catch (RequestException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    $e->getResponse() ? $e->getResponse()->getHeaders() : null,
-                    $e->getResponse() ? (string) $e->getResponse()->getBody() : null
-                );
-            } catch (ConnectException $e) {
-                throw new ApiException(
-                    "[{$e->getCode()}] {$e->getMessage()}",
-                    (int) $e->getCode(),
-                    null,
-                    null
-                );
-            }
-
-            $statusCode = $response->getStatusCode();
-
-
-            switch($statusCode) {
-                case 200:
-                    return $this->handleResponseWithDataType(
-                        '\ScrapeBeaver\Model\UsageResponse',
-                        $request,
-                        $response,
-                    );
-                case 422:
-                    return $this->handleResponseWithDataType(
-                        '\ScrapeBeaver\Model\HTTPValidationError',
-                        $request,
-                        $response,
-                    );
-            }
-
-            
-
-            if ($statusCode < 200 || $statusCode > 299) {
-                throw new ApiException(
-                    sprintf(
-                        '[%d] Error connecting to the API (%s)',
-                        $statusCode,
-                        (string) $request->getUri()
-                    ),
-                    $statusCode,
-                    $response->getHeaders(),
-                    (string) $response->getBody()
-                );
-            }
-
-            return $this->handleResponseWithDataType(
-                '\ScrapeBeaver\Model\UsageResponse',
-                $request,
-                $response,
-            );
-        } catch (ApiException $e) {
-            switch ($e->getCode()) {
-                case 200:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\ScrapeBeaver\Model\UsageResponse',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-                case 422:
-                    $data = ObjectSerializer::deserialize(
-                        $e->getResponseBody(),
-                        '\ScrapeBeaver\Model\HTTPValidationError',
-                        $e->getResponseHeaders()
-                    );
-                    $e->setResponseObject($data);
-                    throw $e;
-            }
-        
-
-            throw $e;
-        }
-    }
-
-    /**
-     * Operation getUsageAsync
-     *
-     * Usage over a period
-     *
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getUsage'] to see the possible values for this operation
-     *
-     * @throws \InvalidArgumentException
-     * @return \GuzzleHttp\Promise\PromiseInterface
-     */
-    public function getUsageAsync($since = null, $from = null, $to = null, string $contentType = self::contentTypes['getUsage'][0])
-    {
-        return $this->getUsageAsyncWithHttpInfo($since, $from, $to, $contentType)
-            ->then(
-                function ($response) {
-                    return $response[0];
-                }
-            );
-    }
-
-    /**
-     * Operation getUsageAsyncWithHttpInfo
-     *
-     * Usage over a period
-     *
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getUsage'] to see the possible values for this operation
-     *
-     * @throws \InvalidArgumentException
-     * @return \GuzzleHttp\Promise\PromiseInterface
-     */
-    public function getUsageAsyncWithHttpInfo($since = null, $from = null, $to = null, string $contentType = self::contentTypes['getUsage'][0])
-    {
-        $returnType = '\ScrapeBeaver\Model\UsageResponse';
-        $request = $this->getUsageRequest($since, $from, $to, $contentType);
-
-        return $this->client
-            ->sendAsync($request, $this->createHttpClientOption())
-            ->then(
-                function ($response) use ($returnType) {
-                    if ($returnType === '\SplFileObject') {
-                        $content = $response->getBody(); //stream goes to serializer
-                    } else {
-                        $content = (string) $response->getBody();
-                        if ($returnType !== 'string') {
-                            $content = json_decode($content);
-                        }
-                    }
-
-                    return [
-                        ObjectSerializer::deserialize($content, $returnType, []),
-                        $response->getStatusCode(),
-                        $response->getHeaders()
-                    ];
-                },
-                function ($exception) {
-                    $response = $exception->getResponse();
-                    $statusCode = $response->getStatusCode();
-                    throw new ApiException(
-                        sprintf(
-                            '[%d] Error connecting to the API (%s)',
-                            $statusCode,
-                            $exception->getRequest()->getUri()
-                        ),
-                        $statusCode,
-                        $response->getHeaders(),
-                        (string) $response->getBody()
-                    );
-                }
-            );
-    }
-
-    /**
-     * Create request for operation 'getUsage'
-     *
-     * @param  string|null $since How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)
-     * @param  \DateTime|null $from Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)
-     * @param  \DateTime|null $to End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)
-     * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getUsage'] to see the possible values for this operation
-     *
-     * @throws \InvalidArgumentException
-     * @return \GuzzleHttp\Psr7\Request
-     */
-    public function getUsageRequest($since = null, $from = null, $to = null, string $contentType = self::contentTypes['getUsage'][0])
-    {
-
-
-
-
-
-        $resourcePath = '/v1/usage';
-        $formParams = [];
-        $queryParams = [];
-        $headerParams = [];
-        $httpBody = '';
-        $multipart = false;
-
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $since,
-            'since', // param base name
-            'string', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $from,
-            'from', // param base name
-            'string', // openApiType
-            'form', // style
-            true, // explode
-            false // required
-        ) ?? []);
-        // query params
-        $queryParams = array_merge($queryParams, ObjectSerializer::toQueryValue(
-            $to,
-            'to', // param base name
-            'string', // openApiType
             'form', // style
             true, // explode
             false // required

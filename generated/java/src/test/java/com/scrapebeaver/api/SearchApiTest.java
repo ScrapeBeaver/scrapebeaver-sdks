@@ -16,6 +16,8 @@ package com.scrapebeaver.api;
 import com.scrapebeaver.ApiException;
 import com.scrapebeaver.model.AiOverviewRequest;
 import com.scrapebeaver.model.AiOverviewSearchResponse;
+import com.scrapebeaver.model.ClientLimitsResponse;
+import com.scrapebeaver.model.ExportResponse;
 import com.scrapebeaver.model.HTTPValidationError;
 import com.scrapebeaver.model.ImagesSearchRequest;
 import com.scrapebeaver.model.ImagesSearchResponse;
@@ -24,10 +26,12 @@ import com.scrapebeaver.model.LightSearchResponse;
 import com.scrapebeaver.model.LimitRefused;
 import com.scrapebeaver.model.NewsSearchRequest;
 import com.scrapebeaver.model.NewsSearchResponse;
+import java.time.OffsetDateTime;
 import com.scrapebeaver.model.PaymentRequired;
 import com.scrapebeaver.model.ResolveRequest;
 import com.scrapebeaver.model.ResolveResponse;
 import com.scrapebeaver.model.ServiceUnavailable;
+import com.scrapebeaver.model.UsageResponse;
 import com.scrapebeaver.model.VideosSearchRequest;
 import com.scrapebeaver.model.VideosSearchResponse;
 import org.junit.jupiter.api.Disabled;
@@ -50,9 +54,84 @@ public class SearchApiTest {
 
     
     /**
+     * Searches, one row each
+     *
+     * The caller&#39;s searches over a period within the last 24 hours, one row each.
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void exportSearchUsageTest() throws ApiException {
+        String format = null;
+        String cursor = null;
+        Integer limit = null;
+        String order = null;
+        String since = null;
+        OffsetDateTime from = null;
+        OffsetDateTime to = null;
+        ExportResponse response = 
+        api.exportSearchUsage(format, cursor, limit, order, since, from, to);
+        
+        // TODO: test validations
+    }
+    
+    /**
+     * Pending links resolved so far
+     *
+     * What a search&#39;s &#x60;/goto&#x60; links resolved to so far.  Reads what is there; Google is not asked. The links queued by &#x60;POST /v1/resolve&#x60;, each with its address or &#x60;null&#x60;: &#x60;pending&#x60; while some are still being resolved (read again after &#x60;retry_after&#x60;), &#x60;complete&#x60; once every one has its answer. Without a &#x60;POST /v1/resolve&#x60;, every &#x60;/goto&#x60; link of the search and &#x60;not_requested&#x60;. Free.
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void getResolvedLinksTest() throws ApiException {
+        String searchId = null;
+        ResolveResponse response = 
+        api.getResolvedLinks(searchId);
+        
+        // TODO: test validations
+    }
+    
+    /**
+     * Search limits and what is in use
+     *
+     * The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void getSearchLimitsTest() throws ApiException {
+        ClientLimitsResponse response = 
+        api.getSearchLimits();
+        
+        // TODO: test validations
+    }
+    
+    /**
+     * Search usage over a period
+     *
+     * How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void getSearchUsageTest() throws ApiException {
+        String since = null;
+        OffsetDateTime from = null;
+        OffsetDateTime to = null;
+        UsageResponse response = 
+        api.getSearchUsage(since, from, to);
+        
+        // TODO: test validations
+    }
+    
+    /**
      * Resolve pending links
      *
-     * The addresses behind a search&#39;s &#x60;/goto&#x60; links.  Google lets a results page&#39;s &#x60;/goto&#x60; links through about 150 s after the search (the search&#39;s &#x60;search_metadata.resolve_after&#x60;). Called before, the answer is &#x60;pending&#x60; with &#x60;retry_after&#x60;, and nothing is asked; with &#x60;wait: true&#x60; the call is held open until then. Called after, each link is asked once, and the answer is &#x60;complete&#x60;, or &#x60;partial&#x60; when some ran out of time. An address found is kept with the search: a later call, and a repeat of the search&#39;s &#x60;request_id&#x60;, return it without asking Google again. Only links the search returned can be asked. Free: not counted as a search.
+     * Resolve a search&#39;s &#x60;/goto&#x60; links: queued, answered at once.  Make it right after the search (&#x60;search_metadata.resolve_after&#x60; is 0): Google holds a results page&#39;s &#x60;/goto&#x60; links for a while, and the addresses come in one by one as each hold ends: the first in about a second, all of a page&#39;s in 40-75 s. This call queues them and answers at once: &#x60;202&#x60; with &#x60;pending&#x60; and &#x60;retry_after&#x60;; &#x60;GET /v1/resolve/{id}&#x60; shows each address as soon as it is found. A rare link Google still holds after that is answered once its page&#39;s hold is over, ~150 s after the search. Links already resolved are answered with their address, and a call for only those is &#x60;200&#x60; &#x60;complete&#x60;. With &#x60;wait: true&#x60; the call is held until the links are resolved, 40 s at most: usually a page&#39;s first half, the rest read with &#x60;GET&#x60;. An address found is kept with the search: a repeat of the search&#39;s &#x60;request_id&#x60; returns it too. Only links the search returned can be asked. Free: not counted as a search.
      *
      * @throws ApiException
      *          if the Api call fails

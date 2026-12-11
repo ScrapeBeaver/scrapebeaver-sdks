@@ -36,111 +36,60 @@ namespace ScrapeBeaver.Api
         AccountApiEvents Events { get; }
 
         /// <summary>
-        /// Searches, one row each
+        /// Credits available
         /// </summary>
         /// <remarks>
-        /// The caller&#39;s searches over a period within the last 24 hours, one row each.
+        /// Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
         /// </remarks>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="format">&#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetBalanceApiResponse"/>&gt;</returns>
+        Task<IGetBalanceApiResponse> GetBalanceAsync(System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Credits available
+        /// </summary>
+        /// <remarks>
+        /// Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
+        /// </remarks>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetBalanceApiResponse"/>?&gt;</returns>
+        Task<IGetBalanceApiResponse?> GetBalanceOrDefaultAsync(System.Threading.CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Credit history
+        /// </summary>
+        /// <remarks>
+        /// The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+        /// </remarks>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="product"> (optional)</param>
+        /// <param name="since"> (optional)</param>
         /// <param name="cursor"> (optional)</param>
-        /// <param name="limit">Searches per page. (optional, default to 200)</param>
-        /// <param name="order">&#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)</param>
-        /// <param name="since">How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)</param>
-        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
-        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="limit"> (optional, default to 100)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IExportUsageApiResponse"/>&gt;</returns>
-        Task<IExportUsageApiResponse> ExportUsageAsync(Option<string> format = default, Option<string?> cursor = default, Option<int> limit = default, Option<string> order = default, Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetLedgerApiResponse"/>&gt;</returns>
+        Task<IGetLedgerApiResponse> GetLedgerAsync(Option<string?> product = default, Option<DateTime?> since = default, Option<string?> cursor = default, Option<int> limit = default, System.Threading.CancellationToken cancellationToken = default);
 
         /// <summary>
-        /// Searches, one row each
+        /// Credit history
         /// </summary>
         /// <remarks>
-        /// The caller&#39;s searches over a period within the last 24 hours, one row each.
+        /// The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
         /// </remarks>
-        /// <param name="format">&#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)</param>
+        /// <param name="product"> (optional)</param>
+        /// <param name="since"> (optional)</param>
         /// <param name="cursor"> (optional)</param>
-        /// <param name="limit">Searches per page. (optional, default to 200)</param>
-        /// <param name="order">&#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)</param>
-        /// <param name="since">How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)</param>
-        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
-        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
+        /// <param name="limit"> (optional, default to 100)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IExportUsageApiResponse"/>?&gt;</returns>
-        Task<IExportUsageApiResponse?> ExportUsageOrDefaultAsync(Option<string> format = default, Option<string?> cursor = default, Option<int> limit = default, Option<string> order = default, Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Limits and what is in use
-        /// </summary>
-        /// <remarks>
-        /// The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-        /// </remarks>
-        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetLimitsApiResponse"/>&gt;</returns>
-        Task<IGetLimitsApiResponse> GetLimitsAsync(System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Limits and what is in use
-        /// </summary>
-        /// <remarks>
-        /// The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-        /// </remarks>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetLimitsApiResponse"/>?&gt;</returns>
-        Task<IGetLimitsApiResponse?> GetLimitsOrDefaultAsync(System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Usage over a period
-        /// </summary>
-        /// <remarks>
-        /// How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-        /// </remarks>
-        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="since">How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)</param>
-        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
-        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetUsageApiResponse"/>&gt;</returns>
-        Task<IGetUsageApiResponse> GetUsageAsync(Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default);
-
-        /// <summary>
-        /// Usage over a period
-        /// </summary>
-        /// <remarks>
-        /// How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-        /// </remarks>
-        /// <param name="since">How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)</param>
-        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
-        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetUsageApiResponse"/>?&gt;</returns>
-        Task<IGetUsageApiResponse?> GetUsageOrDefaultAsync(Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default);
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetLedgerApiResponse"/>?&gt;</returns>
+        Task<IGetLedgerApiResponse?> GetLedgerOrDefaultAsync(Option<string?> product = default, Option<DateTime?> since = default, Option<string?> cursor = default, Option<int> limit = default, System.Threading.CancellationToken cancellationToken = default);
     }
 
     /// <summary>
-    /// The <see cref="IExportUsageApiResponse"/>
+    /// The <see cref="IGetBalanceApiResponse"/>
     /// </summary>
-    public interface IExportUsageApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.ExportResponse?>, IUnprocessableContent<ScrapeBeaver.Model.HTTPValidationError?>
-    {
-        /// <summary>
-        /// Returns true if the response is 200 Ok
-        /// </summary>
-        /// <returns></returns>
-        bool IsOk { get; }
-
-        /// <summary>
-        /// Returns true if the response is 422 UnprocessableContent
-        /// </summary>
-        /// <returns></returns>
-        bool IsUnprocessableContent { get; }
-    }
-
-    /// <summary>
-    /// The <see cref="IGetLimitsApiResponse"/>
-    /// </summary>
-    public interface IGetLimitsApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.ClientLimitsResponse?>
+    public interface IGetBalanceApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.BalanceResponse?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -150,9 +99,9 @@ namespace ScrapeBeaver.Api
     }
 
     /// <summary>
-    /// The <see cref="IGetUsageApiResponse"/>
+    /// The <see cref="IGetLedgerApiResponse"/>
     /// </summary>
-    public interface IGetUsageApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.UsageResponse?>, IUnprocessableContent<ScrapeBeaver.Model.HTTPValidationError?>
+    public interface IGetLedgerApiResponse : ScrapeBeaver.Client.IApiResponse, IOk<ScrapeBeaver.Model.LedgerResponse?>, IUnprocessableContent<ScrapeBeaver.Model.HTTPValidationError?>
     {
         /// <summary>
         /// Returns true if the response is 200 Ok
@@ -175,61 +124,41 @@ namespace ScrapeBeaver.Api
         /// <summary>
         /// The event raised after the server response
         /// </summary>
-        public event EventHandler<ApiResponseEventArgs>? OnExportUsage;
+        public event EventHandler<ApiResponseEventArgs>? OnGetBalance;
 
         /// <summary>
         /// The event raised after an error querying the server
         /// </summary>
-        public event EventHandler<ExceptionEventArgs>? OnErrorExportUsage;
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetBalance;
 
-        internal void ExecuteOnExportUsage(AccountApi.ExportUsageApiResponse apiResponse)
+        internal void ExecuteOnGetBalance(AccountApi.GetBalanceApiResponse apiResponse)
         {
-            OnExportUsage?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+            OnGetBalance?.Invoke(this, new ApiResponseEventArgs(apiResponse));
         }
 
-        internal void ExecuteOnErrorExportUsage(Exception exception)
+        internal void ExecuteOnErrorGetBalance(Exception exception)
         {
-            OnErrorExportUsage?.Invoke(this, new ExceptionEventArgs(exception));
+            OnErrorGetBalance?.Invoke(this, new ExceptionEventArgs(exception));
         }
 
         /// <summary>
         /// The event raised after the server response
         /// </summary>
-        public event EventHandler<ApiResponseEventArgs>? OnGetLimits;
+        public event EventHandler<ApiResponseEventArgs>? OnGetLedger;
 
         /// <summary>
         /// The event raised after an error querying the server
         /// </summary>
-        public event EventHandler<ExceptionEventArgs>? OnErrorGetLimits;
+        public event EventHandler<ExceptionEventArgs>? OnErrorGetLedger;
 
-        internal void ExecuteOnGetLimits(AccountApi.GetLimitsApiResponse apiResponse)
+        internal void ExecuteOnGetLedger(AccountApi.GetLedgerApiResponse apiResponse)
         {
-            OnGetLimits?.Invoke(this, new ApiResponseEventArgs(apiResponse));
+            OnGetLedger?.Invoke(this, new ApiResponseEventArgs(apiResponse));
         }
 
-        internal void ExecuteOnErrorGetLimits(Exception exception)
+        internal void ExecuteOnErrorGetLedger(Exception exception)
         {
-            OnErrorGetLimits?.Invoke(this, new ExceptionEventArgs(exception));
-        }
-
-        /// <summary>
-        /// The event raised after the server response
-        /// </summary>
-        public event EventHandler<ApiResponseEventArgs>? OnGetUsage;
-
-        /// <summary>
-        /// The event raised after an error querying the server
-        /// </summary>
-        public event EventHandler<ExceptionEventArgs>? OnErrorGetUsage;
-
-        internal void ExecuteOnGetUsage(AccountApi.GetUsageApiResponse apiResponse)
-        {
-            OnGetUsage?.Invoke(this, new ApiResponseEventArgs(apiResponse));
-        }
-
-        internal void ExecuteOnErrorGetUsage(Exception exception)
-        {
-            OnErrorGetUsage?.Invoke(this, new ExceptionEventArgs(exception));
+            OnErrorGetLedger?.Invoke(this, new ExceptionEventArgs(exception));
         }
     }
 
@@ -287,38 +216,14 @@ namespace ScrapeBeaver.Api
             BearerTokenProvider = bearerTokenProvider;
         }
 
-        partial void FormatExportUsage(ref Option<string> format, ref Option<string?> cursor, ref Option<int> limit, ref Option<string> order, ref Option<string?> since, ref Option<DateTime?> from, ref Option<DateTime?> to);
-
-        /// <summary>
-        /// Validates the request parameters
-        /// </summary>
-        /// <param name="format"></param>
-        /// <param name="order"></param>
-        /// <returns></returns>
-        private void ValidateExportUsage(Option<string> format, Option<string> order)
-        {
-            if (format.IsSet && format.Value == null)
-                throw new ArgumentNullException(nameof(format));
-
-            if (order.IsSet && order.Value == null)
-                throw new ArgumentNullException(nameof(order));
-        }
-
         /// <summary>
         /// Processes the server response
         /// </summary>
         /// <param name="apiResponseLocalVar"></param>
-        /// <param name="format"></param>
-        /// <param name="cursor"></param>
-        /// <param name="limit"></param>
-        /// <param name="order"></param>
-        /// <param name="since"></param>
-        /// <param name="from"></param>
-        /// <param name="to"></param>
-        private void AfterExportUsageDefaultImplementation(IExportUsageApiResponse apiResponseLocalVar, Option<string> format, Option<string?> cursor, Option<int> limit, Option<string> order, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to)
+        private void AfterGetBalanceDefaultImplementation(IGetBalanceApiResponse apiResponseLocalVar)
         {
             bool suppressDefaultLog = false;
-            AfterExportUsage(ref suppressDefaultLog, apiResponseLocalVar, format, cursor, limit, order, since, from, to);
+            AfterGetBalance(ref suppressDefaultLog, apiResponseLocalVar);
             if (!suppressDefaultLog)
                 Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
         }
@@ -328,14 +233,7 @@ namespace ScrapeBeaver.Api
         /// </summary>
         /// <param name="suppressDefaultLog"></param>
         /// <param name="apiResponseLocalVar"></param>
-        /// <param name="format"></param>
-        /// <param name="cursor"></param>
-        /// <param name="limit"></param>
-        /// <param name="order"></param>
-        /// <param name="since"></param>
-        /// <param name="from"></param>
-        /// <param name="to"></param>
-        partial void AfterExportUsage(ref bool suppressDefaultLog, IExportUsageApiResponse apiResponseLocalVar, Option<string> format, Option<string?> cursor, Option<int> limit, Option<string> order, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to);
+        partial void AfterGetBalance(ref bool suppressDefaultLog, IGetBalanceApiResponse apiResponseLocalVar);
 
         /// <summary>
         /// Logs exceptions that occur while retrieving the server response
@@ -343,17 +241,10 @@ namespace ScrapeBeaver.Api
         /// <param name="exceptionLocalVar"></param>
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
-        /// <param name="format"></param>
-        /// <param name="cursor"></param>
-        /// <param name="limit"></param>
-        /// <param name="order"></param>
-        /// <param name="since"></param>
-        /// <param name="from"></param>
-        /// <param name="to"></param>
-        private void OnErrorExportUsageDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> format, Option<string?> cursor, Option<int> limit, Option<string> order, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to)
+        private void OnErrorGetBalanceDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar)
         {
             bool suppressDefaultLogLocalVar = false;
-            OnErrorExportUsage(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, format, cursor, limit, order, since, from, to);
+            OnErrorGetBalance(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar);
             if (!suppressDefaultLogLocalVar)
                 Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
         }
@@ -365,32 +256,18 @@ namespace ScrapeBeaver.Api
         /// <param name="exceptionLocalVar"></param>
         /// <param name="pathFormatLocalVar"></param>
         /// <param name="pathLocalVar"></param>
-        /// <param name="format"></param>
-        /// <param name="cursor"></param>
-        /// <param name="limit"></param>
-        /// <param name="order"></param>
-        /// <param name="since"></param>
-        /// <param name="from"></param>
-        /// <param name="to"></param>
-        partial void OnErrorExportUsage(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string> format, Option<string?> cursor, Option<int> limit, Option<string> order, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to);
+        partial void OnErrorGetBalance(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar);
 
         /// <summary>
-        /// Searches, one row each The caller&#39;s searches over a period within the last 24 hours, one row each.
+        /// Credits available Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
         /// </summary>
-        /// <param name="format">&#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)</param>
-        /// <param name="cursor"> (optional)</param>
-        /// <param name="limit">Searches per page. (optional, default to 200)</param>
-        /// <param name="order">&#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)</param>
-        /// <param name="since">How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)</param>
-        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
-        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IExportUsageApiResponse"/>&gt;</returns>
-        public async Task<IExportUsageApiResponse?> ExportUsageOrDefaultAsync(Option<string> format = default, Option<string?> cursor = default, Option<int> limit = default, Option<string> order = default, Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default)
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetBalanceApiResponse"/>&gt;</returns>
+        public async Task<IGetBalanceApiResponse?> GetBalanceOrDefaultAsync(System.Threading.CancellationToken cancellationToken = default)
         {
             try
             {
-                return await ExportUsageAsync(format, cursor, limit, order, since, from, to, cancellationToken).ConfigureAwait(false);
+                return await GetBalanceAsync(cancellationToken).ConfigureAwait(false);
             }
             catch (Exception)
             {
@@ -399,27 +276,277 @@ namespace ScrapeBeaver.Api
         }
 
         /// <summary>
-        /// Searches, one row each The caller&#39;s searches over a period within the last 24 hours, one row each.
+        /// Credits available Paid credits left, credits held for running work, the month&#39;s allowance and use, what fits now.
         /// </summary>
         /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="format">&#x60;csv&#x60; gives a file; the next cursor is in &#x60;X-Next-Cursor&#x60;. (optional, default to json)</param>
-        /// <param name="cursor"> (optional)</param>
-        /// <param name="limit">Searches per page. (optional, default to 200)</param>
-        /// <param name="order">&#x60;asc&#x60;: oldest first. &#x60;desc&#x60;: newest first. (optional, default to asc)</param>
-        /// <param name="since">How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)</param>
-        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
-        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
         /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IExportUsageApiResponse"/>&gt;</returns>
-        public async Task<IExportUsageApiResponse> ExportUsageAsync(Option<string> format = default, Option<string?> cursor = default, Option<int> limit = default, Option<string> order = default, Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default)
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetBalanceApiResponse"/>&gt;</returns>
+        public async Task<IGetBalanceApiResponse> GetBalanceAsync(System.Threading.CancellationToken cancellationToken = default)
         {
             UriBuilder uriBuilderLocalVar = new UriBuilder();
 
             try
             {
-                ValidateExportUsage(format, order);
+                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
+                {
+                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
+                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
+                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
+                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
+                        ? "/v1/account/balance"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/v1/account/balance");
 
-                FormatExportUsage(ref format, ref cursor, ref limit, ref order, ref since, ref from, ref to);
+                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
+                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("X-API-Key", cancellationToken).ConfigureAwait(false);
+                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
+                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
+
+                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
+
+                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
+
+                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
+
+                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
+
+                    string[] acceptLocalVars = new string[] {
+                        "application/json"
+                    };
+
+                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
+
+                    if (acceptLocalVar != null)
+                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
+
+                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
+
+                    DateTime requestedAtLocalVar = DateTime.UtcNow;
+
+                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
+                    {
+                        ILogger<GetBalanceApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetBalanceApiResponse>();
+                        GetBalanceApiResponse apiResponseLocalVar;
+
+                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
+                            default: {
+                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/account/balance", requestedAtLocalVar, _jsonSerializerOptions);
+
+                                break;
+                            }
+                        }
+
+                        AfterGetBalanceDefaultImplementation(apiResponseLocalVar);
+
+                        Events.ExecuteOnGetBalance(apiResponseLocalVar);
+
+                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
+                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
+                                tokenBaseLocalVar.BeginRateLimit();
+
+                        return apiResponseLocalVar;
+                    }
+                }
+            }
+            catch(Exception e)
+            {
+                OnErrorGetBalanceDefaultImplementation(e, "/v1/account/balance", uriBuilderLocalVar.Path);
+                Events.ExecuteOnErrorGetBalance(e);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// The <see cref="GetBalanceApiResponse"/>
+        /// </summary>
+        public partial class GetBalanceApiResponse : ScrapeBeaver.Client.ApiResponse, IGetBalanceApiResponse
+        {
+            /// <summary>
+            /// The logger
+            /// </summary>
+            public ILogger<GetBalanceApiResponse> Logger { get; }
+
+            /// <summary>
+            /// The <see cref="GetBalanceApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="rawContent"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetBalanceApiResponse(ILogger<GetBalanceApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            /// <summary>
+            /// The <see cref="GetBalanceApiResponse"/>
+            /// </summary>
+            /// <param name="logger"></param>
+            /// <param name="httpRequestMessage"></param>
+            /// <param name="httpResponseMessage"></param>
+            /// <param name="contentStream"></param>
+            /// <param name="path"></param>
+            /// <param name="requestedAt"></param>
+            /// <param name="jsonSerializerOptions"></param>
+            public GetBalanceApiResponse(ILogger<GetBalanceApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            {
+                Logger = logger;
+                OnCreated(httpRequestMessage, httpResponseMessage);
+            }
+
+            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public bool IsOk => 200 == (int)StatusCode;
+
+            /// <summary>
+            /// Deserializes the response if the response is 200 Ok
+            /// </summary>
+            /// <returns></returns>
+            public ScrapeBeaver.Model.BalanceResponse? Ok()
+            {
+                // This logic may be modified with the AsModel.mustache template
+                return IsOk
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.BalanceResponse>(RawContent, _jsonSerializerOptions)
+                    : null;
+            }
+
+            /// <summary>
+            /// Returns true if the response is 200 Ok and the deserialized response is not null
+            /// </summary>
+            /// <param name="result"></param>
+            /// <returns></returns>
+            public bool TryOk([NotNullWhen(true)]out ScrapeBeaver.Model.BalanceResponse? result)
+            {
+                result = null;
+
+                try
+                {
+                    result = Ok();
+                } catch (Exception e)
+                {
+                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
+                }
+
+                return result != null;
+            }
+
+            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
+            {
+                bool suppressDefaultLog = false;
+                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
+                if (!suppressDefaultLog)
+                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
+            }
+
+            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
+        }
+
+        partial void FormatGetLedger(ref Option<string?> product, ref Option<DateTime?> since, ref Option<string?> cursor, ref Option<int> limit);
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="product"></param>
+        /// <param name="since"></param>
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        private void AfterGetLedgerDefaultImplementation(IGetLedgerApiResponse apiResponseLocalVar, Option<string?> product, Option<DateTime?> since, Option<string?> cursor, Option<int> limit)
+        {
+            bool suppressDefaultLog = false;
+            AfterGetLedger(ref suppressDefaultLog, apiResponseLocalVar, product, since, cursor, limit);
+            if (!suppressDefaultLog)
+                Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
+        }
+
+        /// <summary>
+        /// Processes the server response
+        /// </summary>
+        /// <param name="suppressDefaultLog"></param>
+        /// <param name="apiResponseLocalVar"></param>
+        /// <param name="product"></param>
+        /// <param name="since"></param>
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        partial void AfterGetLedger(ref bool suppressDefaultLog, IGetLedgerApiResponse apiResponseLocalVar, Option<string?> product, Option<DateTime?> since, Option<string?> cursor, Option<int> limit);
+
+        /// <summary>
+        /// Logs exceptions that occur while retrieving the server response
+        /// </summary>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="product"></param>
+        /// <param name="since"></param>
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        private void OnErrorGetLedgerDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> product, Option<DateTime?> since, Option<string?> cursor, Option<int> limit)
+        {
+            bool suppressDefaultLogLocalVar = false;
+            OnErrorGetLedger(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, product, since, cursor, limit);
+            if (!suppressDefaultLogLocalVar)
+                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
+        }
+
+        /// <summary>
+        /// A partial method that gives developers a way to provide customized exception handling
+        /// </summary>
+        /// <param name="suppressDefaultLogLocalVar"></param>
+        /// <param name="exceptionLocalVar"></param>
+        /// <param name="pathFormatLocalVar"></param>
+        /// <param name="pathLocalVar"></param>
+        /// <param name="product"></param>
+        /// <param name="since"></param>
+        /// <param name="cursor"></param>
+        /// <param name="limit"></param>
+        partial void OnErrorGetLedger(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> product, Option<DateTime?> since, Option<string?> cursor, Option<int> limit);
+
+        /// <summary>
+        /// Credit history The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+        /// </summary>
+        /// <param name="product"> (optional)</param>
+        /// <param name="since"> (optional)</param>
+        /// <param name="cursor"> (optional)</param>
+        /// <param name="limit"> (optional, default to 100)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetLedgerApiResponse"/>&gt;</returns>
+        public async Task<IGetLedgerApiResponse?> GetLedgerOrDefaultAsync(Option<string?> product = default, Option<DateTime?> since = default, Option<string?> cursor = default, Option<int> limit = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                return await GetLedgerAsync(product, since, cursor, limit, cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Credit history The account&#39;s credit history, newest first: paid periods, refunds, operators&#39; grants, charges.
+        /// </summary>
+        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
+        /// <param name="product"> (optional)</param>
+        /// <param name="since"> (optional)</param>
+        /// <param name="cursor"> (optional)</param>
+        /// <param name="limit"> (optional, default to 100)</param>
+        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
+        /// <returns><see cref="Task"/>&lt;<see cref="IGetLedgerApiResponse"/>&gt;</returns>
+        public async Task<IGetLedgerApiResponse> GetLedgerAsync(Option<string?> product = default, Option<DateTime?> since = default, Option<string?> cursor = default, Option<int> limit = default, System.Threading.CancellationToken cancellationToken = default)
+        {
+            UriBuilder uriBuilderLocalVar = new UriBuilder();
+
+            try
+            {
+                FormatGetLedger(ref product, ref since, ref cursor, ref limit);
 
                 using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
                 {
@@ -427,13 +554,16 @@ namespace ScrapeBeaver.Api
                     uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
                     uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
                     uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
-                        ? "/v1/usage/export"
-                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/v1/usage/export");
+                        ? "/v1/account/ledger"
+                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/v1/account/ledger");
 
                     System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
 
-                    if (format.IsSet)
-                        parseQueryStringLocalVar["format"] = ClientUtils.ParameterToString(format.Value);
+                    if (product.IsSet)
+                        parseQueryStringLocalVar["product"] = ClientUtils.ParameterToString(product.Value);
+
+                    if (since.IsSet)
+                        parseQueryStringLocalVar["since"] = ClientUtils.ParameterToString(since.Value);
 
                     if (cursor.IsSet)
                         parseQueryStringLocalVar["cursor"] = ClientUtils.ParameterToString(cursor.Value);
@@ -441,18 +571,6 @@ namespace ScrapeBeaver.Api
                     if (limit.IsSet)
                         parseQueryStringLocalVar["limit"] = ClientUtils.ParameterToString(limit.Value);
 
-                    if (order.IsSet)
-                        parseQueryStringLocalVar["order"] = ClientUtils.ParameterToString(order.Value);
-
-                    if (since.IsSet)
-                        parseQueryStringLocalVar["since"] = ClientUtils.ParameterToString(since.Value);
-
-                    if (from.IsSet)
-                        parseQueryStringLocalVar["from"] = ClientUtils.ParameterToString(from.Value);
-
-                    if (to.IsSet)
-                        parseQueryStringLocalVar["to"] = ClientUtils.ParameterToString(to.Value);
-
                     uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
 
                     List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
@@ -483,21 +601,21 @@ namespace ScrapeBeaver.Api
 
                     using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
                     {
-                        ILogger<ExportUsageApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<ExportUsageApiResponse>();
-                        ExportUsageApiResponse apiResponseLocalVar;
+                        ILogger<GetLedgerApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetLedgerApiResponse>();
+                        GetLedgerApiResponse apiResponseLocalVar;
 
                         switch ((int)httpResponseMessageLocalVar.StatusCode) {
                             default: {
                                 string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/usage/export", requestedAtLocalVar, _jsonSerializerOptions);
+                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/account/ledger", requestedAtLocalVar, _jsonSerializerOptions);
 
                                 break;
                             }
                         }
 
-                        AfterExportUsageDefaultImplementation(apiResponseLocalVar, format, cursor, limit, order, since, from, to);
+                        AfterGetLedgerDefaultImplementation(apiResponseLocalVar, product, since, cursor, limit);
 
-                        Events.ExecuteOnExportUsage(apiResponseLocalVar);
+                        Events.ExecuteOnGetLedger(apiResponseLocalVar);
 
                         if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
                             foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
@@ -509,24 +627,24 @@ namespace ScrapeBeaver.Api
             }
             catch(Exception e)
             {
-                OnErrorExportUsageDefaultImplementation(e, "/v1/usage/export", uriBuilderLocalVar.Path, format, cursor, limit, order, since, from, to);
-                Events.ExecuteOnErrorExportUsage(e);
+                OnErrorGetLedgerDefaultImplementation(e, "/v1/account/ledger", uriBuilderLocalVar.Path, product, since, cursor, limit);
+                Events.ExecuteOnErrorGetLedger(e);
                 throw;
             }
         }
 
         /// <summary>
-        /// The <see cref="ExportUsageApiResponse"/>
+        /// The <see cref="GetLedgerApiResponse"/>
         /// </summary>
-        public partial class ExportUsageApiResponse : ScrapeBeaver.Client.ApiResponse, IExportUsageApiResponse
+        public partial class GetLedgerApiResponse : ScrapeBeaver.Client.ApiResponse, IGetLedgerApiResponse
         {
             /// <summary>
             /// The logger
             /// </summary>
-            public ILogger<ExportUsageApiResponse> Logger { get; }
+            public ILogger<GetLedgerApiResponse> Logger { get; }
 
             /// <summary>
-            /// The <see cref="ExportUsageApiResponse"/>
+            /// The <see cref="GetLedgerApiResponse"/>
             /// </summary>
             /// <param name="logger"></param>
             /// <param name="httpRequestMessage"></param>
@@ -535,14 +653,14 @@ namespace ScrapeBeaver.Api
             /// <param name="path"></param>
             /// <param name="requestedAt"></param>
             /// <param name="jsonSerializerOptions"></param>
-            public ExportUsageApiResponse(ILogger<ExportUsageApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
+            public GetLedgerApiResponse(ILogger<GetLedgerApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
             {
                 Logger = logger;
                 OnCreated(httpRequestMessage, httpResponseMessage);
             }
 
             /// <summary>
-            /// The <see cref="ExportUsageApiResponse"/>
+            /// The <see cref="GetLedgerApiResponse"/>
             /// </summary>
             /// <param name="logger"></param>
             /// <param name="httpRequestMessage"></param>
@@ -551,7 +669,7 @@ namespace ScrapeBeaver.Api
             /// <param name="path"></param>
             /// <param name="requestedAt"></param>
             /// <param name="jsonSerializerOptions"></param>
-            public ExportUsageApiResponse(ILogger<ExportUsageApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
+            public GetLedgerApiResponse(ILogger<GetLedgerApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
             {
                 Logger = logger;
                 OnCreated(httpRequestMessage, httpResponseMessage);
@@ -569,11 +687,11 @@ namespace ScrapeBeaver.Api
             /// Deserializes the response if the response is 200 Ok
             /// </summary>
             /// <returns></returns>
-            public ScrapeBeaver.Model.ExportResponse? Ok()
+            public ScrapeBeaver.Model.LedgerResponse? Ok()
             {
                 // This logic may be modified with the AsModel.mustache template
                 return IsOk
-                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.ExportResponse>(RawContent, _jsonSerializerOptions)
+                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.LedgerResponse>(RawContent, _jsonSerializerOptions)
                     : null;
             }
 
@@ -582,546 +700,7 @@ namespace ScrapeBeaver.Api
             /// </summary>
             /// <param name="result"></param>
             /// <returns></returns>
-            public bool TryOk([NotNullWhen(true)]out ScrapeBeaver.Model.ExportResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = Ok();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
-                }
-
-                return result != null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 422 UnprocessableContent
-            /// </summary>
-            /// <returns></returns>
-            public bool IsUnprocessableContent => 422 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 422 UnprocessableContent
-            /// </summary>
-            /// <returns></returns>
-            public ScrapeBeaver.Model.HTTPValidationError? UnprocessableContent()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsUnprocessableContent
-                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.HTTPValidationError>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 422 UnprocessableContent and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryUnprocessableContent([NotNullWhen(true)]out ScrapeBeaver.Model.HTTPValidationError? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = UnprocessableContent();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)422);
-                }
-
-                return result != null;
-            }
-
-            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
-            {
-                bool suppressDefaultLog = false;
-                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
-                if (!suppressDefaultLog)
-                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
-            }
-
-            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
-        }
-
-        /// <summary>
-        /// Processes the server response
-        /// </summary>
-        /// <param name="apiResponseLocalVar"></param>
-        private void AfterGetLimitsDefaultImplementation(IGetLimitsApiResponse apiResponseLocalVar)
-        {
-            bool suppressDefaultLog = false;
-            AfterGetLimits(ref suppressDefaultLog, apiResponseLocalVar);
-            if (!suppressDefaultLog)
-                Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
-        }
-
-        /// <summary>
-        /// Processes the server response
-        /// </summary>
-        /// <param name="suppressDefaultLog"></param>
-        /// <param name="apiResponseLocalVar"></param>
-        partial void AfterGetLimits(ref bool suppressDefaultLog, IGetLimitsApiResponse apiResponseLocalVar);
-
-        /// <summary>
-        /// Logs exceptions that occur while retrieving the server response
-        /// </summary>
-        /// <param name="exceptionLocalVar"></param>
-        /// <param name="pathFormatLocalVar"></param>
-        /// <param name="pathLocalVar"></param>
-        private void OnErrorGetLimitsDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar)
-        {
-            bool suppressDefaultLogLocalVar = false;
-            OnErrorGetLimits(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar);
-            if (!suppressDefaultLogLocalVar)
-                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
-        }
-
-        /// <summary>
-        /// A partial method that gives developers a way to provide customized exception handling
-        /// </summary>
-        /// <param name="suppressDefaultLogLocalVar"></param>
-        /// <param name="exceptionLocalVar"></param>
-        /// <param name="pathFormatLocalVar"></param>
-        /// <param name="pathLocalVar"></param>
-        partial void OnErrorGetLimits(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar);
-
-        /// <summary>
-        /// Limits and what is in use The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-        /// </summary>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetLimitsApiResponse"/>&gt;</returns>
-        public async Task<IGetLimitsApiResponse?> GetLimitsOrDefaultAsync(System.Threading.CancellationToken cancellationToken = default)
-        {
-            try
-            {
-                return await GetLimitsAsync(cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-
-        /// <summary>
-        /// Limits and what is in use The caller&#39;s limits and, with limits enforced, what it has in use right now: the account&#39;s, which every request counts on, and the caps of the two endpoints that have one.  Not a search: it is not counted and changes nothing. While limits are not enforced the live numbers are null, as they are when the limit store does not answer.
-        /// </summary>
-        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetLimitsApiResponse"/>&gt;</returns>
-        public async Task<IGetLimitsApiResponse> GetLimitsAsync(System.Threading.CancellationToken cancellationToken = default)
-        {
-            UriBuilder uriBuilderLocalVar = new UriBuilder();
-
-            try
-            {
-                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
-                {
-                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
-                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
-                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
-                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
-                        ? "/v1/limits"
-                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/v1/limits");
-
-                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
-                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("X-API-Key", cancellationToken).ConfigureAwait(false);
-                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
-                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
-
-                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
-
-                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
-
-                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
-
-                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
-
-                    string[] acceptLocalVars = new string[] {
-                        "application/json"
-                    };
-
-                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
-
-                    if (acceptLocalVar != null)
-                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
-
-                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
-
-                    DateTime requestedAtLocalVar = DateTime.UtcNow;
-
-                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
-                    {
-                        ILogger<GetLimitsApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetLimitsApiResponse>();
-                        GetLimitsApiResponse apiResponseLocalVar;
-
-                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
-                            default: {
-                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/limits", requestedAtLocalVar, _jsonSerializerOptions);
-
-                                break;
-                            }
-                        }
-
-                        AfterGetLimitsDefaultImplementation(apiResponseLocalVar);
-
-                        Events.ExecuteOnGetLimits(apiResponseLocalVar);
-
-                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
-                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
-                                tokenBaseLocalVar.BeginRateLimit();
-
-                        return apiResponseLocalVar;
-                    }
-                }
-            }
-            catch(Exception e)
-            {
-                OnErrorGetLimitsDefaultImplementation(e, "/v1/limits", uriBuilderLocalVar.Path);
-                Events.ExecuteOnErrorGetLimits(e);
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// The <see cref="GetLimitsApiResponse"/>
-        /// </summary>
-        public partial class GetLimitsApiResponse : ScrapeBeaver.Client.ApiResponse, IGetLimitsApiResponse
-        {
-            /// <summary>
-            /// The logger
-            /// </summary>
-            public ILogger<GetLimitsApiResponse> Logger { get; }
-
-            /// <summary>
-            /// The <see cref="GetLimitsApiResponse"/>
-            /// </summary>
-            /// <param name="logger"></param>
-            /// <param name="httpRequestMessage"></param>
-            /// <param name="httpResponseMessage"></param>
-            /// <param name="rawContent"></param>
-            /// <param name="path"></param>
-            /// <param name="requestedAt"></param>
-            /// <param name="jsonSerializerOptions"></param>
-            public GetLimitsApiResponse(ILogger<GetLimitsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
-            {
-                Logger = logger;
-                OnCreated(httpRequestMessage, httpResponseMessage);
-            }
-
-            /// <summary>
-            /// The <see cref="GetLimitsApiResponse"/>
-            /// </summary>
-            /// <param name="logger"></param>
-            /// <param name="httpRequestMessage"></param>
-            /// <param name="httpResponseMessage"></param>
-            /// <param name="contentStream"></param>
-            /// <param name="path"></param>
-            /// <param name="requestedAt"></param>
-            /// <param name="jsonSerializerOptions"></param>
-            public GetLimitsApiResponse(ILogger<GetLimitsApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
-            {
-                Logger = logger;
-                OnCreated(httpRequestMessage, httpResponseMessage);
-            }
-
-            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
-
-            /// <summary>
-            /// Returns true if the response is 200 Ok
-            /// </summary>
-            /// <returns></returns>
-            public bool IsOk => 200 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 200 Ok
-            /// </summary>
-            /// <returns></returns>
-            public ScrapeBeaver.Model.ClientLimitsResponse? Ok()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsOk
-                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.ClientLimitsResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 200 Ok and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryOk([NotNullWhen(true)]out ScrapeBeaver.Model.ClientLimitsResponse? result)
-            {
-                result = null;
-
-                try
-                {
-                    result = Ok();
-                } catch (Exception e)
-                {
-                    OnDeserializationErrorDefaultImplementation(e, (HttpStatusCode)200);
-                }
-
-                return result != null;
-            }
-
-            private void OnDeserializationErrorDefaultImplementation(Exception exception, HttpStatusCode httpStatusCode)
-            {
-                bool suppressDefaultLog = false;
-                OnDeserializationError(ref suppressDefaultLog, exception, httpStatusCode);
-                if (!suppressDefaultLog)
-                    Logger.LogError(exception, "An error occurred while deserializing the {code} response.", httpStatusCode);
-            }
-
-            partial void OnDeserializationError(ref bool suppressDefaultLog, Exception exception, HttpStatusCode httpStatusCode);
-        }
-
-        partial void FormatGetUsage(ref Option<string?> since, ref Option<DateTime?> from, ref Option<DateTime?> to);
-
-        /// <summary>
-        /// Processes the server response
-        /// </summary>
-        /// <param name="apiResponseLocalVar"></param>
-        /// <param name="since"></param>
-        /// <param name="from"></param>
-        /// <param name="to"></param>
-        private void AfterGetUsageDefaultImplementation(IGetUsageApiResponse apiResponseLocalVar, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to)
-        {
-            bool suppressDefaultLog = false;
-            AfterGetUsage(ref suppressDefaultLog, apiResponseLocalVar, since, from, to);
-            if (!suppressDefaultLog)
-                Logger.LogInformation("{0,-9} | {1} | {3}", (apiResponseLocalVar.DownloadedAt - apiResponseLocalVar.RequestedAt).TotalSeconds, apiResponseLocalVar.StatusCode, apiResponseLocalVar.Path);
-        }
-
-        /// <summary>
-        /// Processes the server response
-        /// </summary>
-        /// <param name="suppressDefaultLog"></param>
-        /// <param name="apiResponseLocalVar"></param>
-        /// <param name="since"></param>
-        /// <param name="from"></param>
-        /// <param name="to"></param>
-        partial void AfterGetUsage(ref bool suppressDefaultLog, IGetUsageApiResponse apiResponseLocalVar, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to);
-
-        /// <summary>
-        /// Logs exceptions that occur while retrieving the server response
-        /// </summary>
-        /// <param name="exceptionLocalVar"></param>
-        /// <param name="pathFormatLocalVar"></param>
-        /// <param name="pathLocalVar"></param>
-        /// <param name="since"></param>
-        /// <param name="from"></param>
-        /// <param name="to"></param>
-        private void OnErrorGetUsageDefaultImplementation(Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to)
-        {
-            bool suppressDefaultLogLocalVar = false;
-            OnErrorGetUsage(ref suppressDefaultLogLocalVar, exceptionLocalVar, pathFormatLocalVar, pathLocalVar, since, from, to);
-            if (!suppressDefaultLogLocalVar)
-                Logger.LogError(exceptionLocalVar, "An error occurred while sending the request to the server.");
-        }
-
-        /// <summary>
-        /// A partial method that gives developers a way to provide customized exception handling
-        /// </summary>
-        /// <param name="suppressDefaultLogLocalVar"></param>
-        /// <param name="exceptionLocalVar"></param>
-        /// <param name="pathFormatLocalVar"></param>
-        /// <param name="pathLocalVar"></param>
-        /// <param name="since"></param>
-        /// <param name="from"></param>
-        /// <param name="to"></param>
-        partial void OnErrorGetUsage(ref bool suppressDefaultLogLocalVar, Exception exceptionLocalVar, string pathFormatLocalVar, string pathLocalVar, Option<string?> since, Option<DateTime?> from, Option<DateTime?> to);
-
-        /// <summary>
-        /// Usage over a period How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-        /// </summary>
-        /// <param name="since">How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)</param>
-        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
-        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetUsageApiResponse"/>&gt;</returns>
-        public async Task<IGetUsageApiResponse?> GetUsageOrDefaultAsync(Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            try
-            {
-                return await GetUsageAsync(since, from, to, cancellationToken).ConfigureAwait(false);
-            }
-            catch (Exception)
-            {
-                return null;
-            }
-        }
-
-        /// <summary>
-        /// Usage over a period How much the caller&#39;s client used over a period within the last 24 hours, per tier and per key.
-        /// </summary>
-        /// <exception cref="ApiException">Thrown when fails to make API call</exception>
-        /// <param name="since">How far back from now: a number and &#x60;m&#x60;, &#x60;h&#x60; or &#x60;d&#x60;, e.g. &#x60;90m&#x60;, &#x60;24h&#x60;, &#x60;7d&#x60;. Default &#x60;24h&#x60;. (optional)</param>
-        /// <param name="from">Start of the period, UTC, ISO 8601. Instead of &#x60;since&#x60;. (optional)</param>
-        /// <param name="to">End of the period, UTC, not included. Needs &#x60;from&#x60;; now when left out. (optional)</param>
-        /// <param name="cancellationToken">Cancellation Token to cancel the request.</param>
-        /// <returns><see cref="Task"/>&lt;<see cref="IGetUsageApiResponse"/>&gt;</returns>
-        public async Task<IGetUsageApiResponse> GetUsageAsync(Option<string?> since = default, Option<DateTime?> from = default, Option<DateTime?> to = default, System.Threading.CancellationToken cancellationToken = default)
-        {
-            UriBuilder uriBuilderLocalVar = new UriBuilder();
-
-            try
-            {
-                FormatGetUsage(ref since, ref from, ref to);
-
-                using (HttpRequestMessage httpRequestMessageLocalVar = new HttpRequestMessage())
-                {
-                    uriBuilderLocalVar.Host = HttpClient.BaseAddress!.Host;
-                    uriBuilderLocalVar.Port = HttpClient.BaseAddress.Port;
-                    uriBuilderLocalVar.Scheme = HttpClient.BaseAddress.Scheme;
-                    uriBuilderLocalVar.Path = HttpClient.BaseAddress.AbsolutePath == "/"
-                        ? "/v1/usage"
-                        : string.Concat(HttpClient.BaseAddress.AbsolutePath, "/v1/usage");
-
-                    System.Collections.Specialized.NameValueCollection parseQueryStringLocalVar = System.Web.HttpUtility.ParseQueryString(string.Empty);
-
-                    if (since.IsSet)
-                        parseQueryStringLocalVar["since"] = ClientUtils.ParameterToString(since.Value);
-
-                    if (from.IsSet)
-                        parseQueryStringLocalVar["from"] = ClientUtils.ParameterToString(from.Value);
-
-                    if (to.IsSet)
-                        parseQueryStringLocalVar["to"] = ClientUtils.ParameterToString(to.Value);
-
-                    uriBuilderLocalVar.Query = parseQueryStringLocalVar.ToString();
-
-                    List<TokenBase> tokenBaseLocalVars = new List<TokenBase>();
-                    ApiKeyToken apiKeyTokenLocalVar1 = (ApiKeyToken) await ApiKeyProvider.GetAsync("X-API-Key", cancellationToken).ConfigureAwait(false);
-                    tokenBaseLocalVars.Add(apiKeyTokenLocalVar1);
-                    apiKeyTokenLocalVar1.UseInHeader(httpRequestMessageLocalVar);
-
-                    httpRequestMessageLocalVar.RequestUri = uriBuilderLocalVar.Uri;
-
-                    BearerToken bearerTokenLocalVar2 = (BearerToken) await BearerTokenProvider.GetAsync(cancellation: cancellationToken).ConfigureAwait(false);
-
-                    tokenBaseLocalVars.Add(bearerTokenLocalVar2);
-
-                    bearerTokenLocalVar2.UseInHeader(httpRequestMessageLocalVar, "");
-
-                    string[] acceptLocalVars = new string[] {
-                        "application/json"
-                    };
-
-                    string? acceptLocalVar = ClientUtils.SelectHeaderAccept(acceptLocalVars);
-
-                    if (acceptLocalVar != null)
-                        httpRequestMessageLocalVar.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue(acceptLocalVar));
-
-                    httpRequestMessageLocalVar.Method = HttpMethod.Get;
-
-                    DateTime requestedAtLocalVar = DateTime.UtcNow;
-
-                    using (HttpResponseMessage httpResponseMessageLocalVar = await HttpClient.SendAsync(httpRequestMessageLocalVar, cancellationToken).ConfigureAwait(false))
-                    {
-                        ILogger<GetUsageApiResponse> apiResponseLoggerLocalVar = LoggerFactory.CreateLogger<GetUsageApiResponse>();
-                        GetUsageApiResponse apiResponseLocalVar;
-
-                        switch ((int)httpResponseMessageLocalVar.StatusCode) {
-                            default: {
-                                string responseContentLocalVar = await httpResponseMessageLocalVar.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-                                apiResponseLocalVar = new(apiResponseLoggerLocalVar, httpRequestMessageLocalVar, httpResponseMessageLocalVar, responseContentLocalVar, "/v1/usage", requestedAtLocalVar, _jsonSerializerOptions);
-
-                                break;
-                            }
-                        }
-
-                        AfterGetUsageDefaultImplementation(apiResponseLocalVar, since, from, to);
-
-                        Events.ExecuteOnGetUsage(apiResponseLocalVar);
-
-                        if (apiResponseLocalVar.StatusCode == (HttpStatusCode) 429)
-                            foreach(TokenBase tokenBaseLocalVar in tokenBaseLocalVars)
-                                tokenBaseLocalVar.BeginRateLimit();
-
-                        return apiResponseLocalVar;
-                    }
-                }
-            }
-            catch(Exception e)
-            {
-                OnErrorGetUsageDefaultImplementation(e, "/v1/usage", uriBuilderLocalVar.Path, since, from, to);
-                Events.ExecuteOnErrorGetUsage(e);
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// The <see cref="GetUsageApiResponse"/>
-        /// </summary>
-        public partial class GetUsageApiResponse : ScrapeBeaver.Client.ApiResponse, IGetUsageApiResponse
-        {
-            /// <summary>
-            /// The logger
-            /// </summary>
-            public ILogger<GetUsageApiResponse> Logger { get; }
-
-            /// <summary>
-            /// The <see cref="GetUsageApiResponse"/>
-            /// </summary>
-            /// <param name="logger"></param>
-            /// <param name="httpRequestMessage"></param>
-            /// <param name="httpResponseMessage"></param>
-            /// <param name="rawContent"></param>
-            /// <param name="path"></param>
-            /// <param name="requestedAt"></param>
-            /// <param name="jsonSerializerOptions"></param>
-            public GetUsageApiResponse(ILogger<GetUsageApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, string rawContent, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, rawContent, path, requestedAt, jsonSerializerOptions)
-            {
-                Logger = logger;
-                OnCreated(httpRequestMessage, httpResponseMessage);
-            }
-
-            /// <summary>
-            /// The <see cref="GetUsageApiResponse"/>
-            /// </summary>
-            /// <param name="logger"></param>
-            /// <param name="httpRequestMessage"></param>
-            /// <param name="httpResponseMessage"></param>
-            /// <param name="contentStream"></param>
-            /// <param name="path"></param>
-            /// <param name="requestedAt"></param>
-            /// <param name="jsonSerializerOptions"></param>
-            public GetUsageApiResponse(ILogger<GetUsageApiResponse> logger, System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage, System.IO.Stream contentStream, string path, DateTime requestedAt, System.Text.Json.JsonSerializerOptions jsonSerializerOptions) : base(httpRequestMessage, httpResponseMessage, contentStream, path, requestedAt, jsonSerializerOptions)
-            {
-                Logger = logger;
-                OnCreated(httpRequestMessage, httpResponseMessage);
-            }
-
-            partial void OnCreated(global::System.Net.Http.HttpRequestMessage httpRequestMessage, System.Net.Http.HttpResponseMessage httpResponseMessage);
-
-            /// <summary>
-            /// Returns true if the response is 200 Ok
-            /// </summary>
-            /// <returns></returns>
-            public bool IsOk => 200 == (int)StatusCode;
-
-            /// <summary>
-            /// Deserializes the response if the response is 200 Ok
-            /// </summary>
-            /// <returns></returns>
-            public ScrapeBeaver.Model.UsageResponse? Ok()
-            {
-                // This logic may be modified with the AsModel.mustache template
-                return IsOk
-                    ? System.Text.Json.JsonSerializer.Deserialize<ScrapeBeaver.Model.UsageResponse>(RawContent, _jsonSerializerOptions)
-                    : null;
-            }
-
-            /// <summary>
-            /// Returns true if the response is 200 Ok and the deserialized response is not null
-            /// </summary>
-            /// <param name="result"></param>
-            /// <returns></returns>
-            public bool TryOk([NotNullWhen(true)]out ScrapeBeaver.Model.UsageResponse? result)
+            public bool TryOk([NotNullWhen(true)]out ScrapeBeaver.Model.LedgerResponse? result)
             {
                 result = null;
 

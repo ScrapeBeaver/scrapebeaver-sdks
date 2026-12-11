@@ -101,6 +101,37 @@ class AiSourceResponse(BaseModel):
     """
 
 
+class BalanceResponse(BaseModel):
+    """
+    Credits now (design §3, new): what is left, what is held, and what can be reserved.
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    paid: int = Field(..., title='Paid')
+    """
+    Paid credits left, not counting reserved ones; below zero after a refund.
+    """
+    reserved: int = Field(..., title='Reserved')
+    """
+    Held for work that has not finished.
+    """
+    monthly_allowance: int | None = Field(..., title='Monthly Allowance')
+    """
+    Credits a UTC month on the free plan; null for none.
+    """
+    month_used: int = Field(..., title='Month Used')
+    """
+    Credits reserved or spent this UTC month, paid ones included.
+    """
+    available: int | None = Field(..., title='Available')
+    """
+    The largest reservation that fits now; null for an account with no cap.
+    """
+    month_renews_at: AwareDatetime = Field(..., title='Month Renews At')
+
+
 class ConcurrencyNow(BaseModel):
     model_config = ConfigDict(
         extra='allow',
@@ -334,6 +365,49 @@ class KnowledgeGraphResponse(BaseModel):
     description: str | None = Field(default=None, title='Description')
 
 
+class LedgerLineResponse(BaseModel):
+    """
+    One change of the account's credits: a paid period, a refund, an operator's grant, a charge.
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    id: str = Field(..., title='Id')
+    kind: Literal[
+        'plan_period', 'refund', 'manual', 'opening', 'capture', 'capture_reversed'
+    ] = Field(..., title='Kind')
+    delta: int = Field(..., title='Delta')
+    """
+    Change of paid credits.
+    """
+    credits_used: int | None = Field(..., title='Credits Used')
+    """
+    A capture: what the work cost, free credits included.
+    """
+    plan: str | None = Field(..., title='Plan')
+    amount: str | None = Field(..., title='Amount')
+    """
+    Money paid or returned, VAT included (plan_period, refund).
+    """
+    currency: str | None = Field(..., title='Currency')
+    product: str | None = Field(..., title='Product')
+    sku: str | None = Field(..., title='Sku')
+    ref: str | None = Field(..., title='Ref')
+    """
+    The product's id for the work, e.g. an LLM task id.
+    """
+    created_at: AwareDatetime = Field(..., title='Created At')
+
+
+class LedgerResponse(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    lines: list[LedgerLineResponse] = Field(..., title='Lines')
+    next_cursor: str | None = Field(..., title='Next Cursor')
+
+
 class Query(RootModel[str]):
     root: str = Field(..., max_length=500, min_length=1, title='Query')
     """
@@ -500,6 +574,324 @@ class LimitRefused(BaseModel):
     retry_after: int = Field(..., title='Retry After')
     """
     Seconds to wait; the same number as the `Retry-After` header.
+    """
+
+
+class LlmAnswer(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    markdown: str = Field(..., title='Markdown')
+    text: str = Field(..., title='Text')
+    model: str | None = Field(..., title='Model')
+    web_search: bool | None = Field(..., title='Web Search')
+
+
+class Tag(RootModel[str]):
+    root: str = Field(..., max_length=255, title='Tag')
+
+
+class IdempotencyKey(RootModel[str]):
+    root: str = Field(..., max_length=200, min_length=1, title='Idempotency Key')
+
+
+class LlmBulkItem(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    prompt: str = Field(..., max_length=4000, min_length=1, title='Prompt')
+    tag: Tag | None = Field(default=None, title='Tag')
+    idempotency_key: IdempotencyKey | None = Field(
+        default=None, title='Idempotency Key'
+    )
+
+
+class LlmBulkRequest(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    items: list[LlmBulkItem] = Field(..., max_length=500, min_length=1, title='Items')
+    deadline_seconds: int | None = Field(
+        default=86400, ge=60, le=86400, title='Deadline Seconds'
+    )
+
+
+class LlmConcurrency(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    limit: int = Field(..., title='Limit')
+    """
+    Unfinished (queued or running) tasks the account may have.
+    """
+    in_flight: int = Field(..., title='In Flight')
+    """
+    Unfinished tasks it has now.
+    """
+
+
+class LlmEngineAvailability(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    engine: str = Field(..., title='Engine')
+    country: str = Field(..., title='Country')
+    status: Literal['available', 'degraded', 'unavailable'] = Field(..., title='Status')
+    price_credits: int = Field(..., title='Price Credits')
+    typical_seconds: int = Field(..., title='Typical Seconds')
+    sources: bool = Field(..., title='Sources')
+
+
+class LlmEngineList(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    engines: list[LlmEngineAvailability] = Field(..., title='Engines')
+
+
+class LlmEngineUsage(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    tasks: int = Field(..., title='Tasks')
+    """
+    Tasks created in the period.
+    """
+    answers: int = Field(..., title='Answers')
+    """
+    Completed with an answer.
+    """
+    failed: int = Field(..., title='Failed')
+    """
+    Failed or expired.
+    """
+    cancelled: int = Field(..., title='Cancelled')
+    in_progress: int = Field(..., title='In Progress')
+    """
+    Queued or running.
+    """
+    queued: int = Field(..., title='Queued')
+    running: int = Field(..., title='Running')
+    credits: int = Field(..., title='Credits')
+    """
+    Credits charged for them.
+    """
+    engine: str = Field(..., title='Engine')
+
+
+class LlmKeyUsage(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    tasks: int = Field(..., title='Tasks')
+    """
+    Tasks created in the period.
+    """
+    answers: int = Field(..., title='Answers')
+    """
+    Completed with an answer.
+    """
+    failed: int = Field(..., title='Failed')
+    """
+    Failed or expired.
+    """
+    cancelled: int = Field(..., title='Cancelled')
+    in_progress: int = Field(..., title='In Progress')
+    """
+    Queued or running.
+    """
+    queued: int = Field(..., title='Queued')
+    running: int = Field(..., title='Running')
+    credits: int = Field(..., title='Credits')
+    """
+    Credits charged for them.
+    """
+    key_id: str = Field(..., title='Key Id')
+
+
+class LlmParallel(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    limit: int = Field(..., title='Limit')
+    """
+    Tasks of the account that run at once; the others wait in the queue.
+    """
+    running: int = Field(..., title='Running')
+    """
+    Tasks running now.
+    """
+
+
+class LlmRate(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    limit: int = Field(..., title='Limit')
+    """
+    Tasks the account may submit in any 60 s.
+    """
+    used: int = Field(..., title='Used')
+    """
+    Tasks it submitted in the last 60 s.
+    """
+
+
+class LlmReceipt(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    captured_at: AwareDatetime = Field(..., title='Captured At')
+    exit_country: str = Field(..., title='Exit Country')
+    exit_type: Literal['isp', 'residential', 'mobile'] = Field(..., title='Exit Type')
+    attempts: int = Field(..., title='Attempts')
+    retries: list[Literal['in_chat', 'new_session']] = Field(..., title='Retries')
+    session_question: int = Field(..., title='Session Question')
+    driver: str = Field(..., title='Driver')
+    evidence_sha256: str | None = Field(..., title='Evidence Sha256')
+    evidence_expires_at: AwareDatetime | None = Field(..., title='Evidence Expires At')
+
+
+class LlmSource(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    position: int = Field(..., title='Position')
+    url: str = Field(..., title='Url')
+    title: str | None = Field(..., title='Title')
+    domain: str = Field(..., title='Domain')
+    cited: bool = Field(..., title='Cited')
+
+
+class LlmSpread(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    median: float | None = Field(..., title='Median')
+    p95: float | None = Field(..., title='P95')
+
+
+class LlmTaskError(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    code: str = Field(..., title='Code')
+    message: str = Field(..., title='Message')
+    retryable: bool = Field(..., title='Retryable')
+
+
+class LlmTaskRequest(BaseModel):
+    """
+    No `country` yet: every task is asked from the engine's one country (EnginePolicy.country). An optional
+    field can be added later without breaking anyone; sending one now is refused (extra fields are).
+    """
+
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    prompt: str = Field(..., max_length=4000, min_length=1, title='Prompt')
+    tag: Tag | None = Field(default=None, title='Tag')
+    wait_seconds: int | None = Field(default=0, ge=0, le=90, title='Wait Seconds')
+    deadline_seconds: int | None = Field(
+        default=86400, ge=60, le=86400, title='Deadline Seconds'
+    )
+
+
+class LlmTiming(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    answer_seconds: LlmSpread
+    """
+    Creation to answer, over the completed tasks.
+    """
+    queue_seconds: LlmSpread
+    """
+    Creation to a worker's first claim, over the tasks claimed.
+    """
+
+
+class LlmUsagePeriod(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    from_: AwareDatetime = Field(..., alias='from', title='From')
+    to: AwareDatetime = Field(..., title='To')
+    seconds: int = Field(..., title='Seconds')
+
+
+class LlmUsageResponse(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    tasks: int = Field(..., title='Tasks')
+    """
+    Tasks created in the period.
+    """
+    answers: int = Field(..., title='Answers')
+    """
+    Completed with an answer.
+    """
+    failed: int = Field(..., title='Failed')
+    """
+    Failed or expired.
+    """
+    cancelled: int = Field(..., title='Cancelled')
+    in_progress: int = Field(..., title='In Progress')
+    """
+    Queued or running.
+    """
+    queued: int = Field(..., title='Queued')
+    running: int = Field(..., title='Running')
+    credits: int = Field(..., title='Credits')
+    """
+    Credits charged for them.
+    """
+    period: LlmUsagePeriod
+    success_rate: float | None = Field(..., title='Success Rate')
+    """
+    answers / (answers + failed); null with neither.
+    """
+    timing: LlmTiming
+    engines: list[LlmEngineUsage] = Field(..., title='Engines')
+    keys: list[LlmKeyUsage] = Field(..., title='Keys')
+
+
+class LlmUsageTask(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    id: str = Field(..., title='Id')
+    engine: str = Field(..., title='Engine')
+    country: str = Field(..., title='Country')
+    tag: str | None = Field(..., title='Tag')
+    key_id: str = Field(..., title='Key Id')
+    prompt: str = Field(..., title='Prompt')
+    status: Literal[
+        'queued', 'running', 'completed', 'failed', 'expired', 'cancelled'
+    ] = Field(..., title='Status')
+    outcome: str | None = Field(..., title='Outcome')
+    error_code: str | None = Field(..., title='Error Code')
+    credits_charged: int = Field(..., title='Credits Charged')
+    created_at: AwareDatetime = Field(..., title='Created At')
+    started_at: AwareDatetime | None = Field(..., title='Started At')
+    """
+    A worker's first claim.
+    """
+    completed_at: AwareDatetime | None = Field(..., title='Completed At')
+    deadline_at: AwareDatetime = Field(..., title='Deadline At')
+    attempts: int = Field(..., title='Attempts')
+    queue_seconds: float | None = Field(..., title='Queue Seconds')
+    """
+    Creation to the first claim; to now while queued.
+    """
+    run_seconds: float | None = Field(..., title='Run Seconds')
+    """
+    First claim to the end; to now while not finished.
+    """
+    total_seconds: float | None = Field(..., title='Total Seconds')
+    """
+    Creation to the end; null until finished.
     """
 
 
@@ -888,7 +1280,7 @@ class ResolveRequest(BaseModel):
     """
     wait: bool | None = Field(default=False, title='Wait')
     """
-    Asked before Google lets the page's links through (about 150 s after the search): false answers `pending` at once, with `retry_after`; true holds the call open until then and resolves, so the call may take up to about 160 s.
+    False (the default): the call answers at once, with the links found so far, and the rest resolve in the background; read them with `GET /v1/resolve/{id}` after `retry_after`. True: the call is held until they are resolved, for 40 s at most, and then answers what is there.
     """
 
 
@@ -906,7 +1298,7 @@ class ResolvedLink(BaseModel):
     """
     url: str | None = Field(..., title='Url')
     """
-    Where it leads. Null when not found: for good in a `complete` answer (Google answered with something other than a site), for now in a `partial` or `pending` one.
+    Where it leads. Null when not found: for good in a `complete` answer (Google answered with something other than a site, or the link ran out of tries), for now in a `pending` one.
     """
 
 
@@ -936,7 +1328,7 @@ class Search(BaseModel):
     """
     tier: str = Field(..., title='Tier')
     """
-    The tier it was served on, as `/v1/limits` names it.
+    The tier it was served on, as `/v1/search/limits` names it.
     """
     requested_at: AwareDatetime = Field(..., title='Requested At')
     """
@@ -1004,17 +1396,13 @@ class SearchMetadata(BaseModel):
     status: str = Field(..., title='Status')
     verdict: str = Field(..., title='Verdict')
     total_time_taken: float = Field(..., title='Total Time Taken')
-    cached: bool | None = Field(default=None, title='Cached')
-    """
-    True when the answer is a search with the same parameters answered moments before, served again rather than asked of Google once more. `id` and `total_time_taken` are that search's.
-    """
     links_pending: int | None = Field(default=None, title='Links Pending')
     """
     How many results still lead through Google's `/goto` link: pass the search's `id` to `POST /v1/resolve` for their addresses. Absent when every result has its address.
     """
     resolve_after: int | None = Field(default=None, title='Resolve After')
     """
-    Seconds after the search from which `POST /v1/resolve` answers with the addresses rather than `pending`. Present with `links_pending`.
+    Seconds after the search from which to call `POST /v1/resolve`: 0, call it at once. It asks Google for the addresses from then on and has them all in 40-75 s; `GET /v1/resolve/{id}` shows each address as it comes. Present with `links_pending`.
     """
 
 
@@ -1131,7 +1519,7 @@ class UsageResponse(BaseModel):
     """
     tiers: dict[str, Figures] = Field(..., title='Tiers')
     """
-    The same figures per tier, as `/v1/limits` names the tiers.
+    The same figures per tier, as `/v1/search/limits` names the tiers.
     """
     keys: list[KeyFigures] = Field(..., title='Keys')
     """
@@ -1404,6 +1792,67 @@ class ImagesSearchResponse(BaseModel):
     """
 
 
+class LlmLimitsResponse(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    concurrency: LlmConcurrency
+    rate: LlmRate
+    parallel: LlmParallel
+    bulk_max_items: int = Field(..., title='Bulk Max Items')
+    """
+    Tasks in one bulk call.
+    """
+    wait_max_seconds: int = Field(..., title='Wait Max Seconds')
+    """
+    Longest `wait_seconds` of a create.
+    """
+
+
+class LlmTask(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    id: str = Field(..., title='Id')
+    engine: str = Field(..., title='Engine')
+    country: str = Field(..., title='Country')
+    prompt: str = Field(..., title='Prompt')
+    tag: str | None = Field(..., title='Tag')
+    status: Literal[
+        'queued', 'running', 'completed', 'failed', 'expired', 'cancelled'
+    ] = Field(..., title='Status')
+    outcome: (
+        Literal[
+            'answer', 'refused', 'empty', 'blocked', 'unavailable', 'timeout', 'error'
+        ]
+        | None
+    ) = Field(..., title='Outcome')
+    created_at: AwareDatetime = Field(..., title='Created At')
+    completed_at: AwareDatetime | None = Field(..., title='Completed At')
+    answer: LlmAnswer | None
+    sources: list[LlmSource] = Field(..., title='Sources')
+    credits_charged: int = Field(..., title='Credits Charged')
+    receipt: LlmReceipt | None
+    error: LlmTaskError | None
+
+
+class LlmTaskPage(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    tasks: list[LlmTask] = Field(..., title='Tasks')
+    next_cursor: str | None = Field(..., title='Next Cursor')
+
+
+class LlmUsageExport(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    period: LlmUsagePeriod
+    tasks: list[LlmUsageTask] = Field(..., title='Tasks')
+    next_cursor: str | None = Field(..., title='Next Cursor')
+
+
 class ResolveResponse(BaseModel):
     model_config = ConfigDict(
         extra='allow',
@@ -1412,13 +1861,13 @@ class ResolveResponse(BaseModel):
     """
     The search's id.
     """
-    status: Literal['complete', 'partial', 'pending'] = Field(..., title='Status')
+    status: Literal['complete', 'pending', 'not_requested'] = Field(..., title='Status')
     """
-    `complete`: every link has its address, or none to find. `partial`: some ran out of time; call again after `retry_after` and only those are asked. `pending`: Google does not let the search's links through yet; nothing was asked, call again after `retry_after`.
+    `complete`: every link has its address, or none to find. `pending`: the links are queued and resolve in the background, one by one: the first in about a second, all of a page's in 40-75 s; read them with `GET /v1/resolve/{id}` after `retry_after`. `not_requested` (GET only): no `POST /v1/resolve` was made for these links.
     """
     retry_after: int | None = Field(default=None, title='Retry After')
     """
-    Seconds to wait before calling again.
+    Seconds to wait before reading again.
     """
     links: list[ResolvedLink] = Field(..., title='Links')
 
@@ -1498,3 +1947,10 @@ class LightSearchResponse(BaseModel):
     """
     Why fewer pages than asked came back: the verdict of the page that did not (`no_results` when Google had no more), `capacity`, `monthly` (the plan's searches this month are used), `clock` (no page is started past 12 s), `conflict`, `error`, or, for a repeated `request_id`, `not_asked` (the call that searched never asked that page). Absent when all of them did.
     """
+
+
+class LlmBulkResponse(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    tasks: list[LlmTask] = Field(..., title='Tasks')

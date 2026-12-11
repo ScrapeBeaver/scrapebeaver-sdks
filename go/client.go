@@ -1,5 +1,6 @@
 // Package scrapebeaver is the official Go client for the ScrapeBeaver API: Google Search, News,
-// Images, Videos and AI Overview results as typed JSON.
+// Images, Videos and AI Overview results as typed JSON, and ChatGPT, Gemini and Meta AI answers
+// with their sources (Client.LLM).
 //
 //	client, err := scrapebeaver.NewClient() // reads SCRAPEBEAVER_API_KEY
 //	page, err := client.Search(ctx, scrapebeaver.SearchParams{Query: "coffee shops london", Country: "GB"})
@@ -28,7 +29,7 @@ import (
 )
 
 // Version of this SDK, sent in the User-Agent.
-const Version = "0.1.0"
+const Version = "0.2.0"
 
 // DefaultBaseURL is the API's address.
 const DefaultBaseURL = "https://api.scrapebeaver.com"
@@ -36,6 +37,11 @@ const DefaultBaseURL = "https://api.scrapebeaver.com"
 const (
 	defaultTimeout       = 90 * time.Second
 	resolveWaitTimeout   = 200 * time.Second
+	resolvePollDefault   = 5 * time.Second
+	llmTimeoutMargin     = 30 * time.Second
+	llmCreateWaitMax     = 90 // seconds, the longest WaitSeconds of a create
+	llmGetWaitMax        = 30 // and of a read
+	llmAskTimeout        = 5 * time.Minute
 	defaultMaxRetries    = 2
 	backoffBase          = 500 * time.Millisecond
 	backoffMax           = 8 * time.Second
@@ -77,6 +83,11 @@ type HTMLPage struct {
 
 // Client calls the API. It is safe for concurrent use.
 type Client struct {
+	// LLM asks ChatGPT, Gemini and Meta AI, and returns their answers with sources.
+	LLM *LLMClient
+	// Account is the credits every product spends.
+	Account *AccountClient
+
 	apiKey     string
 	baseURL    string
 	timeout    time.Duration
@@ -120,6 +131,8 @@ func NewClient(options ...Option) (*Client, error) {
 		return nil, fmt.Errorf("%w: no API key; pass scrapebeaver.WithAPIKey or set SCRAPEBEAVER_API_KEY "+
 			"(create a key at https://scrapebeaver.com/account)", ErrAuthentication)
 	}
+	c.LLM = &LLMClient{c: c}
+	c.Account = &AccountClient{c: c}
 	return c, nil
 }
 
@@ -209,26 +222,57 @@ func (c *Client) VideosHTML(ctx context.Context, p VideosParams, opts ...CallOpt
 	return c.searchHTML(ctx, "/v1/search/videos", p.RequestID, p, opts)
 }
 
-// Resolve returns the site addresses behind a search's pending /goto links. Free. With Wait the
-// call is held until Google lets the links through (about 150 s after the search).
+// Resolve returns the site addresses behind a search's pending /goto links. Free.
+//
+// Call it right after the search: the links are queued and their addresses come in one by one, all
+// of a page's in 40-75 s. The answer is "pending" until then, and Resolved reads it again. With Wait, Resolve does that
+// after each RetryAfter until the answer is "complete", for 200 s at most.
 func (c *Client) Resolve(ctx context.Context, p ResolveParams, opts ...CallOption) (*ResolveResponse, error) {
 	if p.ID == "" {
 		return nil, fmt.Errorf("%w: ResolveParams.ID is the search's SearchMetadata.ID", ErrInvalidRequest)
 	}
 	cl := c.newCall(http.MethodPost, "/v1/resolve", opts)
-	if p.Wait && cl.timeout == 0 {
-		cl.timeout = resolveWaitTimeout
-	}
-	if err := cl.setBody(p); err != nil {
+	if err := cl.setBody(ResolveRequest{ID: p.ID, Links: p.Links}); err != nil {
 		return nil, err
 	}
 	var out ResolveResponse
-	return &out, c.run(ctx, cl, &out)
+	if err := c.run(ctx, cl, &out); err != nil || !p.Wait {
+		return &out, err
+	}
+	deadline := time.Now().Add(resolveWaitTimeout)
+	for out.Status == "pending" {
+		left := time.Until(deadline)
+		if left <= 0 {
+			break
+		}
+		pause := resolvePollDefault
+		if out.RetryAfter > 0 {
+			pause = time.Duration(out.RetryAfter) * time.Second
+		}
+		if err := c.sleep(ctx, min(pause, left)); err != nil {
+			return &out, err
+		}
+		next, err := c.Resolved(ctx, p.ID)
+		if err != nil {
+			return &out, err
+		}
+		out = *next
+	}
+	return &out, nil
 }
 
-// Usage returns your searches, successes, failures and credits over a period. Free.
+// Resolved returns what a search's /goto links resolved to so far (after Resolve). Free; Google is not asked.
+func (c *Client) Resolved(ctx context.Context, searchID string) (*ResolveResponse, error) {
+	if searchID == "" {
+		return nil, fmt.Errorf("%w: pass the search's SearchMetadata.ID", ErrInvalidRequest)
+	}
+	var out ResolveResponse
+	return &out, c.run(ctx, c.newCall(http.MethodGet, "/v1/resolve/"+url.PathEscape(searchID), nil), &out)
+}
+
+// Usage returns your searches, successes, failures and credits over a period within the last 24 hours. Free.
 func (c *Client) Usage(ctx context.Context, p UsageParams) (*UsageResponse, error) {
-	cl := c.newCall(http.MethodGet, "/v1/usage", nil)
+	cl := c.newCall(http.MethodGet, "/v1/search/usage", nil)
 	cl.query = period(p)
 	var out UsageResponse
 	return &out, c.run(ctx, cl, &out)
@@ -236,7 +280,7 @@ func (c *Client) Usage(ctx context.Context, p UsageParams) (*UsageResponse, erro
 
 // UsageExport returns one page of your searches, one row each. NextCursor leads to the next page.
 func (c *Client) UsageExport(ctx context.Context, p UsageParams) (*ExportResponse, error) {
-	cl := c.newCall(http.MethodGet, "/v1/usage/export", nil)
+	cl := c.newCall(http.MethodGet, "/v1/search/usage/export", nil)
 	cl.query = period(p)
 	cl.query.Set("format", "json")
 	if p.Cursor != "" {
@@ -282,7 +326,7 @@ func (c *Client) IterUsage(ctx context.Context, p UsageParams) iter.Seq2[Search,
 // Limits returns your concurrency and per-minute limits, and what is in use now. Free.
 func (c *Client) Limits(ctx context.Context) (*ClientLimitsResponse, error) {
 	var out ClientLimitsResponse
-	return &out, c.run(ctx, c.newCall(http.MethodGet, "/v1/limits", nil), &out)
+	return &out, c.run(ctx, c.newCall(http.MethodGet, "/v1/search/limits", nil), &out)
 }
 
 // Sending
@@ -294,6 +338,7 @@ type call struct {
 	query     url.Values
 	timeout   time.Duration
 	extra     map[string]any
+	headers   map[string]string
 	requestID string
 	html      *HTMLPage
 }
@@ -420,6 +465,9 @@ func (c *Client) send(ctx context.Context, cl *call) (int, http.Header, []byte, 
 	if cl.body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
+	for k, v := range cl.headers {
+		req.Header.Set(k, v)
+	}
 	resp, err := c.http.Do(req)
 	if err != nil {
 		return 0, nil, nil, err
@@ -435,6 +483,15 @@ func (c *Client) send(ctx context.Context, cl *call) (int, http.Header, []byte, 
 func newAPIError(status int, header http.Header, body []byte, requestID string) *APIError {
 	e := &APIError{StatusCode: status, Body: body, RequestID: requestID}
 	var parsed struct {
+		Error *struct {
+			Code      string `json:"code"`
+			Message   string `json:"message"`
+			RequestID string `json:"request_id"`
+			Details   []struct {
+				Field   string `json:"field"`
+				Message string `json:"message"`
+			} `json:"details"`
+		} `json:"error"`
 		Detail         json.RawMessage `json:"detail"`
 		Limit          string          `json:"limit"`
 		Allowed        int             `json:"allowed"`
@@ -452,6 +509,22 @@ func newAPIError(status int, header http.Header, body []byte, requestID string) 
 		e.Verdict = parsed.SearchMetadata.Verdict
 		if parsed.RetryAfter != nil {
 			e.RetryAfter = *parsed.RetryAfter
+		}
+		// The LLM API's errors: {"error": {code, message, retryable, request_id, details}}.
+		if pe := parsed.Error; pe != nil {
+			e.Code = pe.Code
+			if e.Detail == "" {
+				e.Detail = pe.Message
+			}
+			for _, d := range pe.Details {
+				e.Detail += "; " + d.Field + ": " + d.Message
+			}
+			if e.RequestID == "" {
+				e.RequestID = pe.RequestID
+			}
+			if e.Limit == "" {
+				e.Limit = limitOfCode[pe.Code]
+			}
 		}
 	}
 	if s, err := strconv.Atoi(header.Get("Retry-After")); err == nil && (status == 503 || e.RetryAfter == 0) {
@@ -475,12 +548,15 @@ func retryWait(attempt int, e *APIError) (time.Duration, bool) {
 			return min(time.Duration(e.RetryAfter)*time.Second, limitWaitMax), true
 		}
 		return backoff(attempt), true
-	case e.StatusCode == 409 && attempt > 0:
-		// A retry of ours found the first attempt still running under the same request_id.
+	case e.StatusCode == 409 && (attempt > 0 || e.Code == "idempotency_in_progress"):
+		// The first request under the same request_id or Idempotency-Key is still running.
 		return backoff(attempt), true
 	}
 	return 0, false
 }
+
+// The LLM API's 429 codes, by the names the search API gives the same limits.
+var limitOfCode = map[string]string{"rate_limited": "rate", "concurrency_limited": "concurrency"}
 
 func backoff(attempt int) time.Duration {
 	d := math.Min(float64(backoffMax), float64(backoffBase)*math.Pow(2, float64(attempt)))

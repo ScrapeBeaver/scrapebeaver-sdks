@@ -1,7 +1,8 @@
 # ScrapeBeaver Python SDK
 
 The official Python client for the [ScrapeBeaver API](https://scrapebeaver.com): Google Search,
-News, Images, Videos and AI Overview results as typed JSON. Sync and async, Python 3.10+.
+News, Images, Videos and AI Overview results as typed JSON, and ChatGPT, Gemini and Meta AI
+answers with their sources. Sync and async, Python 3.10+.
 
 ```bash
 pip install scrapebeaver
@@ -41,8 +42,12 @@ fields. Blocks Google did not show (`knowledge_graph`, `ai_overview`, `related_q
 | `videos(query, ...)` | Videos with platform, channel, age and length | yes |
 | `ai_overview(query, ...)` | Google's AI Overview and the pages it cites | yes |
 | `search_html`, `news_html`, `images_html`, `videos_html` | Google's page itself as HTML | yes |
-| `resolve(search, wait=True)` | The addresses behind links a search returned as pending | free |
-| `usage(since="6h")`, `iter_usage(...)`, `limits()` | Your usage, every search one by one, your limits | free |
+| `resolve(search, wait=True)`, `resolved(search)` | The addresses behind links a search returned as `/goto` | free |
+| `usage(since="6h")`, `iter_usage(...)`, `limits()` | Your search usage, every search one by one, your limits | free |
+| `llm.ask(engine, prompt)` | A ChatGPT, Gemini or Meta AI answer with its sources, waited for | 2 an answer |
+| `llm.create`, `llm.bulk`, `llm.get`, `llm.cancel`, `llm.tasks` | The same as tasks you create now and read later, up to 500 at once | 2 an answer |
+| `llm.engines()`, `llm.usage()`, `llm.iter_usage()`, `llm.limits()` | Engines and prices, your LLM usage, your LLM limits | free |
+| `account.balance()`, `account.iter_ledger()` | Credits you can spend, and your credit history | free |
 
 Parameters keep the API's names: `country`, `locale`, `device`, `time_range`, `safe`, `uule`,
 `num`, `start`, `pages`. See the [API reference](https://scrapebeaver.com/docs/google-search/request-and-response).
@@ -59,8 +64,27 @@ overview = client.ai_overview("how do heat pumps work")
 
 # Links Google hands out as /goto at first
 if page.search_metadata.links_pending:
-    resolved = client.resolve(page, wait=True)     # holds until Google lets them through
+    resolved = client.resolve(page, wait=True)     # reads them again until Google lets them through
 ```
+
+## LLM answers
+
+```python
+task = client.llm.ask("chatgpt", "Best CRM for a 10-person sales team?")
+if task.status == "completed":
+    print(task.answer.markdown)
+    for source in task.sources:
+        print(source.position, source.url, source.cited)
+
+# Many prompts: create now, read later
+tasks = client.llm.bulk("gemini", ["best crm", "best helpdesk"])
+done = [client.llm.get(t, wait_seconds=30) for t in tasks]
+
+print(client.account.balance().available)   # credits you can spend now
+```
+
+Only an answer is charged; a task that fails, expires or is cancelled costs nothing. Every
+create sends an `Idempotency-Key`, so a retried call never creates or charges a task twice.
 
 ## Async
 

@@ -649,7 +649,7 @@ class UsageResponse implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets tiers
      *
-     * @param array<string,\ScrapeBeaver\Model\Figures> $tiers The same figures per tier, as `/v1/limits` names the tiers.
+     * @param array<string,\ScrapeBeaver\Model\Figures> $tiers The same figures per tier, as `/v1/search/limits` names the tiers.
      *
      * @return self
      */

@@ -8,7 +8,6 @@ Name | Type | Description | Notes
 **Status** | **string** |  | 
 **Verdict** | **string** |  | 
 **TotalTimeTaken** | **decimal** |  | 
-**Cached** | **bool** |  | [optional] 
 **LinksPending** | **int** |  | [optional] 
 **ResolveAfter** | **int** |  | [optional] 
 

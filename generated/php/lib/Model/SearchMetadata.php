@@ -61,7 +61,6 @@ class SearchMetadata implements ModelInterface, ArrayAccess, \JsonSerializable
         'status' => 'string',
         'verdict' => 'string',
         'total_time_taken' => 'float',
-        'cached' => 'bool',
         'links_pending' => 'int',
         'resolve_after' => 'int'
     ];
@@ -78,7 +77,6 @@ class SearchMetadata implements ModelInterface, ArrayAccess, \JsonSerializable
         'status' => null,
         'verdict' => null,
         'total_time_taken' => null,
-        'cached' => null,
         'links_pending' => null,
         'resolve_after' => null
     ];
@@ -93,7 +91,6 @@ class SearchMetadata implements ModelInterface, ArrayAccess, \JsonSerializable
         'status' => false,
         'verdict' => false,
         'total_time_taken' => false,
-        'cached' => true,
         'links_pending' => true,
         'resolve_after' => true
     ];
@@ -188,7 +185,6 @@ class SearchMetadata implements ModelInterface, ArrayAccess, \JsonSerializable
         'status' => 'status',
         'verdict' => 'verdict',
         'total_time_taken' => 'total_time_taken',
-        'cached' => 'cached',
         'links_pending' => 'links_pending',
         'resolve_after' => 'resolve_after'
     ];
@@ -203,7 +199,6 @@ class SearchMetadata implements ModelInterface, ArrayAccess, \JsonSerializable
         'status' => 'setStatus',
         'verdict' => 'setVerdict',
         'total_time_taken' => 'setTotalTimeTaken',
-        'cached' => 'setCached',
         'links_pending' => 'setLinksPending',
         'resolve_after' => 'setResolveAfter'
     ];
@@ -218,7 +213,6 @@ class SearchMetadata implements ModelInterface, ArrayAccess, \JsonSerializable
         'status' => 'getStatus',
         'verdict' => 'getVerdict',
         'total_time_taken' => 'getTotalTimeTaken',
-        'cached' => 'getCached',
         'links_pending' => 'getLinksPending',
         'resolve_after' => 'getResolveAfter'
     ];
@@ -284,7 +278,6 @@ class SearchMetadata implements ModelInterface, ArrayAccess, \JsonSerializable
         $this->setIfExists('status', $data ?? [], null);
         $this->setIfExists('verdict', $data ?? [], null);
         $this->setIfExists('total_time_taken', $data ?? [], null);
-        $this->setIfExists('cached', $data ?? [], null);
         $this->setIfExists('links_pending', $data ?? [], null);
         $this->setIfExists('resolve_after', $data ?? [], null);
     }
@@ -447,40 +440,6 @@ class SearchMetadata implements ModelInterface, ArrayAccess, \JsonSerializable
             throw new \InvalidArgumentException('non-nullable total_time_taken cannot be null');
         }
         $this->container['total_time_taken'] = $total_time_taken;
-
-        return $this;
-    }
-
-    /**
-     * Gets cached
-     *
-     * @return bool|null
-     */
-    public function getCached()
-    {
-        return $this->container['cached'];
-    }
-
-    /**
-     * Sets cached
-     *
-     * @param bool|null $cached cached
-     *
-     * @return self
-     */
-    public function setCached($cached)
-    {
-        if (is_null($cached)) {
-            array_push($this->openAPINullablesSetToNull, 'cached');
-        } else {
-            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
-            $index = array_search('cached', $nullablesSetToNull);
-            if ($index !== FALSE) {
-                unset($nullablesSetToNull[$index]);
-                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
-            }
-        }
-        $this->container['cached'] = $cached;
 
         return $this;
     }

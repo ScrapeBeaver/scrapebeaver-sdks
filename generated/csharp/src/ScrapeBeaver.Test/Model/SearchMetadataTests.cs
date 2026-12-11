@@ -90,15 +90,6 @@ namespace ScrapeBeaver.Test.Model
         }
 
         /// <summary>
-        /// Test the property 'Cached'
-        /// </summary>
-        [Fact]
-        public void CachedTest()
-        {
-            // TODO unit test for the property 'Cached'
-        }
-
-        /// <summary>
         /// Test the property 'LinksPending'
         /// </summary>
         [Fact]

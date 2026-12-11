@@ -1,7 +1,8 @@
 # ScrapeBeaver Go SDK
 
 The official Go client for the [ScrapeBeaver API](https://scrapebeaver.com): Google Search, News,
-Images, Videos and AI Overview results as typed structs. Standard library only, Go 1.23+.
+Images, Videos and AI Overview results as typed structs, and ChatGPT, Gemini and Meta AI answers
+with their sources. Standard library only, Go 1.23+.
 
 ```bash
 go get github.com/scrapebeaver/scrapebeaver-sdks/go
@@ -56,8 +57,12 @@ did not show (`KnowledgeGraph`, `AIOverview`, ...) are nil.
 | `Videos(ctx, VideosParams)` | Videos with platform, channel, age and length | yes |
 | `AIOverview(ctx, AIOverviewParams)` | Google's AI Overview and the pages it cites | yes |
 | `SearchHTML`, `NewsHTML`, `ImagesHTML`, `VideosHTML` | Google's page itself as HTML | yes |
-| `Resolve(ctx, ResolveParams{ID, Wait: true})` | The addresses behind links a search returned as pending | free |
-| `Usage`, `IterUsage`, `Limits` | Your usage, every search one by one, your limits | free |
+| `Resolve(ctx, ResolveParams{ID, Wait: true})`, `Resolved(ctx, id)` | The addresses behind links a search returned as `/goto` | free |
+| `Usage`, `IterUsage`, `Limits` | Your search usage, every search one by one, your limits | free |
+| `LLM.Ask(ctx, engine, prompt, LLMAskParams{})` | A ChatGPT, Gemini or Meta AI answer with its sources, waited for | 2 an answer |
+| `LLM.Create`, `LLM.Bulk`, `LLM.Get`, `LLM.Cancel`, `LLM.Tasks` | The same as tasks you create now and read later, up to 500 at once | 2 an answer |
+| `LLM.Engines`, `LLM.Usage`, `LLM.IterUsage`, `LLM.Limits` | Engines and prices, your LLM usage, your LLM limits | free |
+| `Account.Balance`, `Account.IterLedger` | Credits you can spend, and your credit history | free |
 
 ```go
 // Page 2, or pages 1..3 in one call
@@ -70,6 +75,27 @@ news, err := client.News(ctx, scrapebeaver.NewsParams{Query: "electric cars", Co
 // Every search of the last 6 hours (usage reaches back 24 hours)
 for row, err := range client.IterUsage(ctx, scrapebeaver.UsageParams{Since: "6h"}) { ... }
 ```
+
+## LLM answers
+
+```go
+task, err := client.LLM.Ask(ctx, "chatgpt", "Best CRM for a 10-person sales team?", scrapebeaver.LLMAskParams{})
+if err == nil && task.Status == "completed" {
+	fmt.Println(task.Answer.Markdown)
+	for _, s := range task.Sources {
+		fmt.Println(s.Position, s.URL, s.Cited)
+	}
+}
+
+// Many prompts: create now, read later
+tasks, err := client.LLM.Bulk(ctx, "gemini", []scrapebeaver.LlmBulkItem{{Prompt: "best crm"}, {Prompt: "best helpdesk"}}, 0)
+first, err := client.LLM.Get(ctx, tasks[0].ID, 30)
+
+balance, err := client.Account.Balance(ctx) // balance.Available: credits you can spend now
+```
+
+Only an answer is charged; a task that fails, expires or is cancelled costs nothing. Every
+create sends an `Idempotency-Key`, so a retried call never creates or charges a task twice.
 
 ## Errors and retries
 
